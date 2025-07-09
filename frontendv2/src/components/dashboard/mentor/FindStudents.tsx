@@ -1,0 +1,141 @@
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+const FindStudents = () => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [students, setStudents] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    fetch(
+      `${
+        import.meta.env && import.meta.env.VITE_API_URL
+          ? import.meta.env.VITE_API_URL
+          : ""
+      }/mentor/students`
+    )
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setStudents(data))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const filteredStudents = students.filter((student) => {
+    const term = searchTerm.toLowerCase();
+    return (
+      (student.fullName || "").toLowerCase().includes(term) ||
+      (student.field || "").toLowerCase().includes(term) ||
+      (student.university || "").toLowerCase().includes(term)
+    );
+  });
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h2 className="text-3xl font-bold text-s2p-dark-plum mb-6">
+          Find Students
+        </h2>
+        {/* Search Only */}
+        <div className="bg-white rounded-2xl p-6 shadow-lg mb-8">
+          <div className="mb-4">
+            <Input
+              placeholder="Search students by name, field, or university..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="rounded-xl"
+            />
+          </div>
+        </div>
+      </div>
+      {/* Students Grid */}
+      <div className="grid md:grid-cols-3 gap-6 items-stretch">
+        {loading ? (
+          <div className="col-span-3 text-center text-gray-500">Loading...</div>
+        ) : filteredStudents.length === 0 ? (
+          <div className="col-span-3 text-center text-gray-500">
+            No students found.
+          </div>
+        ) : (
+          filteredStudents.map((student, index) => (
+            <div
+              key={index}
+              className="bg-gradient-to-br from-s2p-pale to-white p-6 rounded-2xl shadow-lg hover-lift border border-s2p-lavender/30 flex flex-col h-full"
+            >
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex items-center">
+                  <div className="w-16 h-16 bg-s2p-dark-plum rounded-full flex items-center justify-center mr-4 overflow-hidden">
+                    {student.profileImage ? (
+                      <img
+                        src={student.profileImage}
+                        alt={student.fullName}
+                        className="w-16 h-16 object-cover rounded-full"
+                      />
+                    ) : (
+                      <span className="text-2xl text-white">
+                        {(student.fullName || "?").charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-s2p-dark-plum text-lg">
+                      {student.fullName}
+                    </h3>
+                    <p className="text-s2p-primary font-medium">
+                      {student.field}
+                    </p>
+                    <p className="text-gray-600 text-sm">
+                      {student.university}
+                    </p>
+                  </div>
+                </div>
+                <span
+                  className="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800"
+                >
+                  Available
+                </span>
+              </div>
+              <div className="space-y-3 mb-6 text-sm">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <span className="text-gray-600">Email:</span>
+                    <div className="font-medium break-all">{student.email}</div>
+                  </div>
+                  <div>
+                    <span className="text-gray-600">University:</span>
+                    <div className="font-medium">{student.university}</div>
+                  </div>
+                  <div>
+                    <span className="text-gray-600">Course:</span>
+                    <div className="font-medium">{student.course}</div>
+                  </div>
+                  <div>
+                    <span className="text-gray-600">Field:</span>
+                    <div className="font-medium">{student.field}</div>
+                  </div>
+                  <div>
+                    <span className="text-gray-600">Graduation Year:</span>
+                    <div className="font-medium">{student.graduationYear}</div>
+                  </div>
+                  <div className="col-span-2">
+                    <span className="text-gray-600">Goals:</span>
+                    <div className="font-medium text-s2p-dark-plum">
+                      {student.goals}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="flex space-x-3 mt-auto">
+                <Button className="flex-1 bg-s2p-primary hover:bg-s2p-medium">
+                  Connect
+                </Button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default FindStudents;

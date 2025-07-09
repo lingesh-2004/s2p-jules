@@ -1,0 +1,250 @@
+import { useEffect, useState } from "react";
+import { useUser } from "@/context/UserContext";
+import MentorStudentProfileDialog from "../MentorStudentProfileDialog";
+
+interface Notification {
+  _id: string;
+  type: string;
+  response: boolean; // renamed from 'read', now tracks accept/reject
+  read: boolean; // new field, tracks if notification has been seen
+  from: string;
+  to: string;
+  payload?: any;
+  createdAt: string;
+}
+
+interface StudentProfile {
+  fullName: string;
+  email: string;
+  phone: string;
+  university: string;
+  course: string;
+  field: string;
+  graduationYear: string;
+  goals: string;
+  profileImage?: string;
+}
+
+const getNotificationBg = (type: string, read: boolean) => {
+  if (!read) {
+    switch (type) {
+      case "event":
+        return "bg-blue-50 border-blue-200";
+      case "mentor_request":
+        return "bg-s2p-pale border-s2p-lavender";
+      case "achievement":
+        return "bg-green-50 border-green-200";
+      case "system":
+        return "bg-orange-50 border-orange-200";
+      default:
+        return "bg-gray-50 border-gray-200";
+    }
+  }
+  return "bg-white border-gray-200";
+};
+
+const MentorNotifications = () => {
+  const { user } = useUser();
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [profileDialogOpen, setProfileDialogOpen] = useState(false);
+  const [selectedStudentEmail, setSelectedStudentEmail] = useState<
+    string | null
+  >(null);
+  const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(
+    null
+  );
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
+
+  useEffect(() => {
+    if (!user?.email) return;
+    setLoading(true);
+    fetch(`${import.meta.env.VITE_API_URL}/notifications/to/${user.email}`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) =>
+        setNotifications(data.filter((n: Notification) => !n.response))
+      )
+      .finally(() => setLoading(false));
+    // Mark all notifications as read when opening the page
+    fetch(
+      `${import.meta.env.VITE_API_URL}/notifications/mark-read/${user.email}`,
+      {
+        method: "PATCH",
+      }
+    );
+  }, [user?.email]);
+
+  const handleAccept = async (id: string, studentEmail: string) => {
+    // Mark mentor's notification as responded (do not change type)
+    await fetch(`${import.meta.env.VITE_API_URL}/notifications/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ response: true }),
+    });
+    setNotifications((prev) => prev.filter((n) => n._id !== id));
+
+    // Create a new notification for the student
+    await fetch(`${import.meta.env.VITE_API_URL}/notifications`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: "mentor-request-accepted",
+        from: user?.email,
+        to: studentEmail,
+        response: false,
+        read: false,
+        payload: {
+          mentorName: user?.name || user?.email,
+          studentName: studentProfile?.fullName || studentEmail
+        },
+      }),
+    });
+
+    // Add student to mentor's mystudents list
+    await fetch(`${import.meta.env.VITE_API_URL}/mentor_students/add-student`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mentorEmail: user?.email, studentEmail }),
+    });
+
+    setSuccessMessage("You have a new student!");
+    setTimeout(() => setSuccessMessage(""), 3000);
+  };
+
+  const handleRefuse = async (id: string, studentEmail: string) => {
+    // Mark mentor's notification as responded (do not change type)
+    await fetch(`${import.meta.env.VITE_API_URL}/notifications/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ response: true }),
+    });
+    setNotifications((prev) => prev.filter((n) => n._id !== id));
+
+    // Create a new notification for the student (mentor request refused)
+    await fetch(`${import.meta.env.VITE_API_URL}/notifications`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: "mentor-request-refused",
+        from: user?.email,
+        to: studentEmail,
+        response: false,
+        read: false,
+        payload: {
+          mentorName: user?.name || user?.email,
+          studentName: studentProfile?.fullName || studentEmail
+        },
+      }),
+    });
+  };
+
+  const handleViewProfile = (studentEmail: string) => {
+    setSelectedStudentEmail(studentEmail);
+    setProfileDialogOpen(true);
+    setProfileLoading(true);
+    fetch(`${import.meta.env.VITE_API_URL}/students/by-email/${studentEmail}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setStudentProfile(data))
+      .finally(() => setProfileLoading(false));
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="flex justify-between items-center">
+        <h2 className="text-3xl font-bold text-s2p-dark-plum">Notifications</h2>
+      </div>
+      <div className="space-y-4">
+        {loading ? (
+          <div>Loading notifications...</div>
+        ) : notifications.length === 0 ? (
+          <div className="text-gray-500">No notifications.</div>
+        ) : (
+          notifications.map((notification) => (
+            <div
+              key={notification._id}
+              className={`p-6 rounded-2xl border transition-all duration-200 hover:shadow-lg ${getNotificationBg(
+                notification.type,
+                notification.read
+              )}`}
+            >
+              <div className="flex items-start space-x-4">
+                <div className="text-2xl">🤝</div>
+                <div className="flex-1">
+                  <div className="flex justify-between items-start mb-2">
+                    <h3
+                      className={`font-bold ${
+                        !notification.read
+                          ? "text-s2p-dark-plum"
+                          : "text-gray-700"
+                      }`}
+                    >
+                      Mentor Request
+                    </h3>
+                    <div className="flex items-center space-x-2">
+                      <span className="text-sm text-gray-500">
+                        {new Date(notification.createdAt).toLocaleString()}
+                      </span>
+                      {!notification.read && (
+                        <div className="w-3 h-3 bg-s2p-primary rounded-full"></div>
+                      )}
+                    </div>
+                  </div>
+                  <p
+                    className={`leading-relaxed ${
+                      !notification.read ? "text-gray-800" : "text-gray-600"
+                    }`}
+                  >
+                    Student{" "}
+                    <span className="font-bold">{notification.from}</span> has
+                    requested you as a mentor.
+                  </p>
+                  <div className="flex gap-2 mt-4">
+                    <button
+                      type="button"
+                      className="h-9 rounded-md px-3 border border-s2p-dark-plum text-s2p-dark-plum bg-inherit hover:bg-s2p-pale transition-colors"
+                      onClick={() => handleViewProfile(notification.from)}
+                    >
+                      View Profile
+                    </button>
+                    <button
+                      type="button"
+                      className="h-9 rounded-md px-3 border border-green-600 text-green-600 bg-inherit hover:bg-green-50 transition-colors"
+                      onClick={() =>
+                        handleAccept(notification._id, notification.from)
+                      }
+                    >
+                      Accept
+                    </button>
+                    <button
+                      type="button"
+                      className="h-9 rounded-md px-3 border border-red-500 text-red-500 bg-inherit hover:bg-red-50 transition-colors"
+                      onClick={() =>
+                        handleRefuse(notification._id, notification.from)
+                      }
+                    >
+                      Refuse
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+      <MentorStudentProfileDialog
+        open={profileDialogOpen}
+        onOpenChange={setProfileDialogOpen}
+        studentProfile={studentProfile}
+        loading={profileLoading}
+      />
+      {successMessage && (
+        <div className="fixed top-6 left-1/2 -translate-x-1/2 bg-green-100 border border-green-400 text-green-800 px-6 py-3 rounded-xl shadow-lg z-50 transition-all">
+          {successMessage}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default MentorNotifications;
