@@ -1,0 +1,286 @@
+import { useEffect, useState } from "react";
+
+const PendingMentors = () => {
+  const [pendingMentors, setPendingMentors] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [actionMentor, setActionMentor] = useState<any | null>(null);
+  const [actionType, setActionType] = useState<"approve" | "reject" | null>(
+    null
+  );
+  const [processing, setProcessing] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+    fetch(`/api/admin/pending-mentors`)
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to fetch mentors");
+        return res.json();
+      })
+      .then((data) => {
+        setPendingMentors(data);
+        setError(null);
+      })
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "approval pending":
+        return "bg-yellow-100 text-yellow-800";
+      default:
+        return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-3xl font-bold text-s2p-dark-plum">
+            Pending Mentors
+          </h2>
+          <p className="text-gray-600 mt-2">
+            Mentor applications awaiting approval
+          </p>
+        </div>
+        <div className="text-right">
+          <div className="text-2xl font-bold text-s2p-dark-plum">
+            {pendingMentors.length}
+          </div>
+          <div className="text-sm text-gray-600">Pending Applications</div>
+        </div>
+      </div>
+      {/* Applications */}
+      <div className="space-y-6">
+        {loading ? (
+          <div className="text-center text-gray-500">Loading...</div>
+        ) : error ? (
+          <div className="text-center text-red-500">{error}</div>
+        ) : pendingMentors.length === 0 ? (
+          <div className="text-center text-gray-500">
+            No pending mentor applications found.
+          </div>
+        ) : (
+          pendingMentors.map((mentor) => (
+            <div
+              key={mentor._id}
+              className="bg-white rounded-2xl p-8 shadow-lg max-w-5xl mx-auto"
+            >
+              <div className="flex justify-between items-start mb-6">
+                <div className="flex items-center">
+                  <div className="w-20 h-20 bg-s2p-dark-plum rounded-full flex items-center justify-center mr-6">
+                    <span className="text-3xl text-white">
+                      {(mentor.fullName || mentor.name || "?")
+                        .charAt(0)
+                        .toUpperCase()}
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="text-2xl font-bold text-s2p-dark-plum">
+                      {mentor.fullName || mentor.name}
+                    </h3>
+                    <p className="text-s2p-dark-plum font-medium text-lg">
+                      {mentor.jobTitle || mentor.position}
+                    </p>
+                    <p className="text-gray-600">{mentor.company}</p>
+                    <p className="text-gray-500 text-sm">
+                      Applied on{" "}
+                      {mentor.createdAt
+                        ? new Date(mentor.createdAt).toLocaleDateString()
+                        : "-"}
+                    </p>
+                  </div>
+                </div>
+                <span
+                  className={`px-4 py-2 rounded-full text-sm font-medium ${getStatusColor(
+                    mentor.status
+                  )}`}
+                >
+                  {mentor.status}
+                </span>
+              </div>
+              <div className="grid md:grid-cols-2 gap-8 mb-6">
+                <div className="space-y-4">
+                  <div className="border-l-4 border-s2p-dark-plum pl-4">
+                    <h4 className="font-semibold text-s2p-dark-plum">
+                      Contact Information
+                    </h4>
+                    <p className="text-gray-700">{mentor.email}</p>
+                    {mentor.linkedin && (
+                      <a
+                        href={
+                          mentor.linkedin.startsWith("http")
+                            ? mentor.linkedin
+                            : `https://${mentor.linkedin}`
+                        }
+                        className="text-blue-600 hover:underline text-sm"
+                      >
+                        {mentor.linkedin}
+                      </a>
+                    )}
+                  </div>
+                  <div className="border-l-4 border-s2p-dark-plum pl-4">
+                    <h4 className="font-semibold text-s2p-dark-plum">
+                      Experience
+                    </h4>
+                    <p className="text-gray-700">
+                      {mentor.yearsOfExperience === 1
+                        ? `1 year${mentor.jobTitle ? ` in ${mentor.jobTitle}` : ""}`
+                        : mentor.yearsOfExperience
+                        ? `${mentor.yearsOfExperience} years${mentor.jobTitle ? ` in ${mentor.jobTitle}` : ""}`
+                        : mentor.experience}
+                    </p>
+                  </div>
+                </div>
+                <div className="space-y-4">
+                  <div className="border-l-4 border-s2p-dark-plum pl-4">
+                    <h4 className="font-semibold text-s2p-dark-plum">
+                      Areas of Expertise
+                    </h4>
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {(Array.isArray(mentor.expertise)
+                        ? mentor.expertise
+                        : mentor.expertise
+                        ? [mentor.expertise]
+                        : []
+                      ).map((skill: string, index: number) => (
+                        <span
+                          key={index}
+                          className="bg-s2p-pale text-s2p-dark-plum px-3 py-1 rounded-full text-sm font-medium"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              {/* Approve/Reject Buttons */}
+              <div className="flex space-x-4 pt-6 border-t">
+                <button
+                  className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium"
+                  onClick={() => {
+                    setActionMentor(mentor);
+                    setActionType("approve");
+                  }}
+                  disabled={processing}
+                >
+                  Approve
+                </button>
+                <button
+                  className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium"
+                  onClick={() => {
+                    setActionMentor(mentor);
+                    setActionType("reject");
+                  }}
+                  disabled={processing}
+                >
+                  Reject
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+      {/* Confirmation Popup */}
+      {actionMentor && actionType && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+          <div className="bg-white rounded-2xl p-8 shadow-xl w-full max-w-sm relative">
+            <button
+              className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
+              onClick={() => {
+                setActionMentor(null);
+                setActionType(null);
+              }}
+            >
+              &times;
+            </button>
+            <div className="text-center">
+              <div className="mb-4 text-3xl">⚠️</div>
+              <h3 className="text-xl font-bold mb-2">
+                {actionType === "approve"
+                  ? "Approve Mentor?"
+                  : "Reject Mentor?"}
+              </h3>
+              <p className="text-gray-600 mb-6">
+                {actionType === "approve"
+                  ? "This will approve the mentor and grant them access as a user."
+                  : "This will reject the mentor application."}
+              </p>
+              <div className="flex justify-center gap-4">
+                <button
+                  className={`px-4 py-2 rounded-lg font-medium ${
+                    actionType === "approve"
+                      ? "bg-green-600 text-white"
+                      : "bg-red-500 text-white"
+                  }`}
+                  disabled={processing}
+                  onClick={async () => {
+                    setProcessing(true);
+                    try {
+                      if (actionType === "approve") {
+                        await fetch(
+                          `${
+                            import.meta.env.VITE_API_URL
+                          }/admin/pending-mentors/approve`,
+                          {
+                            method: "PATCH",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              mentorId: actionMentor._id,
+                            }),
+                          }
+                        );
+                        setPendingMentors((prev) =>
+                          prev.filter((m) => m._id !== actionMentor._id)
+                        );
+                      } else {
+                        await fetch(
+                          `${
+                            import.meta.env.VITE_API_URL
+                          }/admin/pending-mentors/reject`,
+                          {
+                            method: "PATCH",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              mentorId: actionMentor._id,
+                            }),
+                          }
+                        );
+                        setPendingMentors((prev) =>
+                          prev.filter((m) => m._id !== actionMentor._id)
+                        );
+                      }
+                      setActionMentor(null);
+                      setActionType(null);
+                    } catch {
+                      alert("Failed to update mentor status.");
+                    } finally {
+                      setProcessing(false);
+                    }
+                  }}
+                >
+                  Yes
+                </button>
+                <button
+                  className="px-4 py-2 rounded-lg font-medium border border-gray-300"
+                  onClick={() => {
+                    setActionMentor(null);
+                    setActionType(null);
+                  }}
+                  disabled={processing}
+                >
+                  No
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default PendingMentors;

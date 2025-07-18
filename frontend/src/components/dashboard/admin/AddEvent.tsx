@@ -1,0 +1,338 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+
+const AddEvent = () => {
+  const [eventType, setEventType] = useState("Workshop");
+  const [eventTitle, setEventTitle] = useState("");
+  const [hostMentor, setHostMentor] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [startTime, setStartTime] = useState("");
+  const [duration, setDuration] = useState("");
+  const [maxParticipants, setMaxParticipants] = useState("");
+  const [description, setDescription] = useState("");
+  const [targetAudience, setTargetAudience] = useState("");
+  const [requirements, setRequirements] = useState("");
+  const [featured, setFeatured] = useState(false);
+  const [certificate, setCertificate] = useState(false);
+  const [eventLink, setEventLink] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState("");
+  const [error, setError] = useState("");
+
+  const eventTypes = ["Workshop", "Webinar", "Hackathon", "Internship"];
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setSuccess("");
+    setError("");
+    try {
+      const res = await fetch(`/api/admin/events`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          eventType,
+          eventTitle,
+          hostMentor,
+          startDate,
+          ...(startTime ? { startTime } : {}),
+          duration, // keep as string for flexible units
+          maxParticipants: Number(maxParticipants),
+          description,
+          targetAudience,
+          requirements,
+          featured,
+          certificate,
+          eventLink,
+        }),
+      });
+      if (!res.ok) throw new Error("Failed to create event");
+      setSuccess("Event created successfully!");
+      setEventTitle("");
+      setHostMentor("");
+      setStartDate("");
+      setStartTime("");
+      setDuration("");
+      setMaxParticipants("");
+      setDescription("");
+      setTargetAudience("");
+      setRequirements("");
+      setFeatured(false);
+      setCertificate(false);
+      setEventLink("");
+    } catch (err: any) {
+      setError(err.message || "Error creating event");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h2 className="text-3xl font-bold text-s2p-dark-plum mb-2">
+          Add New Event
+        </h2>
+        <p className="text-gray-600">
+          Create and manage platform-wide events for the S2P community
+        </p>
+      </div>
+
+      <div className="bg-white rounded-2xl p-8 shadow-lg">
+        <form className="space-y-6" onSubmit={handleSubmit}>
+          {/* Event Type Selection */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-3">
+              Event Type
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {eventTypes.map((type) => (
+                <Button
+                  key={type}
+                  type="button"
+                  variant={eventType === type ? "default" : "outline"}
+                  onClick={() => setEventType(type)}
+                  className={`${
+                    eventType === type
+                      ? "bg-s2p-primary text-white"
+                      : "border-s2p-primary text-s2p-primary hover:bg-s2p-pale"
+                  }`}
+                >
+                  {type}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          {/* Basic Information */}
+          <div className="grid md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Event Title
+              </label>
+              <Input
+                placeholder="Enter event title..."
+                className="rounded-xl"
+                value={eventTitle}
+                onChange={(e) => setEventTitle(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Host Mentor
+              </label>
+              <Input
+                type="text"
+                placeholder="Enter host mentor name..."
+                className="rounded-xl"
+                value={hostMentor}
+                onChange={(e) => setHostMentor(e.target.value)}
+                required
+              />
+            </div>
+          </div>
+
+          {/* Date and Time */}
+          <div className="grid md:grid-cols-3 gap-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Start Date
+              </label>
+              <Input
+                type="date"
+                className="rounded-xl"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Start Time
+              </label>
+            <Input
+              type="time"
+              className="rounded-xl"
+              value={startTime}
+              onChange={(e) => setStartTime(e.target.value)}
+            />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Duration (hours)
+              </label>
+            <Input
+              type="text"
+              placeholder="3 hours, 2 days, etc."
+              className="rounded-xl"
+              value={duration}
+              onChange={(e) => setDuration(e.target.value)}
+              required
+            />
+            </div>
+          </div>
+
+          {/* Capacity and Settings */}
+          <div className="grid md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Max Participants
+              </label>
+              <Input
+                type="number"
+                placeholder="100"
+                min="1"
+                className="rounded-xl"
+                value={maxParticipants}
+                onChange={(e) => setMaxParticipants(e.target.value)}
+                required
+              />
+            </div>
+          </div>
+
+          {/* Description */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Event Description
+            </label>
+            <Textarea
+              placeholder="Provide detailed description of the event, learning outcomes, and expectations..."
+              className="rounded-xl min-h-[120px]"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              required
+            />
+          </div>
+
+          {/* Target Audience and Requirements */}
+          <div className="grid md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Target Audience
+              </label>
+              <Textarea
+                placeholder="Specify who this event is designed for..."
+                className="rounded-xl"
+                rows={4}
+                value={targetAudience}
+                onChange={(e) => setTargetAudience(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Requirements
+              </label>
+              <Textarea
+                placeholder="List any prerequisites or requirements..."
+                className="rounded-xl"
+                rows={4}
+                value={requirements}
+                onChange={(e) => setRequirements(e.target.value)}
+                required
+              />
+            </div>
+          </div>
+
+          {/* Event Link */}
+          <div className="grid md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Event Link
+              </label>
+              <Input
+                type="url"
+                placeholder="https://..."
+                className="rounded-xl"
+                value={eventLink}
+                onChange={(e) => setEventLink(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* Admin Settings */}
+          <div className="border-t pt-6">
+            <h3 className="text-lg font-bold text-s2p-primary mb-4">
+              Admin Settings
+            </h3>
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="space-y-4">
+                <div className="flex items-center space-x-3">
+                  <input
+                    type="checkbox"
+                    id="featured"
+                    className="rounded"
+                    checked={featured}
+                    onChange={(e) => setFeatured(e.target.checked)}
+                  />
+                  <label htmlFor="featured" className="text-sm text-gray-700">
+                    Feature on homepage
+                  </label>
+                </div>
+              </div>
+              <div className="space-y-4">
+                <div className="flex items-center space-x-3">
+                  <input
+                    type="checkbox"
+                    id="certificate"
+                    className="rounded"
+                    checked={certificate}
+                    onChange={(e) => setCertificate(e.target.checked)}
+                  />
+                  <label
+                    htmlFor="certificate"
+                    className="text-sm text-gray-700"
+                  >
+                    Award certificates
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex space-x-4 pt-6">
+            <Button
+              type="submit"
+              className="flex-1 bg-s2p-primary hover:bg-s2p-medium text-white py-3 rounded-xl text-lg font-semibold"
+              disabled={loading}
+            >
+              {loading ? "Creating..." : "Create Event"}
+            </Button>
+          </div>
+          {success && (
+            <div className="text-green-600 font-semibold mt-4">{success}</div>
+          )}
+          {error && (
+            <div className="text-red-600 font-semibold mt-4">{error}</div>
+          )}
+        </form>
+      </div>
+
+      {/* Quick Stats */}
+      <div className="grid md:grid-cols-4 gap-6">
+        <div className="bg-white p-6 rounded-2xl shadow-lg">
+          <div className="text-3xl font-bold text-s2p-primary mb-2">0</div>
+          <div className="text-gray-600">Total Events</div>
+        </div>
+        <div className="bg-white p-6 rounded-2xl shadow-lg">
+          <div className="text-3xl font-bold text-green-600 mb-2">0</div>
+          <div className="text-gray-600">This Month</div>
+        </div>
+        <div className="bg-white p-6 rounded-2xl shadow-lg">
+          <div className="text-3xl font-bold text-blue-600 mb-2">0</div>
+          <div className="text-gray-600">Total Registrations</div>
+        </div>
+        <div className="bg-white p-6 rounded-2xl shadow-lg">
+          <div className="text-3xl font-bold text-orange-600 mb-2">0%</div>
+          <div className="text-gray-600">Avg Attendance</div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AddEvent;
