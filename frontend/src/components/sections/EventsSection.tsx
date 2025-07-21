@@ -195,6 +195,17 @@ const EventsSection = () => {
           </div>
         )}
       </div>
+      {/* More arrow button to Events page */}
+      <div className="flex justify-end mt-8">
+        <button
+          onClick={() => navigate("/Events")}
+          className="flex items-center gap-3 text-s2p-primary hover:text-s2p-dark-plum font-semibold text-lg px-6 py-3 rounded-full transition-colors group"
+          aria-label="See more events"
+        >
+          More
+          <svg className="w-7 h-7 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </div>
     </section>
   );
 };

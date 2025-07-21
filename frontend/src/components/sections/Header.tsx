@@ -13,8 +13,8 @@ const Header = () => {
   const { user } = useUser();
   const navigate = useNavigate();
 
-  // Guest nav items for landing page
-  const navItems = [
+  // Only two top-level nav items: Home (with dropdown) and Join Us
+  const homeSections = [
     { id: "home", label: "Home" },
     { id: "mission", label: "Our Mission" },
     { id: "analytics", label: "Analytics" },
@@ -24,28 +24,52 @@ const Header = () => {
     { id: "testimonials", label: "Testimonials" },
     { id: "events", label: "Events" },
     { id: "mentors", label: "Mentors" },
-    { id: "join-us", label: "Join Us" },
+  ];
+  const navItems = [
+    { id: "home", label: "Home", sections: homeSections },
+    { id: "events", label: "Events", isPage: true },
+    { id: "mentors", label: "Mentors", isPage: true },
+    { id: "join-us", label: "Join Us", isPage: true },
   ];
 
   const [activeSection, setActiveSection] = useState("home");
+  const [homeDropdown, setHomeDropdown] = useState(false);
+
+  // Highlight 'Join Us' as active when on /JoinUs
+  useEffect(() => {
+    const path = window.location.pathname.toLowerCase();
+    if (path === "/joinus") {
+      setActiveSection("join-us");
+    } else if (path === "/events") {
+      setActiveSection("events");
+    } else if (path === "/mentors") {
+      setActiveSection("mentors");
+    } else {
+      setActiveSection("home");
+    }
+  }, [window.location.pathname]);
+
+  // Remove scroll-based section highlight for top-level nav
+  // (do not update activeSection on scroll for home sections)
+  // Comment out or remove the scroll-based setActiveSection logic below
   const [isOpen, setIsOpen] = useState(false);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const sections = navItems.map((item) => document.getElementById(item.id));
-      const scrollPosition = window.scrollY + 100;
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const section = sections[i];
-        if (section && section.offsetTop <= scrollPosition) {
-          setActiveSection(navItems[i].id);
-          break;
-        }
-      }
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-    // eslint-disable-next-line
-  }, []);
+  // useEffect(() => {
+  //   const handleScroll = () => {
+  //     const sections = navItems.map((item) => document.getElementById(item.id));
+  //     const scrollPosition = window.scrollY + 100;
+  //     for (let i = sections.length - 1; i >= 0; i--) {
+  //       const section = sections[i];
+  //       if (section && section.offsetTop <= scrollPosition) {
+  //         setActiveSection(navItems[i].id);
+  //         break;
+  //       }
+  //     }
+  //   };
+  //   window.addEventListener("scroll", handleScroll);
+  //   return () => window.removeEventListener("scroll", handleScroll);
+  //   // eslint-disable-next-line
+  // }, []);
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
@@ -68,23 +92,84 @@ const Header = () => {
           <div className="text-3xl font-extrabold text-white tracking-wide cursor-pointer" onClick={() => navigate("/")}>S2P</div>
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center space-x-10">
-            {navItems.map((item) => (
+            {/* Home Dropdown */}
+            <div className="relative">
               <button
-                key={item.id}
                 onClick={() => {
-                  window.location.pathname !== "/"
-                    ? window.location.assign("/#" + item.id)
-                    : scrollToSection(item.id);
+                  setHomeDropdown((open) => !open);
+                  if (window.location.pathname !== "/") navigate("/");
                 }}
                 className={`text-lg font-semibold transition-colors hover:text-s2p-pale ${
-                  activeSection === item.id
+                  activeSection === "home"
                     ? "text-s2p-pale border-b-2 border-s2p-pale pb-1"
                     : "text-white/80"
                 }`}
               >
-                {item.label}
+                Home
               </button>
-            ))}
+              {homeDropdown && (
+                <div className="absolute left-0 mt-2 w-56 bg-white text-s2p-dark-plum rounded-xl shadow-lg z-50">
+                  {homeSections.map((section) => (
+                    <button
+                      key={section.id}
+                      onClick={() => {
+                        setHomeDropdown(false);
+                        if (window.location.pathname !== "/") {
+                          window.location.assign("/#" + section.id);
+                        } else {
+                          scrollToSection(section.id);
+                        }
+                      }}
+                      className="block w-full text-left px-4 py-2 hover:bg-s2p-pale/20"
+                    >
+                      {section.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            {/* Events */}
+            <button
+              onClick={() => {
+                setHomeDropdown(false);
+                navigate("/Events");
+              }}
+              className={`text-lg font-semibold transition-colors hover:text-s2p-pale ${
+                activeSection === "events"
+                  ? "text-s2p-pale border-b-2 border-s2p-pale pb-1"
+                  : "text-white/80"
+              }`}
+            >
+              Events
+            </button>
+            {/* Mentors */}
+            <button
+              onClick={() => {
+                setHomeDropdown(false);
+                navigate("/Mentors");
+              }}
+              className={`text-lg font-semibold transition-colors hover:text-s2p-pale ${
+                activeSection === "mentors"
+                  ? "text-s2p-pale border-b-2 border-s2p-pale pb-1"
+                  : "text-white/80"
+              }`}
+            >
+              Mentors
+            </button>
+            {/* Join Us */}
+            <button
+              onClick={() => {
+                setHomeDropdown(false);
+                navigate("/JoinUs");
+              }}
+              className={`text-lg font-semibold transition-colors hover:text-s2p-pale ${
+                activeSection === "join-us"
+                  ? "text-s2p-pale border-b-2 border-s2p-pale pb-1"
+                  : "text-white/80"
+              }`}
+            >
+              Join Us
+            </button>
           </nav>
           {/* Desktop Login Button and Avatar */}
           <div className="hidden lg:flex items-center space-x-4">
@@ -108,23 +193,81 @@ const Header = () => {
         {isOpen && (
           <div className="lg:hidden py-4 border-t border-gray-200">
             <nav className="flex flex-col space-y-2">
-              {navItems.map((item) => (
+              {/* Home Dropdown for mobile */}
+              <div className="relative">
                 <button
-                  key={item.id}
-                  onClick={() => {
-                    window.location.pathname !== "/"
-                      ? window.location.assign("/#" + item.id)
-                      : scrollToSection(item.id);
-                  }}
+                  onClick={() => setHomeDropdown((open) => !open)}
                   className={`text-left py-2 px-4 text-sm font-medium transition-colors hover:text-s2p-primary hover:bg-gray-50 rounded-md ${
-                    activeSection === item.id
+                    activeSection === "home"
                       ? "text-s2p-primary bg-s2p-pale"
                       : "text-gray-600"
                   }`}
                 >
-                  {item.label}
+                  Home
                 </button>
-              ))}
+                {homeDropdown && (
+                  <div className="absolute left-0 mt-2 w-56 bg-white text-s2p-dark-plum rounded-xl shadow-lg z-50">
+                    {homeSections.map((section) => (
+                      <button
+                        key={section.id}
+                        onClick={() => {
+                          setHomeDropdown(false);
+                          if (window.location.pathname !== "/") {
+                            window.location.assign("/#" + section.id);
+                          } else {
+                            scrollToSection(section.id);
+                          }
+                        }}
+                        className="block w-full text-left px-4 py-2 hover:bg-s2p-pale/20"
+                      >
+                        {section.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {/* Events for mobile */}
+              <button
+                onClick={() => {
+                  setHomeDropdown(false);
+                  navigate("/Events");
+                }}
+                className={`text-left py-2 px-4 text-sm font-medium transition-colors hover:text-s2p-primary hover:bg-gray-50 rounded-md ${
+                  activeSection === "events"
+                    ? "text-s2p-primary bg-s2p-pale"
+                    : "text-gray-600"
+                }`}
+              >
+                Events
+              </button>
+              {/* Mentors for mobile */}
+              <button
+                onClick={() => {
+                  setHomeDropdown(false);
+                  navigate("/Mentors");
+                }}
+                className={`text-left py-2 px-4 text-sm font-medium transition-colors hover:text-s2p-primary hover:bg-gray-50 rounded-md ${
+                  activeSection === "mentors"
+                    ? "text-s2p-primary bg-s2p-pale"
+                    : "text-gray-600"
+                }`}
+              >
+                Mentors
+              </button>
+              {/* Join Us for mobile */}
+              <button
+                onClick={() => {
+                  setHomeDropdown(false);
+                  navigate("/JoinUs");
+                }}
+                className={`text-left py-2 px-4 text-sm font-medium transition-colors hover:text-s2p-primary hover:bg-gray-50 rounded-md ${
+                  activeSection === "join-us"
+                    ? "text-s2p-primary bg-s2p-pale"
+                    : "text-gray-600"
+                }`}
+              >
+                Join Us
+              </button>
               <div className="pt-2 border-t border-gray-200 mt-2 flex items-center space-x-4">
                 <LoginDialog />
                 <button className="focus:outline-none" onClick={() => document.querySelector('[data-login-dialog-trigger]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))}>

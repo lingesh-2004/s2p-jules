@@ -137,6 +137,17 @@ const MentorCarousel = () => {
               />
             ))}
           </div>
+          {/* More arrow button to Mentors page - after carousel, bottom right of carousel area, white text */}
+          <div className="flex justify-end mt-8">
+            <button
+              onClick={() => window.location.pathname !== "/Mentors" ? window.location.assign("/Mentors") : null}
+              className="flex items-center gap-3 text-white hover:text-s2p-pale font-semibold text-lg px-6 py-3 rounded-full transition-colors group bg-s2p-primary/80 hover:bg-s2p-primary"
+              aria-label="See more mentors"
+            >
+              More
+              <svg className="w-7 h-7 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </div>
         </div>
       </div>
     </section>

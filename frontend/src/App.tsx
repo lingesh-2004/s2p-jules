@@ -8,6 +8,9 @@ import StudentDashboard from "@/pages/StudentDashboard";
 import MentorDashboard from "@/pages/MentorDashboard";
 import AdminDashboard from "@/pages/AdminDashboard";
 import NotFound from "@/pages/Notfound";
+import JoinUsPage from "@/pages/JoinUs";
+import EventsPage from "@/pages/Events";
+import MentorsPage from "@/pages/Mentors";
 import { UserProvider } from "@/context/UserContext";
 
 const queryClient = new QueryClient();
@@ -21,6 +24,9 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/Events" element={<EventsPage />} />
+            <Route path="/Mentors" element={<MentorsPage />} />
+            <Route path="/JoinUs" element={<JoinUsPage />} />
             <Route path="/student/*" element={<StudentDashboard />} />
             <Route path="/mentor/*" element={<MentorDashboard />} />
             <Route path="/admin/*" element={<AdminDashboard />} />

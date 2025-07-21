@@ -7,9 +7,9 @@ import { useUser } from "@/context/UserContext";
 const studentNav = [
   { id: "home", label: "Home", path: "/" },
   { id: "events", label: "Events", path: "/student/explore-events" },
+  { id: "find-mentors", label: "Mentors", path: "/student/find-mentors" },
   { id: "my-events", label: "My Events", path: "/student/events" },
-  { id: "mentors", label: "Mentors", path: "/student/mentors" },
-  { id: "find-mentors", label: "Find Mentors", path: "/student/find-mentors" },
+  { id: "mentors", label: "My Mentors", path: "/student/mentors" },
   { id: "notifications", label: "Notifications", path: "/student/notifications" },
 ];
 

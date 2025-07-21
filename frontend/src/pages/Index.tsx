@@ -15,6 +15,7 @@ import JoinUsSection from "@/components/sections/JoinUsSection";
 import Footer from "@/components/sections/Footer";
 
 const Index = () => {
+  // Join Us section moved to its own page
   const { user } = useUser();
   const isAdmin = user?.role === "admin";
   return (
@@ -39,17 +40,14 @@ const Index = () => {
         <div id="benefits">
           <BenefitsSection />
         </div>
-        <div id="testimonials">
-          <TestimonialsSection />
+        <div id="mentors">
+          <MentorCarousel />
         </div>
         <div id="events">
           <EventsSection />
         </div>
-        <div id="mentors">
-          <MentorCarousel />
-        </div>
-        <div id="join-us">
-          <JoinUsSection />
+        <div id="testimonials">
+          <TestimonialsSection />
         </div>
         <Footer />
       </div>
