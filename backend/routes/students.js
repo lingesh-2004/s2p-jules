@@ -1,9 +1,50 @@
+
 const express = require("express");
 const Student = require("../models/Student");
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 
 const router = express.Router();
+
+// PATCH /students/certificates/:email - update certificates (replace array)
+router.patch("/certificates/:email", async (req, res) => {
+  try {
+    const student = await Student.findOne({ email: req.params.email });
+    if (!student) return res.status(404).json({ error: "Student not found." });
+    // Accepts: { certificates: [{ id, title, imageUrl, type }] }
+    if (!Array.isArray(req.body.certificates)) {
+      return res.status(400).json({ error: "certificates must be an array." });
+    }
+    // Only allow id, title, imageUrl, type fields for each certificate
+    student.certificates = req.body.certificates.map(cert => ({
+      id: cert.id,
+      title: cert.title,
+      imageUrl: cert.imageUrl,
+      type: cert.type
+    }));
+    await student.save();
+    res.json({ message: "Certificates updated.", certificates: student.certificates });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to update certificates." });
+  }
+});
+
+// PATCH /students/achievements/:email - update achievementsData (replace array)
+router.patch("/achievements/:email", async (req, res) => {
+  try {
+    const student = await Student.findOne({ email: req.params.email });
+    if (!student) return res.status(404).json({ error: "Student not found." });
+    // Accepts: { achievementsData: [...] }
+    if (!Array.isArray(req.body.achievementsData)) {
+      return res.status(400).json({ error: "achievementsData must be an array." });
+    }
+    student.achievementsData = req.body.achievementsData;
+    await student.save();
+    res.json({ message: "Achievements updated.", achievementsData: student.achievementsData });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to update achievements." });
+  }
+});
 
 // POST endpoint to register a student
 router.post("/", async (req, res) => {
@@ -126,6 +167,10 @@ router.patch("/by-email/:email", async (req, res) => {
       "field",
       "graduationYear",
       "goals",
+      "profileImage",
+      "about",
+      "areasOfInterest",
+      "extracurriculars"
     ];
     allowed.forEach((field) => {
       if (req.body[field] !== undefined) student[field] = req.body[field];
@@ -133,7 +178,18 @@ router.patch("/by-email/:email", async (req, res) => {
     await student.save();
     // Do not send password hash
     const { password, ...studentData } = student.toObject();
-    res.json(studentData);
+    // Ensure all requested fields are present in response
+    res.json({
+      fullName: studentData.fullName || "",
+      university: studentData.university || "",
+      course: studentData.course || "",
+      email: studentData.email || "",
+      phone: studentData.phone || "",
+      goals: studentData.goals || "",
+      profileImage: studentData.profileImage || "",
+      // Include any other fields as needed
+      ...studentData
+    });
   } catch (error) {
     res.status(500).json({ error: "Failed to update student profile" });
   }
@@ -156,4 +212,5 @@ router.post("/by-ids", async (req, res) => {
   }
 });
 
+// Ensure router is exported directly, not as an object
 module.exports = router;

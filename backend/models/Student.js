@@ -11,6 +11,54 @@ const studentSchema = new mongoose.Schema({
   graduationYear: { type: String, required: true },
   goals: { type: String, required: true },
   profileImage: { type: String, default: "" }, // URL or base64 string
+  about: { type: String, default: "" },
+  areasOfInterest: [{ type: String }],
+  extracurriculars: [
+    {
+      id: { type: String },
+      title: { type: String },
+      description: { type: String },
+      year: { type: String },
+      role: { type: String },
+      institution: { type: String },
+    }
+  ],
+  resumeData: {
+    type: { type: String },
+    content: { type: String },
+    fileName: { type: String },
+  },
+  educationData: [
+    {
+      id: { type: String },
+      type: { type: String },
+      institution: { type: String },
+      startYear: { type: String },
+      endYear: { type: String },
+      grade: { type: String },
+      gradeType: { type: String },
+      highlights: { type: String },
+    }
+  ],
+  achievementsData: [
+    {
+      id: { type: String },
+      title: { type: String },
+      description: { type: String },
+      date: { type: String },
+      type: { type: String },
+      images: [{ type: String }],
+      link: { type: String },
+    }
+  ],
+  certificates: [
+    {
+      id: { type: String },
+      title: { type: String },
+      imageUrl: { type: String },
+      type: { type: String },
+    }
+  ],
   mymentors: [{ type: mongoose.Schema.Types.ObjectId, ref: "Mentor" }], // List of mentor IDs
   pendingrequests: [{ type: mongoose.Schema.Types.ObjectId, ref: "Mentor" }], // List of pending mentor IDs
   registeredevents: [{ type: mongoose.Schema.Types.ObjectId, ref: "Event" }], // List of registered event IDs
