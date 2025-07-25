@@ -55,9 +55,9 @@ const ProfileProgress: React.FC<ProfileProgressProps> = ({
 
   const getMotivationalMessage = () => {
     if (completionPercentage >= 90) {
-      return "Outstanding! You've unlocked special badges! 🏆";
+      return "Outstanding! Congratulations on completing your S2P Profile! 🏆";
     } else if (completionPercentage >= 70) {
-      return "Almost there! Complete 90% to unlock badges 🌟";
+      return "Almost there! A completed profile is an attractor to most mentors!🌟";
     } else if (completionPercentage >= 50) {
       return "Great progress! Keep building your profile 💪";
     } else {

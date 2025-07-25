@@ -52,28 +52,29 @@ const StudentProfile: React.FC = () => {
     fileName: ''
   });
 
-  const [educationData, setEducationData] = useState<Education[]>([
-    {
-      id: '1',
-      type: 'Degree',
-      institution: 'MIT - Massachusetts Institute of Technology',
-      startYear: '2021',
-      endYear: '2025',
-      grade: '3.8',
-      gradeType: 'CGPA',
-      highlights: 'Dean\'s List, Focus on AI/ML coursework'
-    },
-    {
-      id: '2',
-      type: 'Schooling',
-      institution: 'Lincoln High School',
-      startYear: '2017',
-      endYear: '2021',
-      grade: '95',
-      gradeType: 'Percentage',
-      highlights: 'Valedictorian, Science Olympiad Team Captain'
-    }
-  ]);
+  // Fetch resumeData from backend on mount
+  useEffect(() => {
+    if (!user?.email) return;
+    fetch(`/api/students/by-email/${encodeURIComponent(user.email)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setResumeData(data.resumeData || { type: null, content: '', fileName: '' });
+      });
+  }, [user]);
+
+  const [educationData, setEducationData] = useState<Education[]>([]);
+
+  // Fetch educationData from backend on mount
+  useEffect(() => {
+    if (!user?.email) return;
+    fetch(`/api/students/by-email/${encodeURIComponent(user.email)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setEducationData(data.educationData || []);
+      });
+  }, [user]);
 
   const [achievementsData, setAchievementsData] = useState<Achievement[]>([]);
 
@@ -113,12 +114,6 @@ const StudentProfile: React.FC = () => {
               profileData={profileData}
               onUpdateProfile={setProfileData}
             />
-            
-            <ResumeSection 
-              resumeData={resumeData}
-              onUpdateResume={setResumeData}
-            />
-            
             <AchievementsSection 
               achievementsData={achievementsData}
               onUpdateAchievements={async (data) => {
@@ -152,12 +147,40 @@ const StudentProfile: React.FC = () => {
                 }
               }}
             />
-            
             <EducationSection 
               educationData={educationData}
-              onUpdateEducation={setEducationData}
+              onUpdateEducation={async (data) => {
+                if (!user?.email) return;
+                // Only send id, type, institution, startYear, endYear, grade, gradeType, highlights
+                const cleanData = data.map(e => ({
+                  id: e.id,
+                  type: e.type,
+                  institution: e.institution,
+                  startYear: e.startYear,
+                  endYear: e.endYear,
+                  grade: e.grade,
+                  gradeType: e.gradeType,
+                  highlights: e.highlights
+                }));
+                const res = await fetch(`/api/students/education/${encodeURIComponent(user.email)}`,
+                  {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ educationData: cleanData })
+                  }
+                );
+                if (res.ok) {
+                  // Re-fetch from backend to ensure state matches DB
+                  const refreshed = await fetch(`/api/students/by-email/${encodeURIComponent(user.email)}`);
+                  if (refreshed.ok) {
+                    const backendData = await refreshed.json();
+                    setEducationData(backendData.educationData || []);
+                  }
+                } else {
+                  // Optionally show error to user
+                }
+              }}
             />
-            
             <CertificatesSection 
               certificates={certificates}
               onUpdateCertificates={async (data) => {
@@ -185,6 +208,65 @@ const StudentProfile: React.FC = () => {
                   }
                 } else {
                   // Optionally show error to user
+                }
+              }}
+            />
+            <ResumeSection 
+              resumeData={resumeData}
+              onUpdateResume={async (data) => {
+                if (!user?.email) return;
+                if (data.type === 'file') {
+                  // Upload PDF to backend: send File object, not base64
+                  const formData = new FormData();
+                  formData.append('resume', data.file); // data.file is the File object
+                  formData.append('fileName', data.fileName || 'resume.pdf');
+                  const res = await fetch(`/api/students/resume/${encodeURIComponent(user.email)}`,
+                    {
+                      method: 'POST',
+                      body: formData
+                    }
+                  );
+                  if (res.ok) {
+                    // Re-fetch from backend to get file URL
+                    const refreshed = await fetch(`/api/students/by-email/${encodeURIComponent(user.email)}`);
+                    if (refreshed.ok) {
+                      const backendData = await refreshed.json();
+                      setResumeData(backendData.resumeData || { type: null, content: '', fileName: '' });
+                    }
+                  } else {
+                    // Optionally show error to user
+                  }
+                } else if (data.type === 'link') {
+                  // Save link to backend
+                  const res = await fetch(`/api/students/resume/${encodeURIComponent(user.email)}`,
+                    {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ type: 'link', content: data.content })
+                    }
+                  );
+                  if (res.ok) {
+                    // Re-fetch from backend
+                    const refreshed = await fetch(`/api/students/by-email/${encodeURIComponent(user.email)}`);
+                    if (refreshed.ok) {
+                      const backendData = await refreshed.json();
+                      setResumeData(backendData.resumeData || { type: null, content: '', fileName: '' });
+                    }
+                  } else {
+                    // Optionally show error to user
+                  }
+                } else if (data.type === 'remove') {
+                  // Remove resume from backend
+                  const res = await fetch(`/api/students/resume/${encodeURIComponent(user.email)}`,
+                    {
+                      method: 'DELETE'
+                    }
+                  );
+                  if (res.ok) {
+                    setResumeData({ type: null, content: '', fileName: '' });
+                  } else {
+                    // Optionally show error to user
+                  }
                 }
               }}
             />

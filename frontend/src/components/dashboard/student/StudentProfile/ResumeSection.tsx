@@ -12,53 +12,59 @@ interface ResumeSectionProps {
   onUpdateResume: (data: any) => void;
 }
 
+
 const ResumeSection: React.FC<ResumeSectionProps> = ({ resumeData, onUpdateResume }) => {
-  // Ensure resumeData is always an object to avoid null errors
-  const safeResumeData = resumeData || { type: null, content: '', fileName: '' };
+  // Local state for links
   const [uploadType, setUploadType] = useState<'file' | 'link'>('file');
   const [linkInput, setLinkInput] = useState('');
   const [isCollapsed, setIsCollapsed] = useState(false);
+  // Store links as an object: { github: string, linkedin: string }
+  const [links, setLinks] = useState<{ github: string; linkedin: string }>({ github: '', linkedin: '' });
+
+  // On mount or resumeData change, extract links if present
+  React.useEffect(() => {
+    if (resumeData && resumeData.type === 'link' && resumeData.content) {
+      if (resumeData.content.includes('github.com')) {
+        setLinks((prev) => ({ ...prev, github: resumeData.content }));
+      } else if (resumeData.content.includes('linkedin.com')) {
+        setLinks((prev) => ({ ...prev, linkedin: resumeData.content }));
+      }
+    }
+  }, [resumeData]);
+
+  // Remove resume from backend and frontend
+  const handleRemoveResume = async () => {
+    try {
+      await onUpdateResume({ type: 'remove' });
+    } catch (err) {
+      alert('Failed to remove resume.');
+    }
+  };
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file && file.type === 'application/pdf') {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const result = e.target?.result as string;
-        // Try to upload to backend
-        onUpdateResume({
-          type: 'file',
-          content: result,
-          fileName: file.name
-        });
-      };
-      reader.readAsDataURL(file);
+      onUpdateResume({ type: 'file', file: file, fileName: file.name });
     } else {
       alert('Please upload a valid PDF file.');
     }
   };
 
+  // Only allow one github and one linkedin link
   const handleLinkSubmit = () => {
-    if (linkInput.trim()) {
-      onUpdateResume({
-        type: 'link',
-        content: linkInput.trim(),
-        fileName: undefined
-      });
-      setLinkInput('');
+    const val = linkInput.trim();
+    if (!val) return;
+    if (val.includes('github.com')) {
+      setLinks((prev) => ({ ...prev, github: val }));
+      onUpdateResume({ type: 'link', content: val, linkType: 'github' });
+    } else if (val.includes('linkedin.com')) {
+      setLinks((prev) => ({ ...prev, linkedin: val }));
+      onUpdateResume({ type: 'link', content: val, linkType: 'linkedin' });
+    } else {
+      alert('Only GitHub or LinkedIn links are allowed.');
+      return;
     }
-  };
-
-  const getLinkIcon = (url: string) => {
-    if (url.includes('github.com')) return <Github className="w-4 h-4" />;
-    if (url.includes('linkedin.com')) return <Linkedin className="w-4 h-4" />;
-    return <Link className="w-4 h-4" />;
-  };
-
-  const getLinkLabel = (url: string) => {
-    if (url.includes('github.com')) return 'GitHub Profile';
-    if (url.includes('linkedin.com')) return 'LinkedIn Profile';
-    return 'Resume Link';
+    setLinkInput('');
   };
 
   return (
@@ -84,43 +90,82 @@ const ResumeSection: React.FC<ResumeSectionProps> = ({ resumeData, onUpdateResum
 
       {!isCollapsed && (
         <div className="space-y-6">
-          {/* Current Resume Display */}
-          {safeResumeData.type && (
-            <div className="p-4 bg-muted/50 rounded-lg border border-border">
-              <div className="flex items-center justify-between">
+          {/* Current Resume and Links Display */}
+          <div className="space-y-2">
+            {/* Resume PDF */}
+            {resumeData.type === 'file' && resumeData.content && (
+              <div className="p-4 bg-muted/50 rounded-lg border border-border flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  {safeResumeData.type === 'file' ? (
-                    <FileText className="w-8 h-8 text-primary" />
-                  ) : (
-                    getLinkIcon(safeResumeData.content)
-                  )}
+                  <FileText className="w-8 h-8 text-primary" />
                   <div>
-                    <h3 className="font-medium text-foreground">
-                      {resumeData.type === 'file' 
-                        ? resumeData.fileName || 'Resume.pdf'
-                        : getLinkLabel(resumeData.content)
-                      }
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                      {resumeData.type === 'file' ? 'PDF Document' : resumeData.content}
-                    </p>
+                    <h3 className="font-medium text-foreground">{resumeData.fileName || 'Resume.pdf'}</h3>
+                    <p className="text-sm text-muted-foreground">PDF Document</p>
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="outline" size="sm">
-                    <Eye className="w-4 h-4 mr-2" />
-                    View
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={async () => {
+                      try {
+                        const response = await fetch(resumeData.content);
+                        if (!response.ok) throw new Error('Network response was not ok');
+                        const blob = await response.blob();
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = resumeData.fileName || 'resume.pdf';
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        window.URL.revokeObjectURL(url);
+                      } catch (err) {
+                        alert('Failed to download file.');
+                      }
+                    }}
+                  >
+                    <Download className="w-4 h-4 mr-2" />
+                    Download
                   </Button>
-                  {resumeData.type === 'file' && (
-                    <Button variant="outline" size="sm">
-                      <Download className="w-4 h-4 mr-2" />
-                      Download
-                    </Button>
-                  )}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleRemoveResume}
+                    aria-label="Remove Resume"
+                  >
+                    <span className="sr-only">Remove Resume</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                  </Button>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+            {/* GitHub Link */}
+            {links.github && (
+              <div className="p-4 bg-muted/50 rounded-lg border border-border flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Github className="w-8 h-8 text-primary" />
+                  <div>
+                    <h3 className="font-medium text-foreground">GitHub Profile</h3>
+                    <a href={links.github} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-600 underline">{links.github}</a>
+                  </div>
+                </div>
+                {/* Optionally add remove/edit button for GitHub link */}
+              </div>
+            )}
+            {/* LinkedIn Link */}
+            {links.linkedin && (
+              <div className="p-4 bg-muted/50 rounded-lg border border-border flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Linkedin className="w-8 h-8 text-primary" />
+                  <div>
+                    <h3 className="font-medium text-foreground">LinkedIn Profile</h3>
+                    <a href={links.linkedin} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-600 underline">{links.linkedin}</a>
+                  </div>
+                </div>
+                {/* Optionally add remove/edit button for LinkedIn link */}
+              </div>
+            )}
+          </div>
 
           {/* Upload Options */}
           <div className="space-y-4">
@@ -149,28 +194,21 @@ const ResumeSection: React.FC<ResumeSectionProps> = ({ resumeData, onUpdateResum
 
             {uploadType === 'file' ? (
               <div className="space-y-4">
-                <div className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary/50 transition-colors">
-                  <Upload className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-foreground mb-2">Upload Resume</h3>
-                  <p className="text-muted-foreground mb-4">
-                    Drag and drop your PDF file here, or click to browse
-                  </p>
-                  <input
-                    type="file"
-                    accept=".pdf"
-                    onChange={handleFileUpload}
-                    className="hidden"
-                    id="resume-upload"
-                  />
-                  <Button asChild>
-                    <label htmlFor="resume-upload" className="cursor-pointer">
-                      Choose File
-                    </label>
-                  </Button>
-                  <p className="text-xs text-muted-foreground mt-2">
-                    PDF files only, max 10MB
-                  </p>
-                </div>
+                <input
+                  type="file"
+                  accept=".pdf"
+                  onChange={handleFileUpload}
+                  className="hidden"
+                  id="resume-upload"
+                />
+                <Button asChild>
+                  <label htmlFor="resume-upload" className="cursor-pointer">
+                    <Upload className="w-5 h-5 mr-2" /> Upload Resume
+                  </label>
+                </Button>
+                <p className="text-xs text-muted-foreground mt-2">
+                  PDF files only, max 10MB
+                </p>
               </div>
             ) : (
               <div className="space-y-4">
@@ -190,22 +228,7 @@ const ResumeSection: React.FC<ResumeSectionProps> = ({ resumeData, onUpdateResum
                     </Button>
                   </div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
-                  <div className="p-4 bg-muted/30 rounded-lg border border-dashed border-border">
-                    <Github className="w-6 h-6 text-foreground mb-2" />
-                    <h4 className="font-medium text-foreground">GitHub Profile</h4>
-                    <p className="text-sm text-muted-foreground">
-                      Showcase your coding projects and contributions
-                    </p>
-                  </div>
-                  <div className="p-4 bg-muted/30 rounded-lg border border-dashed border-border">
-                    <Linkedin className="w-6 h-6 text-foreground mb-2" />
-                    <h4 className="font-medium text-foreground">LinkedIn Profile</h4>
-                    <p className="text-sm text-muted-foreground">
-                      Professional network and experience
-                    </p>
-                  </div>
-                </div>
+                {/* Drag-and-drop cards removed as requested. Only Add Link input and button remain. */}
               </div>
             )}
           </div>

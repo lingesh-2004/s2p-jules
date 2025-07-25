@@ -28,6 +28,8 @@ const studentSchema = new mongoose.Schema({
     content: { type: String },
     fileName: { type: String },
   },
+  githubLink: { type: String, default: '' },
+  linkedinLink: { type: String, default: '' },
   educationData: [
     {
       id: { type: String },

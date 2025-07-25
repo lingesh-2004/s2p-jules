@@ -11,6 +11,7 @@ const eventsRouter = require('./routes/events');
 
 
 const app = express();
+const path = require('path');
 const PORT = process.env.PORT || 5000;
 // Allow CORS from frontend (must be before any routes)
 app.use(cors({
@@ -22,6 +23,9 @@ app.use(cors({
 }));
 // Parse JSON bodies for all requests
 app.use(express.json({ limit: "12mb" }));
+
+// Serve uploads directory as static files
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Admin event requests route
 app.use("/api/admin", require("./routes/admin/eventRequests"));

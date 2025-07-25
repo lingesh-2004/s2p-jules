@@ -1,0 +1,31 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <script type="module">import { injectIntoGlobalHook } from "/@react-refresh";
+injectIntoGlobalHook(window);
+window.$RefreshReg$ = () => {};
+window.$RefreshSig$ = () => (type) => type;</script>
+
+    <script type="module" src="/@vite/client"></script>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>S2P - Student to Professional Platform</title>
+    <meta name="description" content="Bridge the gap between academics and industry with S2P's structured ecosystem for training, mentorship, and real-world experience." />
+    <meta name="author" content="Tarcin Robotic LLP" />
+
+    <meta property="og:title" content="S2P - Student to Professional Platform" />
+    <meta property="og:description" content="Bridge the gap between academics and industry with S2P's structured ecosystem for training, mentorship, and real-world experience." />
+    <meta property="og:type" content="website" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx?t=1753437560992"></script>
+  </body>
+</html>

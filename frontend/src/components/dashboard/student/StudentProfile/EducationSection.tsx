@@ -26,6 +26,7 @@ const EducationSection: React.FC<EducationSectionProps> = ({ educationData, onUp
       );
       onUpdateEducation(updated);
       setEditingId(null);
+      setIsAdding(false);
     } else {
       // Add new
       const newEducation: Education = {
