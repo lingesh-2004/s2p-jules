@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useUser } from "@/context/UserContext";
-import MentorStudentProfileDialog from "../MentorStudentProfileDialog";
+import StudentProfileViewOnly from "../StudentProfileViewOnly";
 
 interface Notification {
   _id: string;
@@ -42,14 +42,7 @@ const MentorNotifications = () => {
   const { user } = useUser();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
-  const [profileDialogOpen, setProfileDialogOpen] = useState(false);
-  const [selectedStudentEmail, setSelectedStudentEmail] = useState<
-    string | null
-  >(null);
-  const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(
-    null
-  );
-  const [profileLoading, setProfileLoading] = useState(false);
+  // Remove modal state, use navigation instead
   const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
@@ -62,12 +55,9 @@ const MentorNotifications = () => {
       )
       .finally(() => setLoading(false));
     // Mark all notifications as read when opening the page
-    fetch(
-      `/api/notifications/mark-read/${user.email}`,
-      {
-        method: "PATCH",
-      }
-    );
+    fetch(`/api/notifications/mark-read/${user.email}`, {
+      method: "PATCH",
+    });
   }, [user?.email]);
 
   const handleAccept = async (id: string, studentEmail: string) => {
@@ -91,7 +81,7 @@ const MentorNotifications = () => {
         read: false,
         payload: {
           mentorName: user?.name || user?.email,
-          studentName: studentProfile?.fullName || studentEmail
+          studentName: studentEmail,
         },
       }),
     });
@@ -128,20 +118,18 @@ const MentorNotifications = () => {
         read: false,
         payload: {
           mentorName: user?.name || user?.email,
-          studentName: studentProfile?.fullName || studentEmail
+          studentName: studentEmail,
         },
       }),
     });
   };
 
+  // Use React Router navigation
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleViewProfile = (studentEmail: string) => {
-    setSelectedStudentEmail(studentEmail);
-    setProfileDialogOpen(true);
-    setProfileLoading(true);
-    fetch(`/api/students/by-email/${studentEmail}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => setStudentProfile(data))
-      .finally(() => setProfileLoading(false));
+    window.location.href = `/mentor/student-profile/${encodeURIComponent(
+      studentEmail
+    )}`;
   };
 
   return (
@@ -186,9 +174,12 @@ const MentorNotifications = () => {
                           )}
                         </div>
                       </div>
-                      <p className={`leading-relaxed ${!notification.read ? "text-gray-800" : "text-gray-600"}`}>
-                        The Admin has accepted your event request for
-                        {" "}
+                      <p
+                        className={`leading-relaxed ${
+                          !notification.read ? "text-gray-800" : "text-gray-600"
+                        }`}
+                      >
+                        The Admin has accepted your event request for{" "}
                         <span className="font-bold">
                           {notification.payload?.eventName || "your event"}
                         </span>
@@ -229,9 +220,12 @@ const MentorNotifications = () => {
                           )}
                         </div>
                       </div>
-                      <p className={`leading-relaxed ${!notification.read ? "text-gray-800" : "text-gray-600"}`}>
-                        The Admin has denied your event request for
-                        {" "}
+                      <p
+                        className={`leading-relaxed ${
+                          !notification.read ? "text-gray-800" : "text-gray-600"
+                        }`}
+                      >
+                        The Admin has denied your event request for{" "}
                         <span className="font-bold">
                           {notification.payload?.eventName || "your event"}
                         </span>
@@ -315,12 +309,7 @@ const MentorNotifications = () => {
           })
         )}
       </div>
-      <MentorStudentProfileDialog
-        open={profileDialogOpen}
-        onOpenChange={setProfileDialogOpen}
-        studentProfile={studentProfile}
-        loading={profileLoading}
-      />
+      {/* Modal removed; profile now opens in a new page via route navigation */}
       {successMessage && (
         <div className="fixed top-6 left-1/2 -translate-x-1/2 bg-green-100 border border-green-400 text-green-800 px-6 py-3 rounded-xl shadow-lg z-50 transition-all">
           {successMessage}

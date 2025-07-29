@@ -1,6 +1,3 @@
-
-
-
 import React, { useState, useEffect } from "react";
 import { useUser } from "@/context/UserContext";
 import StudentHeader from "@/components/dashboard/student/StudentHeader";
@@ -79,7 +76,6 @@ const Header = () => {
     setIsOpen(false);
   };
 
-
   // If logged in, show the correct header by role
   if (user?.role === "student") return <StudentHeader />;
   if (user?.role === "mentor") return <MentorHeader />;
@@ -89,7 +85,12 @@ const Header = () => {
       <div className="container mx-auto px-6">
         <div className="flex items-center justify-between h-20">
           {/* Leftmost: S2P Logo */}
-          <div className="text-3xl font-extrabold text-white tracking-wide cursor-pointer" onClick={() => navigate("/")}>S2P</div>
+          <div
+            className="text-3xl font-extrabold text-white tracking-wide cursor-pointer"
+            onClick={() => navigate("/")}
+          >
+            S2P
+          </div>
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center space-x-10">
             {/* Home Dropdown */}
@@ -174,7 +175,14 @@ const Header = () => {
           {/* Desktop Login Button and Avatar */}
           <div className="hidden lg:flex items-center space-x-4">
             <LoginDialog />
-            <button className="focus:outline-none" onClick={() => document.querySelector('[data-login-dialog-trigger]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))}>
+            <button
+              className="focus:outline-none"
+              onClick={() =>
+                document
+                  .querySelector("[data-login-dialog-trigger]")
+                  ?.dispatchEvent(new MouseEvent("click", { bubbles: true }))
+              }
+            >
               <Avatar>
                 <AvatarFallback>👤</AvatarFallback>
               </Avatar>
@@ -186,27 +194,40 @@ const Header = () => {
             className="lg:hidden p-2 rounded-md hover:bg-gray-100"
           >
             <span className="sr-only">Toggle menu</span>
-            <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-menu"><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
+            <svg
+              width="24"
+              height="24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="feather feather-menu"
+            >
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
           </button>
         </div>
         {/* Mobile Navigation */}
         {isOpen && (
-          <div className="lg:hidden py-4 border-t border-gray-200">
+          <div className="lg:hidden py-4 bg-s2p-dark-plum">
             <nav className="flex flex-col space-y-2">
               {/* Home Dropdown for mobile */}
               <div className="relative">
                 <button
                   onClick={() => setHomeDropdown((open) => !open)}
-                  className={`text-left py-2 px-4 text-sm font-medium transition-colors hover:text-s2p-primary hover:bg-gray-50 rounded-md ${
+                  className={`text-left py-2 px-4 text-sm font-medium transition-colors hover:text-s2p-pale hover:bg-s2p-dark-plum rounded-md ${
                     activeSection === "home"
-                      ? "text-s2p-primary bg-s2p-pale"
-                      : "text-gray-600"
+                      ? "text-s2p-pale bg-s2p-dark-plum"
+                      : "text-white"
                   }`}
                 >
                   Home
                 </button>
                 {homeDropdown && (
-                  <div className="absolute left-0 mt-2 w-56 bg-white text-s2p-dark-plum rounded-xl shadow-lg z-50">
+                  <div className="absolute left-0 mt-2 w-56 bg-s2p-dark-plum text-white rounded-xl shadow-lg z-50">
                     {homeSections.map((section) => (
                       <button
                         key={section.id}
@@ -218,7 +239,7 @@ const Header = () => {
                             scrollToSection(section.id);
                           }
                         }}
-                        className="block w-full text-left px-4 py-2 hover:bg-s2p-pale/20"
+                        className="block w-full text-left px-4 py-2 hover:bg-s2p-primary hover:text-white"
                       >
                         {section.label}
                       </button>
@@ -232,10 +253,10 @@ const Header = () => {
                   setHomeDropdown(false);
                   navigate("/Events");
                 }}
-                className={`text-left py-2 px-4 text-sm font-medium transition-colors hover:text-s2p-primary hover:bg-gray-50 rounded-md ${
+                className={`text-left py-2 px-4 text-sm font-medium transition-colors hover:text-s2p-pale hover:bg-s2p-dark-plum rounded-md ${
                   activeSection === "events"
-                    ? "text-s2p-primary bg-s2p-pale"
-                    : "text-gray-600"
+                    ? "text-s2p-pale bg-s2p-dark-plum"
+                    : "text-white"
                 }`}
               >
                 Events
@@ -246,10 +267,10 @@ const Header = () => {
                   setHomeDropdown(false);
                   navigate("/Mentors");
                 }}
-                className={`text-left py-2 px-4 text-sm font-medium transition-colors hover:text-s2p-primary hover:bg-gray-50 rounded-md ${
+                className={`text-left py-2 px-4 text-sm font-medium transition-colors hover:text-s2p-pale hover:bg-s2p-dark-plum rounded-md ${
                   activeSection === "mentors"
-                    ? "text-s2p-primary bg-s2p-pale"
-                    : "text-gray-600"
+                    ? "text-s2p-pale bg-s2p-dark-plum"
+                    : "text-white"
                 }`}
               >
                 Mentors
@@ -260,17 +281,26 @@ const Header = () => {
                   setHomeDropdown(false);
                   navigate("/JoinUs");
                 }}
-                className={`text-left py-2 px-4 text-sm font-medium transition-colors hover:text-s2p-primary hover:bg-gray-50 rounded-md ${
+                className={`text-left py-2 px-4 text-sm font-medium transition-colors hover:text-s2p-pale hover:bg-s2p-dark-plum rounded-md ${
                   activeSection === "join-us"
-                    ? "text-s2p-primary bg-s2p-pale"
-                    : "text-gray-600"
+                    ? "text-s2p-pale bg-s2p-dark-plum"
+                    : "text-white"
                 }`}
               >
                 Join Us
               </button>
-              <div className="pt-2 border-t border-gray-200 mt-2 flex items-center space-x-4">
+              <div className="pt-2 mt-2 flex items-center space-x-4">
                 <LoginDialog />
-                <button className="focus:outline-none" onClick={() => document.querySelector('[data-login-dialog-trigger]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))}>
+                <button
+                  className="focus:outline-none"
+                  onClick={() =>
+                    document
+                      .querySelector("[data-login-dialog-trigger]")
+                      ?.dispatchEvent(
+                        new MouseEvent("click", { bubbles: true })
+                      )
+                  }
+                >
                   <Avatar>
                     <AvatarFallback>👤</AvatarFallback>
                   </Avatar>

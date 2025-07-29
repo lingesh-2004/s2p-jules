@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import AdminHeader from "@/components/dashboard/admin/AdminHeader";
 
 interface Student {
   _id: string;
@@ -11,6 +12,8 @@ interface Student {
   graduationYear: string;
   mentors?: number;
   events?: number;
+  mymentors?: any[];
+  registeredevents?: any[];
   joinDate?: string;
   status?: string;
   course?: string;
@@ -91,6 +94,7 @@ const ViewStudents = () => {
   // Remove GPA/progress, show joined date, show profile image, popups for profile/remove
   return (
     <div className="space-y-8">
+      <AdminHeader />
       <div className="flex justify-between items-center">
         <h2 className="text-3xl font-bold text-s2p-dark-plum">All Students</h2>
       </div>
@@ -181,13 +185,15 @@ const ViewStudents = () => {
                 <div>
                   <span className="text-gray-600">Mentors:</span>
                   <div className="font-bold text-purple-600">
-                    {student.mentors ?? "-"}
+                    {student.mymentors ? student.mymentors.length : "-"}
                   </div>
                 </div>
                 <div>
                   <span className="text-gray-600">Events:</span>
                   <div className="font-bold text-orange-600">
-                    {student.events ?? "-"}
+                    {student.registeredevents
+                      ? student.registeredevents.length
+                      : "-"}
                   </div>
                 </div>
                 <div>
@@ -204,8 +210,9 @@ const ViewStudents = () => {
                   size="sm"
                   className="flex-1 bg-s2p-primary hover:bg-s2p-medium text-white"
                   onClick={() => {
-                    setSelectedStudent(student);
-                    setShowProfile(true);
+                    window.location.href = `/mentor/student-profile/${encodeURIComponent(
+                      student.email
+                    )}`;
                   }}
                 >
                   View Profile
@@ -226,61 +233,6 @@ const ViewStudents = () => {
           ))
         )}
       </div>
-      {/* Profile Popup */}
-      {showProfile && selectedStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-          <div className="bg-white rounded-2xl p-8 shadow-xl w-full max-w-md relative">
-            <button
-              className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
-              onClick={() => setShowProfile(false)}
-            >
-              &times;
-            </button>
-            <div className="flex flex-col items-center">
-              {selectedStudent.profileImage ? (
-                <img
-                  src={selectedStudent.profileImage}
-                  alt={selectedStudent.fullName}
-                  className="w-24 h-24 rounded-full object-cover border mb-4"
-                />
-              ) : (
-                <div className="w-24 h-24 bg-s2p-dark-plum rounded-full flex items-center justify-center mb-4">
-                  <span className="text-4xl text-white">
-                    {(selectedStudent.fullName || "?").charAt(0).toUpperCase()}
-                  </span>
-                </div>
-              )}
-              <h3 className="text-2xl font-bold mb-2">
-                {selectedStudent.fullName}
-              </h3>
-              <p className="text-gray-600 mb-1">{selectedStudent.email}</p>
-              <p className="text-gray-600 mb-1">{selectedStudent.university}</p>
-              <p className="text-gray-600 mb-1">{selectedStudent.field}</p>
-              <p className="text-gray-600 mb-1">
-                Year: {selectedStudent.graduationYear}
-              </p>
-              <p className="text-gray-600 mb-1">
-                Course: {selectedStudent.course}
-              </p>
-              <p className="text-gray-600 mb-1">
-                Phone: {selectedStudent.phone}
-              </p>
-              <p className="text-gray-600 mb-1">
-                Mentors: {selectedStudent.mentors ?? "-"}
-              </p>
-              <p className="text-gray-600 mb-1">
-                Events: {selectedStudent.events ?? "-"}
-              </p>
-              <p className="text-gray-600 mb-1">
-                Joined:{" "}
-                {selectedStudent.createdAt
-                  ? new Date(selectedStudent.createdAt).toLocaleDateString()
-                  : "-"}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
       {/* Remove Popup */}
       {showRemove && removingStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">

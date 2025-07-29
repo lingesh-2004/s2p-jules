@@ -18,6 +18,10 @@ export default {
       },
     },
     extend: {
+      fontSize: {
+        "5xl": "4rem", // Large but not same as 7xl
+        "7xl": "6rem", // Larger than 5xl
+      },
       fontFamily: {
         segoe: ["Segoe UI", "sans-serif"], // ✅ Keep global font
       },

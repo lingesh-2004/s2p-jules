@@ -9,6 +9,7 @@ import MentorNotifications from "@/components/dashboard/mentor/mentornotificatio
 import WhatsAppCommunity from "@/components/dashboard/shared/WhatsAppCommunity";
 import Header from "@/components/sections/Header";
 import Footer from "@/components/sections/Footer";
+import StudentProfileViewOnly from "@/components/dashboard/mentor/StudentProfileViewOnly";
 
 const MentorDashboard = () => {
   const navItems = [
@@ -55,6 +56,10 @@ const MentorDashboard = () => {
             <Route path="/create-event" element={<CreateEvent />} />
             <Route path="/notifications" element={<MentorNotifications />} />
             <Route path="/community" element={<WhatsAppCommunity />} />
+            <Route
+              path="/student-profile/:email"
+              element={<StudentProfileViewOnly />}
+            />
           </Routes>
         </DashboardLayout>
       </div>

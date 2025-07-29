@@ -8,6 +8,14 @@ import StudentDashboard from "@/pages/StudentDashboard";
 import MentorDashboard from "@/pages/MentorDashboard";
 import AdminDashboard from "@/pages/AdminDashboard";
 import NotFound from "@/pages/Notfound";
+import StudentProfileViewOnly from "@/components/dashboard/mentor/StudentProfileViewOnly";
+import { useParams } from "react-router-dom";
+function StudentProfileViewOnlyRoute() {
+  const { email } = useParams();
+  return <StudentProfileViewOnly studentEmail={email} />;
+}
+import Header from "@/components/sections/Header";
+import Footer from "@/components/sections/Footer";
 import JoinUsPage from "@/pages/JoinUs";
 import EventsPage from "@/pages/Events";
 import MentorsPage from "@/pages/Mentors";
@@ -29,6 +37,16 @@ const App = () => (
             <Route path="/JoinUs" element={<JoinUsPage />} />
             <Route path="/student/*" element={<StudentDashboard />} />
             <Route path="/mentor/*" element={<MentorDashboard />} />
+            <Route
+              path="/mentor/student-profile/:email"
+              element={
+                <>
+                  <Header />
+                  <StudentProfileViewOnlyRoute />
+                  <Footer />
+                </>
+              }
+            />
             <Route path="/admin/*" element={<AdminDashboard />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

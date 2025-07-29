@@ -222,9 +222,7 @@ const PendingMentors = () => {
                     try {
                       if (actionType === "approve") {
                         await fetch(
-                          `${
-                            import.meta.env.VITE_API_URL
-                          }/admin/pending-mentors/approve`,
+                          `/api/admin/pending-mentors/approve`,
                           {
                             method: "PATCH",
                             headers: { "Content-Type": "application/json" },
@@ -238,9 +236,7 @@ const PendingMentors = () => {
                         );
                       } else {
                         await fetch(
-                          `${
-                            import.meta.env.VITE_API_URL
-                          }/admin/pending-mentors/reject`,
+                          `/api/admin/pending-mentors/reject`,
                           {
                             method: "PATCH",
                             headers: { "Content-Type": "application/json" },

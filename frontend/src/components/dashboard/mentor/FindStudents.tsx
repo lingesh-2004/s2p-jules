@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useUser } from "@/context/UserContext";
@@ -25,6 +26,8 @@ const FindStudents = () => {
       (student.university || "").toLowerCase().includes(term)
     );
   });
+
+  const navigate = useNavigate();
 
   const handleConnect = async (student) => {
     if (!user?.name || !user?.email) return;
@@ -144,6 +147,18 @@ const FindStudents = () => {
                   onClick={() => handleConnect(student)}
                 >
                   Connect
+                </Button>
+                <Button
+                  className="flex-1 bg-s2p-primary hover:bg-s2p-medium"
+                  onClick={() =>
+                    navigate(
+                      `/mentor/student-profile/${encodeURIComponent(
+                        student.email
+                      )}`
+                    )
+                  }
+                >
+                  View
                 </Button>
               </div>
             </div>
