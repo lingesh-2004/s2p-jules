@@ -574,6 +574,10 @@ import "../student/StudentProfile/index.css";
 
 interface StudentProfileViewOnlyProps {
   studentEmail?: string;
+<<<<<<< HEAD
+  onClose?: () => void;
+=======
+>>>>>>> 3dbd6d9d90ebd275eaf3546795afc12c3f555c84
 }
 
 const StudentProfileViewOnly: React.FC<StudentProfileViewOnlyProps> = ({

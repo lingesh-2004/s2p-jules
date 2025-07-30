@@ -7,6 +7,13 @@ import LoginDialog from "@/components/auth/LoginDialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 const Header = () => {
+  const scrollToSection = (sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth" });
+    }
+    setIsOpen(false);
+  };
   const { user } = useUser();
   const navigate = useNavigate();
 
@@ -31,25 +38,10 @@ const Header = () => {
 
   const [activeSection, setActiveSection] = useState("home");
   const [homeDropdown, setHomeDropdown] = useState(false);
-
-  // Highlight 'Join Us' as active when on /JoinUs
-  useEffect(() => {
-    const path = window.location.pathname.toLowerCase();
-    if (path === "/joinus") {
-      setActiveSection("join-us");
-    } else if (path === "/events") {
-      setActiveSection("events");
-    } else if (path === "/mentors") {
-      setActiveSection("mentors");
-    } else {
-      setActiveSection("home");
-    }
-  }, [window.location.pathname]);
-
-  // Remove scroll-based section highlight for top-level nav
-  // (do not update activeSection on scroll for home sections)
-  // Comment out or remove the scroll-based setActiveSection logic below
   const [isOpen, setIsOpen] = useState(false);
+<<<<<<< HEAD
+  // ...existing code...
+=======
 
   // useEffect(() => {
   //   const handleScroll = () => {
@@ -80,9 +72,40 @@ const Header = () => {
   if (user?.role === "student") return <StudentHeader />;
   if (user?.role === "mentor") return <MentorHeader />;
 
+>>>>>>> 3dbd6d9d90ebd275eaf3546795afc12c3f555c84
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-[#3B0060] to-[#8B5CF6] text-white backdrop-blur-md border-b border-s2p-primary shadow-lg w-full">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-[#3B0060] to-[#8B5CF6] text-white backdrop-blur-md border-b border-s2p-primary shadow-lg w-full h-20 lg:h-20 h-14">
       <div className="container mx-auto px-6">
+<<<<<<< HEAD
+        <div className="flex items-center justify-between h-20 lg:h-20 h-14">
+          {/* Logo */}
+          <div
+            className="cursor-pointer flex items-center h-20"
+            onClick={() => navigate("/")}
+          >
+            <img
+              src="/logo.png"
+              alt="S2P Logo"
+              className="h-12 w-12 rounded-full object-cover shadow"
+              style={{ maxWidth: "48px", maxHeight: "48px" }}
+            />
+          </div>
+          {/* Navigation */}
+          <nav className="hidden lg:flex items-center space-x-8">
+            <button
+              onClick={() => {
+                setHomeDropdown((open) => !open);
+                if (window.location.pathname !== "/") navigate("/");
+              }}
+              className={`text-lg font-semibold transition-colors hover:text-s2p-pale ${
+                activeSection === "home"
+                  ? "text-s2p-pale border-b-2 border-s2p-pale pb-1"
+                  : "text-white/80"
+              }`}
+            >
+              Home
+            </button>
+=======
         <div className="flex items-center justify-between h-20">
           {/* Leftmost: S2P Logo */}
           <div
@@ -130,6 +153,7 @@ const Header = () => {
               )}
             </div>
             {/* Events */}
+>>>>>>> 3dbd6d9d90ebd275eaf3546795afc12c3f555c84
             <button
               onClick={() => {
                 setHomeDropdown(false);
@@ -143,7 +167,6 @@ const Header = () => {
             >
               Events
             </button>
-            {/* Mentors */}
             <button
               onClick={() => {
                 setHomeDropdown(false);
@@ -157,7 +180,6 @@ const Header = () => {
             >
               Mentors
             </button>
-            {/* Join Us */}
             <button
               onClick={() => {
                 setHomeDropdown(false);
@@ -192,6 +214,7 @@ const Header = () => {
           <button
             onClick={() => setIsOpen(!isOpen)}
             className="lg:hidden p-2 rounded-md hover:bg-gray-100"
+            style={{ height: "40px", width: "40px" }}
           >
             <span className="sr-only">Toggle menu</span>
             <svg
@@ -210,8 +233,28 @@ const Header = () => {
             </svg>
           </button>
         </div>
-        {/* Mobile Navigation */}
+        {/* Mobile Navigation Sidebar */}
         {isOpen && (
+<<<<<<< HEAD
+          <div className="fixed inset-0 z-50 flex lg:hidden">
+            {/* Overlay */}
+            <div
+              className="fixed inset-0 bg-black bg-opacity-40"
+              onClick={() => setIsOpen(false)}
+            ></div>
+            {/* Sidebar */}
+            <div className="relative w-64 max-w-full h-full bg-s2p-dark-plum shadow-xl flex flex-col justify-between">
+              <nav className="flex flex-col pt-8 px-6 space-y-4">
+                <button
+                  onClick={() => {
+                    setHomeDropdown((open) => !open);
+                    if (window.location.pathname !== "/") navigate("/");
+                  }}
+                  className={`text-lg font-semibold transition-colors text-left hover:text-s2p-pale ${
+                    activeSection === "home"
+                      ? "text-s2p-pale border-b-2 border-s2p-pale pb-1"
+                      : "text-white/80"
+=======
           <div className="lg:hidden py-4 bg-s2p-dark-plum">
             <nav className="flex flex-col space-y-2">
               {/* Home Dropdown for mobile */}
@@ -222,10 +265,54 @@ const Header = () => {
                     activeSection === "home"
                       ? "text-s2p-pale bg-s2p-dark-plum"
                       : "text-white"
+>>>>>>> 3dbd6d9d90ebd275eaf3546795afc12c3f555c84
                   }`}
                 >
                   Home
                 </button>
+<<<<<<< HEAD
+                <button
+                  onClick={() => {
+                    setHomeDropdown(false);
+                    navigate("/Events");
+                  }}
+                  className={`text-lg font-semibold transition-colors text-left hover:text-s2p-pale ${
+                    activeSection === "events"
+                      ? "text-s2p-pale border-b-2 border-s2p-pale pb-1"
+                      : "text-white/80"
+                  }`}
+                >
+                  Events
+                </button>
+                <button
+                  onClick={() => {
+                    setHomeDropdown(false);
+                    navigate("/Mentors");
+                  }}
+                  className={`text-lg font-semibold transition-colors text-left hover:text-s2p-pale ${
+                    activeSection === "mentors"
+                      ? "text-s2p-pale border-b-2 border-s2p-pale pb-1"
+                      : "text-white/80"
+                  }`}
+                >
+                  Mentors
+                </button>
+                <button
+                  onClick={() => {
+                    setHomeDropdown(false);
+                    navigate("/JoinUs");
+                  }}
+                  className={`text-lg font-semibold transition-colors text-left hover:text-s2p-pale ${
+                    activeSection === "join-us"
+                      ? "text-s2p-pale border-b-2 border-s2p-pale pb-1"
+                      : "text-white/80"
+                  }`}
+                >
+                  Join Us
+                </button>
+              </nav>
+              <div className="px-6 pb-8 flex flex-col items-center space-y-4">
+=======
                 {homeDropdown && (
                   <div className="absolute left-0 mt-2 w-56 bg-s2p-dark-plum text-white rounded-xl shadow-lg z-50">
                     {homeSections.map((section) => (
@@ -290,6 +377,7 @@ const Header = () => {
                 Join Us
               </button>
               <div className="pt-2 mt-2 flex items-center space-x-4">
+>>>>>>> 3dbd6d9d90ebd275eaf3546795afc12c3f555c84
                 <LoginDialog />
                 <button
                   className="focus:outline-none"
@@ -306,7 +394,7 @@ const Header = () => {
                   </Avatar>
                 </button>
               </div>
-            </nav>
+            </div>
           </div>
         )}
       </div>

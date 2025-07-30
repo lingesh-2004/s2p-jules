@@ -7,44 +7,34 @@ const TestimonialsSection = () => {
 
   const testimonials = [
     {
-      name: "Sarah Chen",
-      role: "Data Science Student at Thiagarajar College of Engineering",
-      image:
-        "https://images.unsplash.com/photo-1494790108755-2616b612c04e?ixlib=rb-4.0.3&auto=format&w=150&h=150&fit=crop",
+      name: "Sai Sindhu Sri",
+      role: "",
       feedback:
-        "S2P transformed my career trajectory. The mentorship and real-world projects gave me the confidence and skills I needed to land my dream job.",
+        "We Have Learnt So Many New Terms About Cloud Computing And Web Technologies Words. It Was Very Useful Session For Everyone .It Was Very Good Experience, Thank You.We Understood So Many Things Clearly.We Have Experienced With So Many Real Time Experiences.",
     },
     {
-      name: "Rahul Sharma",
-      role: "Student at Fatima College",
-      image:
-        "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&w=150&h=150&fit=crop",
+      name: "Raghul",
+      role: "",
       feedback:
-        "The structured approach and industry connections through S2P were invaluable. I went from student to professional in record time.",
+        "The value added session by tarcin was excellent. we came to know about new things in cloud computing,the staff who took the webinar mr.mohamed arsath was very kind and explaining everything calmly. overall the session was great experience.",
     },
     {
-      name: "Emily Johnson",
-      role: "Former Intern at Tarcin",
-      image:
-        "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&auto=format&w=150&h=150&fit=crop",
+      name: "Bhavana",
+      role: "",
       feedback:
-        "S2P's community and mentorship program provided the support system I needed. The personalized guidance made all the difference.",
+        "The 20-day challenge at Tarcin was a meaningful experience. I learned new skills, worked with a great team, and improved my confidence. Each day brought something new, and the mentors were very supportive. I'm thankful for this opportunity and the growth it gave me.",
     },
     {
-      name: "David Park",
-      role: "Student from LDC",
-      image:
-        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&w=150&h=150&fit=crop",
+      name: "Nivetha Kirubakaran",
+      role: "",
       feedback:
-        "The hands-on projects and expert mentorship at S2P prepared me for the challenges of the tech industry better than any classroom could.",
+        "The Section Was Very Useful For Us. We Learned A Lot Of New Things. Our Mentor, Arshath Sir Did A Very Good Job. He Taught Us From The Basics Which Helped Us To Understand Things Clearly. All Of His Real Time Examples Made Us To Completely Understand The Concept Easily. We Are Now Eagerly Waiting To Learn New Things. We Got Motivated To Do Things Efficiently.Thankyou.",
     },
     {
-      name: "Maria Rodriguez",
-      role: "Computer Engineering Student at TCE",
-      image:
-        "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&w=150&h=150&fit=crop",
+      name: "Noorul Ayesha",
+      role: "",
       feedback:
-        "S2P didn't just teach me technical skills - it gave me the professional network and confidence to succeed in competitive tech roles.",
+        "Thank you for taking the time to share your positive experience with us and it is good and easy to understand we want more to learn nd understand about emerging technologies such as AI,python,digital marketing.",
     },
   ];
 
