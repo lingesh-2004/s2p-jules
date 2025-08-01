@@ -30,13 +30,12 @@ const MentorHeader = () => {
             onClick={() => navigate("/")}
           >
             <img
-              src="/logo.png"
+              src="/logo.jpg"
               alt="S2P Logo"
-              className="h-12 w-12 rounded-full object-cover shadow"
-              style={{ maxWidth: "48px", maxHeight: "48px" }}
+              className="h-14 w-14 mr-2 object-contain rounded-full shadow"
+              style={{ minWidth: 56 }}
             />
           </div>
-          {/* All other content right-aligned */}
           <div className="flex items-center space-x-10">
             <nav className="hidden lg:flex items-center space-x-10">
               {mentorNavItems.map((item) => (

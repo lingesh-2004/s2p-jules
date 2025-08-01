@@ -1,39 +1,32 @@
-
-
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 require("dotenv").config();
 
-const eventsRouter = require('./routes/events');
-
-
-
+const eventsRouter = require("./routes/events");
 
 const app = express();
-const path = require('path');
+const path = require("path");
 const PORT = process.env.PORT || 5000;
+
 // Allow CORS from frontend (must be before any routes)
-app.use(cors({
-  origin: [
-    "http://localhost:8080",
-    "https://s2pcommunity.tarcin.in"
-  ],
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: ["http://localhost:8080", "https://s2pcommunity.tarcin.in"],
+    credentials: true,
+  })
+);
 // Parse JSON bodies for all requests
 app.use(express.json({ limit: "12mb" }));
 
 // Serve uploads directory as static files
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // Admin event requests route
 app.use("/api/admin", require("./routes/admin/eventRequests"));
 app.use("/api/admin", require("./routes/admin/eventRequestsActions"));
 // Mentor events route
 app.use("/api/mentor/events", require("./routes/mentor/events"));
-
-
 
 // MongoDB connection
 mongoose.connect(

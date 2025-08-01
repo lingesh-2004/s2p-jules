@@ -1,97 +1,126 @@
 
 const express = require("express");
-const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
+const multer = require("multer");
+const path = require("path");
+const fs = require("fs");
 const Student = require("../models/Student");
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const router = express.Router();
-const upload = multer({ dest: 'uploads/resumes/' });
+
+// POST /students/upload-profile-image/:email - accepts base64 string or URL in body.profileImage
+router.post('/upload-profile-image/:email', async (req, res) => {
+  try {
+    const email = req.params.email;
+    const { profileImage } = req.body;
+    if (!profileImage) return res.status(400).json({ error: 'No image provided' });
+    const student = await Student.findOne({ email });
+    if (!student) return res.status(404).json({ error: 'Student not found' });
+    student.profileImage = profileImage;
+    await student.save();
+    res.json({ profileImage: student.profileImage });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to upload image' });
+  }
+});
+
+const upload = multer({ dest: "uploads/resumes/" });
 
 // DELETE /students/resume/:email - remove resume from student and delete file if present
-router.delete('/resume/:email', async (req, res) => {
+router.delete("/resume/:email", async (req, res) => {
   try {
     const student = await Student.findOne({ email: req.params.email });
-    if (!student) return res.status(404).json({ error: 'Student not found.' });
-    if (student.resumeData && student.resumeData.type === 'file' && student.resumeData.content) {
+    if (!student) return res.status(404).json({ error: "Student not found." });
+    if (
+      student.resumeData &&
+      student.resumeData.type === "file" &&
+      student.resumeData.content
+    ) {
       // Remove file from disk
-      const filePath = path.join(__dirname, '..', student.resumeData.content);
+      const filePath = path.join(__dirname, "..", student.resumeData.content);
       if (fs.existsSync(filePath)) {
         fs.unlinkSync(filePath);
       }
     }
-    student.resumeData = { type: null, content: '', fileName: '' };
+    student.resumeData = { type: null, content: "", fileName: "" };
+    const { sendVerificationEmail } = require("../utils/email");
     await student.save();
-    return res.json({ message: 'Resume removed.' });
+    return res.json({ message: "Resume removed." });
   } catch (error) {
-    res.status(500).json({ error: 'Failed to remove resume.' });
+    res.status(500).json({ error: "Failed to remove resume." });
   }
 });
 
-
 // POST /students/resume/:email - upload resume PDF or save link
-router.post('/resume/:email', upload.single('resume'), async (req, res) => {
+router.post("/resume/:email", upload.single("resume"), async (req, res) => {
   try {
     const student = await Student.findOne({ email: req.params.email });
-    if (!student) return res.status(404).json({ error: 'Student not found.' });
-
+    if (!student) return res.status(404).json({ error: "Student not found." });
 
     // If multipart/form-data with file
     if (req.file) {
       // Remove old PDF if present
-      if (student.resumeData && student.resumeData.type === 'file' && student.resumeData.content) {
-        const oldPath = path.join(__dirname, '..', student.resumeData.content);
+      if (
+        student.resumeData &&
+        student.resumeData.type === "file" &&
+        student.resumeData.content
+      ) {
+        const oldPath = path.join(__dirname, "..", student.resumeData.content);
         if (fs.existsSync(oldPath)) {
           fs.unlinkSync(oldPath);
         }
       }
       // Save PDF to local server (uploads/resumes/)
-      const fileName = req.body.fileName || req.file.originalname || 'resume.pdf';
-      const ext = path.extname(fileName).toLowerCase() === '.pdf' ? '.pdf' : path.extname(fileName);
+      const fileName =
+        req.body.fileName || req.file.originalname || "resume.pdf";
+      const ext =
+        path.extname(fileName).toLowerCase() === ".pdf"
+          ? ".pdf"
+          : path.extname(fileName);
       const safeFileName = `${student._id}_${Date.now()}${ext}`;
-      const destPath = path.join('uploads', 'resumes', safeFileName);
+      const destPath = path.join("uploads", "resumes", safeFileName);
       fs.renameSync(req.file.path, destPath);
       const fileUrl = `/uploads/resumes/${safeFileName}`;
       student.resumeData = {
-        type: 'file',
+        type: "file",
         content: fileUrl,
-        fileName
+        fileName,
       };
       await student.save();
-      return res.json({ message: 'Resume uploaded.', resumeData: student.resumeData });
+      return res.json({
+        message: "Resume uploaded.",
+        resumeData: student.resumeData,
+      });
     }
 
     // If JSON body with link
-    if (req.body.type === 'link' && req.body.content && req.body.linkType) {
-      if (req.body.linkType === 'github') {
+    if (req.body.type === "link" && req.body.content && req.body.linkType) {
+      if (req.body.linkType === "github") {
         student.githubLink = req.body.content;
-      } else if (req.body.linkType === 'linkedin') {
+      } else if (req.body.linkType === "linkedin") {
         student.linkedinLink = req.body.content;
       } else {
         // fallback: treat as resume link
         student.resumeData = {
-          type: 'link',
+          type: "link",
           content: req.body.content,
-          fileName: undefined
+          fileName: undefined,
         };
       }
       await student.save();
       return res.json({
-        message: 'Link saved.',
+        message: "Link saved.",
         resumeData: student.resumeData,
         githubLink: student.githubLink,
-        linkedinLink: student.linkedinLink
+        linkedinLink: student.linkedinLink,
       });
     }
 
-    return res.status(400).json({ error: 'No file or link provided.' });
+    return res.status(400).json({ error: "No file or link provided." });
   } catch (error) {
-    res.status(500).json({ error: 'Failed to upload resume.' });
+    res.status(500).json({ error: "Failed to upload resume." });
   }
 });
-
-
 
 // PATCH /students/education/:email - update educationData (replace array)
 router.patch("/education/:email", async (req, res) => {
@@ -104,7 +133,10 @@ router.patch("/education/:email", async (req, res) => {
     }
     student.educationData = req.body.educationData;
     await student.save();
-    res.json({ message: "Education updated.", educationData: student.educationData });
+    res.json({
+      message: "Education updated.",
+      educationData: student.educationData,
+    });
   } catch (error) {
     res.status(500).json({ error: "Failed to update education." });
   }
@@ -120,14 +152,17 @@ router.patch("/certificates/:email", async (req, res) => {
       return res.status(400).json({ error: "certificates must be an array." });
     }
     // Only allow id, title, imageUrl, type fields for each certificate
-    student.certificates = req.body.certificates.map(cert => ({
+    student.certificates = req.body.certificates.map((cert) => ({
       id: cert.id,
       title: cert.title,
       imageUrl: cert.imageUrl,
-      type: cert.type
+      type: cert.type,
     }));
     await student.save();
-    res.json({ message: "Certificates updated.", certificates: student.certificates });
+    res.json({
+      message: "Certificates updated.",
+      certificates: student.certificates,
+    });
   } catch (error) {
     res.status(500).json({ error: "Failed to update certificates." });
   }
@@ -140,11 +175,16 @@ router.patch("/achievements/:email", async (req, res) => {
     if (!student) return res.status(404).json({ error: "Student not found." });
     // Accepts: { achievementsData: [...] }
     if (!Array.isArray(req.body.achievementsData)) {
-      return res.status(400).json({ error: "achievementsData must be an array." });
+      return res
+        .status(400)
+        .json({ error: "achievementsData must be an array." });
     }
     student.achievementsData = req.body.achievementsData;
     await student.save();
-    res.json({ message: "Achievements updated.", achievementsData: student.achievementsData });
+    res.json({
+      message: "Achievements updated.",
+      achievementsData: student.achievementsData,
+    });
   } catch (error) {
     res.status(500).json({ error: "Failed to update achievements." });
   }
@@ -198,7 +238,7 @@ router.post("/", async (req, res) => {
       goals,
     });
     await student.save();
-    // Create user record for login
+    // Create user record for login (no verification)
     const user = new User({
       name: fullName,
       email,
@@ -215,8 +255,6 @@ router.post("/", async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
-
-// GET endpoint to fetch a student by email
 router.get("/by-email/:email", async (req, res) => {
   try {
     const student = await Student.findOne({ email: req.params.email });
@@ -274,7 +312,7 @@ router.patch("/by-email/:email", async (req, res) => {
       "profileImage",
       "about",
       "areasOfInterest",
-      "extracurriculars"
+      "extracurriculars",
     ];
     allowed.forEach((field) => {
       if (req.body[field] !== undefined) student[field] = req.body[field];
@@ -292,7 +330,7 @@ router.patch("/by-email/:email", async (req, res) => {
       goals: studentData.goals || "",
       profileImage: studentData.profileImage || "",
       // Include any other fields as needed
-      ...studentData
+      ...studentData,
     });
   } catch (error) {
     res.status(500).json({ error: "Failed to update student profile" });
@@ -317,4 +355,5 @@ router.post("/by-ids", async (req, res) => {
 });
 
 // Ensure router is exported directly, not as an object
+// GET /verify-email?token=... - verify user email
 module.exports = router;

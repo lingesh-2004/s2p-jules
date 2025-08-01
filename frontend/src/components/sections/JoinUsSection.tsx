@@ -123,7 +123,10 @@ const JoinUsSection = () => {
     }
     // Website URL validation (http/https, basic)
     const websitePattern = /^https?:\/\/[\w.-]+(\.[a-z]{2,})+(\/.*)?$/i;
-    if (partnerForm.website && !websitePattern.test(partnerForm.website.trim())) {
+    if (
+      partnerForm.website &&
+      !websitePattern.test(partnerForm.website.trim())
+    ) {
       setPartnerError("Please enter a valid company website URL.");
       return;
     }
@@ -181,7 +184,9 @@ const JoinUsSection = () => {
       !/^[0-9]{4}$/.test(studentForm.graduationYear) ||
       parseInt(studentForm.graduationYear, 10) < currentYear
     ) {
-      setStudentError(`Graduation year must be a valid year in the future (${currentYear} or later).`);
+      setStudentError(
+        `Graduation year must be a valid year in the future (${currentYear} or later).`
+      );
       return;
     }
     setStudentLoading(true);
@@ -191,18 +196,9 @@ const JoinUsSection = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(studentForm),
       });
-      let data: any = {};
-      const contentType = res.headers.get("content-type");
-      if (contentType && contentType.includes("application/json")) {
-        data = await res.json();
-      } else {
-        data.error = await res.text();
-      }
+      const data = await res.json();
       if (res.ok) {
-        setStudentSuccess(
-          data.message ||
-            "Student registration successful! Login to access your dashboard."
-        );
+        setStudentSuccess(data.message || "Student registration successful!");
         setStudentForm({
           fullName: "",
           email: "",
@@ -252,8 +248,12 @@ const JoinUsSection = () => {
       return;
     }
     // LinkedIn URL validation
-    const linkedinPattern = /^https?:\/\/(www\.)?linkedin\.com\/(in|pub|company)\/[A-Za-z0-9_-]+(\/)?$/i;
-    if (mentorForm.linkedin && !linkedinPattern.test(mentorForm.linkedin.trim())) {
+    const linkedinPattern =
+      /^https?:\/\/(www\.)?linkedin\.com\/(in|pub|company)\/[A-Za-z0-9_-]+(\/)?$/i;
+    if (
+      mentorForm.linkedin &&
+      !linkedinPattern.test(mentorForm.linkedin.trim())
+    ) {
       setMentorError("Please enter a valid LinkedIn profile URL.");
       return;
     }
@@ -365,9 +365,15 @@ const JoinUsSection = () => {
                   onChange={handleStudentSelectChange}
                   className="rounded-xl w-full max-w-full border border-gray-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-s2p-primary text-base font-normal bg-white placeholder-gray-400"
                   required
-                  style={{ height: '48px', color: studentForm.course ? '#111827' : '#9ca3af', maxWidth: '100%' }}
+                  style={{
+                    height: "48px",
+                    color: studentForm.course ? "#111827" : "#9ca3af",
+                    maxWidth: "100%",
+                  }}
                 >
-                  <option value="" disabled hidden>Course Type</option>
+                  <option value="" disabled hidden>
+                    Course Type
+                  </option>
                   <option value="BSc">BSc</option>
                   <option value="MSc">MSc</option>
                   <option value="BE">BE</option>
@@ -403,10 +409,14 @@ const JoinUsSection = () => {
               onChange={handleStudentChange}
             />
             {studentError && (
-              <div className="text-red-600 font-medium text-center mt-2">{studentError}</div>
+              <div className="text-red-600 font-medium text-center mt-2">
+                {studentError}
+              </div>
             )}
             {studentSuccess && (
-              <div className="text-green-600 font-medium text-center mt-2">{studentSuccess}</div>
+              <div className="text-green-600 font-medium text-center mt-2">
+                {studentSuccess}
+              </div>
             )}
             <Button
               className="w-full bg-s2p-primary hover:bg-s2p-medium text-white py-6 rounded-xl text-lg font-semibold"
@@ -497,18 +507,18 @@ const JoinUsSection = () => {
               value={mentorForm.linkedin}
               onChange={handleMentorChange}
             />
-              <Input
-                placeholder="Phone Number"
-                className="rounded-xl"
-                name="phone"
-                value={mentorForm.phone}
-                onChange={handleMentorChange}
-                inputMode="numeric"
-                pattern="\d{10}"
-                maxLength={10}
-                type="tel"
-                required
-              />
+            <Input
+              placeholder="Phone Number"
+              className="rounded-xl"
+              name="phone"
+              value={mentorForm.phone}
+              onChange={handleMentorChange}
+              inputMode="numeric"
+              pattern="\d{10}"
+              maxLength={10}
+              type="tel"
+              required
+            />
             <Textarea
               placeholder="Describe your expertise and how you'd like to mentor students..."
               className="rounded-xl min-h-[120px]"
@@ -517,7 +527,9 @@ const JoinUsSection = () => {
               onChange={handleMentorChange}
             />
             {mentorError && (
-              <div className="text-red-600 font-medium text-center mt-2">{mentorError}</div>
+              <div className="text-red-600 font-medium text-center mt-2">
+                {mentorError}
+              </div>
             )}
             {mentorSuccess && (
               <div className="text-green-600 font-medium">{mentorSuccess}</div>
@@ -588,7 +600,9 @@ const JoinUsSection = () => {
               onChange={handlePartnerChange}
             />
             {partnerError && (
-              <div className="text-red-600 font-medium text-center mt-2">{partnerError}</div>
+              <div className="text-red-600 font-medium text-center mt-2">
+                {partnerError}
+              </div>
             )}
             {partnerSuccess && (
               <div className="text-green-600 font-medium">{partnerSuccess}</div>

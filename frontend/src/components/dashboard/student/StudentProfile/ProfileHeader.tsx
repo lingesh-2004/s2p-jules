@@ -141,19 +141,82 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profileData, onUpdateProf
         <div className="absolute -bottom-16 left-6">
           <div className="relative">
             <div className="w-32 h-32 rounded-full bg-background shadow-strong overflow-hidden border-4 border-background">
-              {profileData.profileImage ? (
-                <img 
-                  src={profileData.profileImage} 
-                  alt="Profile" 
+              {(() => {
+                const [imgError, setImgError] = React.useState(false);
+                React.useEffect(() => { setImgError(false); }, [profileData.profileImage]);
+                if (profileData.profileImage && !imgError) {
+                  return (
+                <img
+                  src={(() => {
+                    const img = profileData.profileImage;
+                    if (!img) return '';
+                    if (img.startsWith('data:')) return img;
+                    if (img.startsWith('http')) return img;
+                    // If it's likely base64 (not a URL), prepend data URL
+                    if (/^[A-Za-z0-9+/=]+$/.test(img.substring(0, 20))) {
+                      return `data:image/*;base64,${img}`;
+                    }
+                    // fallback: treat as relative path
+                    return `${import.meta.env.VITE_BACKEND_URL || ''}${img}`;
+                  })()}
+                  alt="Profile"
                   className="w-full h-full object-cover"
+                  onError={() => setImgError(true)}
                 />
-              ) : (
-                <div className="w-full h-full gradient-secondary flex items-center justify-center text-2xl font-bold text-primary">
-                  {profileData.name.charAt(0)}
-                </div>
-              )}
+                  );
+                } else {
+                  return (
+                    <div className="w-full h-full gradient-secondary flex items-center justify-center text-2xl font-bold text-primary">
+                      {profileData.name.charAt(0)}
+                    </div>
+                  );
+                }
+              })()}
             </div>
-            <button className="absolute bottom-2 right-2 bg-primary text-primary-foreground rounded-full p-2 shadow-medium hover:bg-primary/90 transition-colors">
+            <input
+              type="file"
+              accept="image/*"
+              style={{ display: 'none' }}
+              id="profile-image-upload"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                if (file.size > 10 * 1024 * 1024) {
+                  alert('Please select an image smaller than 10MB.');
+                  return;
+                }
+                const reader = new FileReader();
+                reader.onload = async (event) => {
+                  const base64 = event.target?.result;
+                  if (!base64 || typeof base64 !== 'string') {
+                    alert('Failed to read image');
+                    return;
+                  }
+                  try {
+                    const res = await fetch(`/api/students/upload-profile-image/${encodeURIComponent(profileData.email)}`, {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ profileImage: base64 }),
+                    });
+                    if (res.ok) {
+                      const data = await res.json();
+                      setEditData((prev) => ({ ...prev, profileImage: data.profileImage }));
+                      onUpdateProfile({ ...profileData, profileImage: data.profileImage });
+                    } else {
+                      alert('Failed to upload image');
+                    }
+                  } catch (err) {
+                    alert('Error uploading image');
+                  }
+                };
+                reader.readAsDataURL(file);
+              }}
+            />
+            <button
+              className="absolute bottom-2 right-2 bg-primary text-primary-foreground rounded-full p-2 shadow-medium hover:bg-primary/90 transition-colors"
+              onClick={() => document.getElementById('profile-image-upload')?.click()}
+              type="button"
+            >
               <Camera className="w-4 h-4" />
             </button>
           </div>
