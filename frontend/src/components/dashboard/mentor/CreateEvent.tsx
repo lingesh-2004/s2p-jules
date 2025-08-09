@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 const CreateEvent = () => {
-  const [eventType, setEventType] = useState("Workshop");
+  const [eventType, setEventType] = useState("Webinar");
   const [eventTitle, setEventTitle] = useState("");
   const { user } = useUser();
   const [hostMentor, setHostMentor] = useState(user?.name || "");
@@ -23,7 +23,7 @@ const CreateEvent = () => {
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
 
-  const eventTypes = ["Workshop", "Webinar", "Bootcamp", "Hackathon", "One-on-One"];
+  const eventTypes = ["Webinar", "Workshop", "Bootcamp"];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,11 +90,11 @@ const CreateEvent = () => {
                   type="button"
                   variant={eventType === type ? "default" : "outline"}
                   onClick={() => setEventType(type)}
-                  className={`$
+                  className={
                     eventType === type
-                      ? "bg-s2p-primary text-white"
-                      : "border-s2p-primary text-s2p-primary hover:bg-s2p-pale"
-                  }`}
+                      ? "bg-s2p-primary text-white border-s2p-primary"
+                      : "border-s2p-primary text-s2p-primary hover:bg-s2p-pale hover:text-s2p-primary"
+                  }
                 >
                   {type}
                 </Button>

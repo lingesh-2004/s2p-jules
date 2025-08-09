@@ -6,10 +6,9 @@ import FindStudents from "@/components/dashboard/mentor/FindStudents";
 import MentorEvents from "@/components/dashboard/mentor/MentorEvents";
 import CreateEvent from "@/components/dashboard/mentor/CreateEvent";
 import MentorNotifications from "@/components/dashboard/mentor/mentornotifications/MentorNotifications";
-import WhatsAppCommunity from "@/components/dashboard/shared/WhatsAppCommunity";
 import Header from "@/components/sections/Header";
 import Footer from "@/components/sections/Footer";
-import StudentProfileViewOnly from "@/components/dashboard/mentor/StudentProfileViewOnly";
+import StudentProfileViewOnly from "@/components/dashboard/shared/StudentProfileViewOnly";
 
 const MentorDashboard = () => {
   const navItems = [
@@ -31,11 +30,6 @@ const MentorDashboard = () => {
       path: "/mentor/notifications",
       component: MentorNotifications,
     },
-    {
-      title: "WhatsApp Community",
-      path: "/mentor/community",
-      component: WhatsAppCommunity,
-    },
   ];
 
   return (
@@ -55,10 +49,9 @@ const MentorDashboard = () => {
             <Route path="/events" element={<MentorEvents />} />
             <Route path="/create-event" element={<CreateEvent />} />
             <Route path="/notifications" element={<MentorNotifications />} />
-            <Route path="/community" element={<WhatsAppCommunity />} />
             <Route
               path="/student-profile/:email"
-              element={<StudentProfileViewOnly />}
+              element={<MentorStudentProfileRoute />}
             />
           </Routes>
         </DashboardLayout>
@@ -69,3 +62,10 @@ const MentorDashboard = () => {
 };
 
 export default MentorDashboard;
+
+// Helper component to use useParams correctly
+import { useParams } from "react-router-dom";
+function MentorStudentProfileRoute() {
+  const { email } = useParams();
+  return <StudentProfileViewOnly studentEmail={email} />;
+}

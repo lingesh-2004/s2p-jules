@@ -103,30 +103,17 @@ const ResumeSection: React.FC<ResumeSectionProps> = ({ resumeData, onUpdateResum
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={async () => {
-                      try {
-                        const response = await fetch(resumeData.content);
-                        if (!response.ok) throw new Error('Network response was not ok');
-                        const blob = await response.blob();
-                        const url = window.URL.createObjectURL(blob);
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.download = resumeData.fileName || 'resume.pdf';
-                        document.body.appendChild(a);
-                        a.click();
-                        a.remove();
-                        window.URL.revokeObjectURL(url);
-                      } catch (err) {
-                        alert('Failed to download file.');
-                      }
-                    }}
+                  <a
+                    href={resumeData.content.startsWith('/') ? `${window.location.origin}${resumeData.content}` : resumeData.content}
+                    download={resumeData.fileName || 'resume.pdf'}
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
-                    <Download className="w-4 h-4 mr-2" />
-                    Download
-                  </Button>
+                    <Button variant="outline" size="sm">
+                      <Download className="w-4 h-4 mr-2" />
+                      Download
+                    </Button>
+                  </a>
                   <Button
                     variant="ghost"
                     size="sm"

@@ -29,7 +29,8 @@ const MyEvents = () => {
         const upcoming = allEvents.filter(
           (ev) =>
             student.registeredevents.includes(ev._id) &&
-            ev.status !== "completed"
+            ev.status !== "completed" &&
+            ev.status !== "cancelled"
         );
         const past = allEvents.filter(
           (ev) =>
@@ -43,7 +44,7 @@ const MyEvents = () => {
   }, [user]);
 
   return (
-    <div className="space-y-8">
+  <div className="space-y-8 max-w-5xl mx-auto">
       <h2 className="text-3xl font-bold text-s2p-dark-plum">My Events</h2>
 
       {/* Upcoming Events */}
@@ -64,7 +65,7 @@ const MyEvents = () => {
             {registeredEvents.map((event) => (
               <div
                 key={event._id}
-                className="border border-s2p-lavender/30 rounded-xl p-6"
+                  className="border border-s2p-lavender/30 rounded-xl p-6 transition-shadow hover:shadow-xl hover:border-s2p-primary/60 bg-white"
               >
                 <div className="flex justify-between items-start mb-4">
                   <div>
@@ -128,12 +129,13 @@ const MyEvents = () => {
                       href={event.eventLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-block bg-s2p-primary hover:bg-s2p-medium text-white px-4 py-2 rounded-xl text-sm font-semibold text-center"
+                      className="inline-block bg-s2p-primary hover:bg-s2p-medium text-white px-4 py-2 rounded-xl text-sm font-semibold text-center min-w-[140px]"
+                      style={{ minWidth: '140px', textAlign: 'center' }}
                     >
                       Join Event
                     </a>
                   ) : (
-                    <span className="text-gray-400 italic">No event link</span>
+                    <span className="text-gray-400 italic inline-block min-w-[140px] text-center">Link Coming Soon</span>
                   )}
                   <Button
                     size="sm"
@@ -190,7 +192,7 @@ const MyEvents = () => {
             {pastEvents.map((event) => (
               <div
                 key={event._id}
-                className="border border-gray-200 rounded-xl p-6"
+                  className="border border-gray-200 rounded-xl p-6 transition-shadow hover:shadow-xl hover:border-s2p-primary/60 bg-white"
               >
                 <div className="flex justify-between items-start mb-4">
                   <div>
@@ -213,29 +215,18 @@ const MyEvents = () => {
 
                 <div className="flex justify-between items-center">
                   <div className="flex items-center space-x-2">
-                    {event.certificate ? (
-                      <>
-                        <span className="text-green-600">🏆</span>
-                        <span className="text-green-600 font-medium">
-                          Certificate Earned
-                        </span>
-                      </>
-                    ) : (
-                      <span className="text-gray-500">
-                        No certificate available
-                      </span>
-                    )}
+                    {/* Show mentor and description stacked vertically for past events */}
+                    <div className="flex flex-col gap-1">
+                      <div>
+                        <span className="text-gray-600 text-sm">Mentor:</span>
+                        <span className="font-medium ml-2">{event.hostMentor}</span>
+                      </div>
+                      <div>
+                        <span className="font-semibold text-gray-700">Description:</span>
+                        <span className="ml-2">{event.description}</span>
+                      </div>
+                    </div>
                   </div>
-
-                  {event.certificate && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="border-green-300 text-green-600"
-                    >
-                      Download Certificate
-                    </Button>
-                  )}
                 </div>
               </div>
             ))}

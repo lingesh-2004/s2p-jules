@@ -6,7 +6,6 @@ import FindMentors from "@/components/dashboard/student/FindMentors";
 import MyEvents from "@/components/dashboard/student/MyEvents";
 import ExploreEvents from "@/components/dashboard/student/ExploreEvents";
 import MentorNotifications from "@/components/dashboard/mentor/mentornotifications/MentorNotifications";
-import WhatsAppCommunity from "@/components/dashboard/shared/WhatsAppCommunity";
 import StudentHeader from "@/components/dashboard/student/StudentHeader";
 import Footer from "@/components/sections/Footer";
 import StudentNotifications from "@/components/dashboard/student/StudentNotifications";
@@ -35,11 +34,6 @@ const StudentDashboard = () => {
       path: "/student/notifications",
       component: StudentNotifications,
     },
-    {
-      title: "WhatsApp Community",
-      path: "/student/community",
-      component: WhatsAppCommunity,
-    },
   ];
 
   return (
@@ -59,7 +53,6 @@ const StudentDashboard = () => {
             <Route path="/events" element={<MyEvents />} />
             <Route path="/explore-events" element={<ExploreEvents />} />
             <Route path="/notifications" element={<StudentNotifications />} />
-            <Route path="/community" element={<WhatsAppCommunity />} />
           </Routes>
         </DashboardLayout>
       </div>
