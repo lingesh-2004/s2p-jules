@@ -33,28 +33,7 @@ export const ExperienceSection = ({
     responsibilities: "",
   });
 
-  const experiences = [
-    {
-      position: "Senior Data Scientist",
-      company: "TechCorp Inc.",
-      duration: "2021 - Present",
-      responsibilities: [
-        "Lead ML initiatives for recommendation systems",
-        "Mentor junior data scientists and interns",
-        "Collaborate with product teams on data-driven features",
-      ],
-    },
-    {
-      position: "Data Scientist",
-      company: "StartupXYZ",
-      duration: "2019 - 2021",
-      responsibilities: [
-        "Built predictive models for customer analytics",
-        "Established data science best practices",
-        "Presented insights to executive leadership",
-      ],
-    },
-  ];
+  const experiences = [];
 
   const handleSaveExperience = () => {
     console.log("Saving experience:", experienceForm);

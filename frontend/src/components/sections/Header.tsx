@@ -58,10 +58,11 @@ const Header = () => {
               <button
                 onClick={() => {
                   setHomeDropdown((open) => !open);
+                  setActiveSection("home");
                   if (window.location.pathname !== "/") navigate("/");
                 }}
                 className={`text-lg font-semibold transition-colors hover:text-s2p-pale ${
-                  activeSection === "home"
+                  activeSection === "home" && window.location.pathname === "/"
                     ? "text-s2p-pale border-b-2 border-s2p-pale pb-1"
                     : "text-white/80"
                 }`}
@@ -73,10 +74,12 @@ const Header = () => {
             <button
               onClick={() => {
                 setHomeDropdown(false);
+                setActiveSection("events");
                 navigate("/Events");
               }}
               className={`text-lg font-semibold transition-colors hover:text-s2p-pale ${
-                activeSection === "events"
+                activeSection === "events" ||
+                window.location.pathname.toLowerCase() === "/events"
                   ? "text-s2p-pale border-b-2 border-s2p-pale pb-1"
                   : "text-white/80"
               }`}
@@ -86,10 +89,12 @@ const Header = () => {
             <button
               onClick={() => {
                 setHomeDropdown(false);
+                setActiveSection("mentors");
                 navigate("/Mentors");
               }}
               className={`text-lg font-semibold transition-colors hover:text-s2p-pale ${
-                activeSection === "mentors"
+                activeSection === "mentors" ||
+                window.location.pathname.toLowerCase() === "/mentors"
                   ? "text-s2p-pale border-b-2 border-s2p-pale pb-1"
                   : "text-white/80"
               }`}
@@ -99,10 +104,12 @@ const Header = () => {
             <button
               onClick={() => {
                 setHomeDropdown(false);
+                setActiveSection("join-us");
                 navigate("/JoinUs");
               }}
               className={`text-lg font-semibold transition-colors hover:text-s2p-pale ${
-                activeSection === "join-us"
+                activeSection === "join-us" ||
+                window.location.pathname.toLowerCase() === "/joinus"
                   ? "text-s2p-pale border-b-2 border-s2p-pale pb-1"
                   : "text-white/80"
               }`}

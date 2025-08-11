@@ -17,6 +17,7 @@ router.post("/", async (req, res) => {
       expertise,
       linkedin,
       about,
+      focusAreas = [],
     } = req.body;
 
     if (
@@ -56,6 +57,7 @@ router.post("/", async (req, res) => {
       expertise,
       linkedin,
       about,
+      focusAreas,
       status: "approval pending",
     });
     await mentor.save();
@@ -70,7 +72,9 @@ router.post("/", async (req, res) => {
 // GET /mentors/by-email/:email - get mentor by email (for mystudents)
 router.get("/by-email/:email", async (req, res) => {
   try {
-    const mentor = await Mentor.findOne({ email: req.params.email }).select('-password');
+    const mentor = await Mentor.findOne({ email: req.params.email }).select(
+      "-password"
+    );
     if (!mentor) return res.status(404).json({ error: "Mentor not found" });
     res.json(mentor);
   } catch (err) {
@@ -87,7 +91,7 @@ router.get("/approved", async (req, res) => {
         { isApproved: true },
         { status: "active" }, // Also allow 'active' as approved
       ],
-    }).select('-password');
+    }).select("-password");
     res.json(mentors);
   } catch (err) {
     res.status(500).json({ error: "Server error" });

@@ -47,26 +47,7 @@ export const EducationSection = ({
     type: "degree",
   });
 
-  const education = [
-    {
-      degree: "Ph.D. in Computer Science",
-      institution: "Stanford University",
-      year: "2019",
-      type: "degree",
-    },
-    {
-      degree: "AWS Certified Machine Learning Specialist",
-      institution: "Amazon Web Services",
-      year: "2022",
-      type: "certification",
-    },
-    {
-      degree: "Google Cloud Professional Data Engineer",
-      institution: "Google",
-      year: "2021",
-      type: "certification",
-    },
-  ];
+  const education = [];
 
   const handleSaveEducation = () => {
     console.log("Saving education:", educationForm);
