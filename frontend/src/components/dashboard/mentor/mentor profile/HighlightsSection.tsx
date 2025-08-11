@@ -51,38 +51,7 @@ export const HighlightsSection = ({
     image: null as File | null,
   });
 
-  const highlights = [
-    {
-      id: 1,
-      title: "Keynote at Data Science Conference 2023",
-      description:
-        "Spoke about the future of AI in healthcare to 500+ attendees",
-      type: "Achievement",
-      date: "2023-09-15",
-      image: null,
-      tags: ["Speaking", "AI", "Healthcare"],
-    },
-    {
-      id: 2,
-      title: "Mentored 15+ Students to Tech Careers",
-      description:
-        "Successfully guided students from bootcamps to full-time positions",
-      type: "Award",
-      date: "2023-06-20",
-      image: null,
-      tags: ["Mentoring", "Career", "Success"],
-    },
-    {
-      id: 3,
-      title: "Published Research Paper on ML Ethics",
-      description:
-        "Co-authored a paper on ethical considerations in machine learning algorithms",
-      type: "Casual Post",
-      date: "2023-03-10",
-      image: null,
-      tags: ["Research", "Ethics", "ML"],
-    },
-  ];
+  const highlights = [];
 
   const handleSaveHighlight = () => {
     console.log("Saving highlight:", highlightForm);

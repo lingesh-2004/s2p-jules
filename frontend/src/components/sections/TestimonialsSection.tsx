@@ -77,7 +77,7 @@ const TestimonialsSection = () => {
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
-            What Our Members Say
+            Testimonials from our students
           </h2>
         </div>
 
@@ -102,7 +102,7 @@ const TestimonialsSection = () => {
             {getVisibleTestimonials().map((testimonial, index) => (
               <div
                 key={`${testimonial.originalIndex}-${currentIndex}`}
-                className="bg-white p-8 rounded-2xl shadow-xl hover-lift animate-fade-in"
+                className="bg-white p-8 rounded-2xl shadow-xl hover-lift animate-fade-in min-h-[370px] flex flex-col justify-between"
                 style={{ animationDelay: `${index * 0.1}s` }}
               >
                 <div className="flex items-center mb-6">

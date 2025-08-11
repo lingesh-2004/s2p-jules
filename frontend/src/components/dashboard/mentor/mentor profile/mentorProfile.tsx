@@ -66,7 +66,7 @@ const MentorProfile = () => {
   const profileCompleteness = 85;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-pale-lavender to-lavender">
+    <div className="min-h-screen bg-white">
       <div className="max-w-7xl mx-auto p-6">
         {/* Profile Header with Banner */}
         <BasicInfoSection profileCompleteness={profileCompleteness} />
@@ -137,23 +137,23 @@ const MentorProfile = () => {
                   <span className="text-sm text-muted-foreground">
                     Total Sessions
                   </span>
-                  <span className="font-medium">127</span>
+                  <span className="font-medium">-</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm text-muted-foreground">
                     Success Rate
                   </span>
-                  <span className="font-medium">96%</span>
+                  <span className="font-medium">-</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm text-muted-foreground">Rating</span>
-                  <span className="font-medium">4.9/5</span>
+                  <span className="font-medium">-</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm text-muted-foreground">
                     Response Time
                   </span>
-                  <span className="font-medium">&lt; 2 hours</span>
+                  <span className="font-medium">-</span>
                 </div>
               </div>
             </div>

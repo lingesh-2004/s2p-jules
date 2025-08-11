@@ -13,6 +13,7 @@ const MentorSchema = new mongoose.Schema({
   about: { type: String, required: true },
   profileImage: { type: String, default: "" }, // URL or base64 string
   languages: { type: String, default: "" }, // Added languages field
+  focusAreas: [{ type: String, default: [] }], // Mentorship focus areas
   status: { type: String, default: "approval pending" },
   mystudents: [{ type: mongoose.Schema.Types.ObjectId, ref: "Student" }], // List of student IDs
   pendingoffers: [{ type: mongoose.Schema.Types.ObjectId, ref: "Student" }], // List of pending student IDs

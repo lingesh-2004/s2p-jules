@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 
 const JOIN_US_SECTION_ID = "join-us";
 
-
 interface EventType {
   _id?: string;
   title: string;
@@ -27,7 +26,9 @@ const EventsSection = () => {
   const [registering, setRegistering] = useState<string | null>(null);
 
   // Dynamically generate filters from event types in the fetched events
-  const eventTypes = Array.from(new Set(events.map(ev => ev.type).filter(Boolean)));
+  const eventTypes = Array.from(
+    new Set(events.map((ev) => ev.type).filter(Boolean))
+  );
   const filters = ["All", ...eventTypes];
 
   const [showLoginMsg, setShowLoginMsg] = useState(false);
@@ -39,12 +40,14 @@ const EventsSection = () => {
         // Map backend fields to frontend fields
         const mapped = Array.isArray(data)
           ? data
-              .filter(ev => ev.featured === true)
-              .map(ev => ({
+              .filter((ev) => ev.featured === true)
+              .map((ev) => ({
                 _id: ev._id,
                 title: ev.eventTitle || ev.title || "",
                 type: ev.eventType || ev.type || "",
-                date: ev.startDate ? new Date(ev.startDate).toLocaleDateString() : (ev.date || ""),
+                date: ev.startDate
+                  ? new Date(ev.startDate).toLocaleDateString()
+                  : ev.date || "",
                 description: ev.description || "",
                 registrations: ev.registrations || 0,
                 registered: ev.registered || [],
@@ -93,9 +96,10 @@ const EventsSection = () => {
     }
   };
 
-  const filteredEvents = activeFilter === "All"
-    ? events
-    : events.filter(event => event.type === activeFilter);
+  const filteredEvents =
+    activeFilter === "All"
+      ? events
+      : events.filter((event) => event.type === activeFilter);
 
   return (
     <section className="py-20 bg-white">
@@ -105,10 +109,11 @@ const EventsSection = () => {
             Upcoming Events
           </h2>
           <p className="text-xl text-gray-600">
-            Join our events to enhance your skills and connect with professionals
+            Join our events to enhance your skills and connect with
+            professionals
           </p>
         </div>
-        
+
         {/* Filter Tabs */}
         <div className="flex flex-wrap justify-center mb-12 gap-2">
           {filters.map((filter) => (
@@ -126,14 +131,14 @@ const EventsSection = () => {
             </Button>
           ))}
         </div>
-        
+
         {/* Events Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredEvents.map((event, index) => (
             <div
               key={event._id || index}
               className="flex flex-col bg-gradient-to-br from-s2p-pale to-white p-6 rounded-2xl shadow-lg hover-lift animate-fade-in border border-s2p-lavender/30 h-full"
-              style={{ minHeight: '350px' }}
+              style={{ minHeight: "350px" }}
             >
               <div className="flex justify-between items-start mb-4">
                 <h3 className="font-bold text-s2p-dark-plum text-xl mb-2">
@@ -157,18 +162,22 @@ const EventsSection = () => {
                 >
                   Register Now
                 </button>
-                {event.registrations !== undefined && event.maxParticipants !== undefined && (
-                  <div className="text-xs text-gray-500 mt-2">
-                    {event.registrations} / {event.maxParticipants} registered
-                  </div>
-                )}
+                {event.registrations !== undefined &&
+                  event.maxParticipants !== undefined && (
+                    <div className="text-xs text-gray-500 mt-2">
+                      {event.registrations} / {event.maxParticipants} registered
+                    </div>
+                  )}
               </div>
             </div>
           ))}
         </div>
         {/* Only show login/role messages if not logged in as student */}
         {showLoginMsg && (!user || user.role !== "student") && (
-          <div id="s2p-login-msg" className="relative mt-10 mx-auto max-w-xl bg-yellow-50 border border-yellow-300 text-yellow-900 rounded-xl p-6 text-center text-base shadow">
+          <div
+            id="s2p-login-msg"
+            className="relative mt-10 mx-auto max-w-xl bg-yellow-50 border border-yellow-300 text-yellow-900 rounded-xl p-6 text-center text-base shadow"
+          >
             <button
               aria-label="Close"
               onClick={() => setShowLoginMsg(false)}
@@ -177,12 +186,24 @@ const EventsSection = () => {
             >
               &times;
             </button>
-            Please login to your s2p student account before registering for this event.<br />
-            If you don't have a student account <button onClick={handleJoinClick} className="text-s2p-primary underline font-semibold hover:text-s2p-dark-plum">click here</button> to register.
+            Please login to your s2p student account before registering for this
+            event.
+            <br />
+            If you don't have a student account{" "}
+            <button
+              onClick={handleJoinClick}
+              className="text-s2p-primary underline font-semibold hover:text-s2p-dark-plum"
+            >
+              click here
+            </button>{" "}
+            to register.
           </div>
         )}
         {showRoleMsg && (!user || user.role !== "student") && (
-          <div id="s2p-role-msg" className="relative mt-10 mx-auto max-w-xl bg-yellow-50 border border-yellow-300 text-yellow-900 rounded-xl p-6 text-center text-base shadow">
+          <div
+            id="s2p-role-msg"
+            className="relative mt-10 mx-auto max-w-xl bg-yellow-50 border border-yellow-300 text-yellow-900 rounded-xl p-6 text-center text-base shadow"
+          >
             <button
               aria-label="Close"
               onClick={() => setShowRoleMsg(false)}
@@ -195,17 +216,32 @@ const EventsSection = () => {
           </div>
         )}
       </div>
-      {/* More arrow button to Events page */}
-      <div className="flex justify-end mt-8">
-        <button
-          onClick={() => navigate("/Events")}
-          className="flex items-center gap-3 text-s2p-primary hover:text-s2p-dark-plum font-semibold text-lg px-6 py-3 rounded-full transition-colors group"
-          aria-label="See more events"
-        >
-          More
-          <svg className="w-7 h-7 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
-        </button>
-      </div>
+      {/* More arrow button to Events page (only if not logged in) */}
+      {!user && (
+        <div className="flex justify-end mt-8">
+          <button
+            onClick={() => navigate("/Events")}
+            className="flex items-center gap-3 text-s2p-primary hover:text-s2p-dark-plum font-semibold text-lg px-6 py-3 rounded-full transition-colors group"
+            aria-label="See more events"
+          >
+            More
+            <svg
+              className="w-7 h-7 group-hover:translate-x-1 transition-transform"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          </button>
+        </div>
+      )}
     </section>
   );
 };
