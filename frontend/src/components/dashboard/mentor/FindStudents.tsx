@@ -8,15 +8,40 @@ const FindStudents = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [students, setStudents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [pendingOffers, setPendingOffers] = useState<string[]>([]);
+  const [mentorId, setMentorId] = useState<string>("");
   const { user } = useUser();
+
 
   useEffect(() => {
     setLoading(true);
     fetch("/api/mentor/students")
       .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setStudents(data))
+      .then((data) => {
+        console.log("Fetched students:", data);
+        setStudents(data);
+      })
       .finally(() => setLoading(false));
   }, []);
+
+  // Fetch mentorId and pendingOffers
+  useEffect(() => {
+    if (!user?.email) return;
+    fetch(`/api/mentors/by-email/${encodeURIComponent(user.email)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((mentorData) => {
+        if (mentorData && mentorData._id) {
+          setMentorId(mentorData._id);
+          setPendingOffers(
+            Array.isArray(mentorData.pendingoffers)
+              ? mentorData.pendingoffers.map((id: any) =>
+                  typeof id === "object" && id !== null && id._id ? id._id : id.toString()
+                )
+              : []
+          );
+        }
+      });
+  }, [user?.email]);
 
   const filteredStudents = students.filter((student) => {
     const term = searchTerm.toLowerCase();
@@ -29,8 +54,16 @@ const FindStudents = () => {
 
   const navigate = useNavigate();
 
-  const handleConnect = async (student) => {
-    if (!user?.name || !user?.email) return;
+  const handleConnect = async (student: any) => {
+    if (!user?.name || !user?.email || !mentorId) return;
+    // Use student email as identifier for pendingoffers
+    const studentEmail = student.email;
+    console.log("mentorId:", mentorId, "studentEmail:", studentEmail);
+    if (!mentorId || !studentEmail) {
+      alert("Mentor or student email missing. Please wait for data to load.");
+      return;
+    }
+    // Send notification
     await fetch(`/api/notifications`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -45,7 +78,29 @@ const FindStudents = () => {
         read: false,
       }),
     });
-    alert(`Notification sent to ${student.fullName}`);
+
+    // Add studentEmail to mentor's pendingoffers array
+    const res = await fetch(`/api/mentors/add-pendingoffer`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        mentorId: mentorId.toString(),
+        studentEmail: studentEmail,
+      }),
+    });
+    if (res.ok) {
+      // Refetch mentor data to get updated pendingOffers
+      const mentorRes = await fetch(`/api/mentors/by-email/${encodeURIComponent(user.email)}`);
+      if (mentorRes.ok) {
+        const mentorData = await mentorRes.json();
+        setPendingOffers(
+          Array.isArray(mentorData.pendingoffers)
+            ? mentorData.pendingoffers.map((id: any) => id.toString())
+            : []
+        );
+      }
+    }
+    // Optionally show a toast/snackbar here instead of alert
   };
 
   return (
@@ -85,7 +140,15 @@ const FindStudents = () => {
                   <div className="w-16 h-16 bg-s2p-dark-plum rounded-full flex items-center justify-center mr-4 overflow-hidden">
                     {student.profileImage ? (
                       <img
-                        src={student.profileImage}
+                        src={
+                          student.profileImage.startsWith('data:image')
+                            ? student.profileImage
+                            : student.profileImage.length > 100
+                              ? `data:image/jpeg;base64,${student.profileImage}`
+                              : student.profileImage.startsWith('http')
+                                ? student.profileImage
+                                : `http://localhost:5000/uploads/${student.profileImage}`
+                        }
                         alt={student.fullName}
                         className="w-16 h-16 object-cover rounded-full"
                       />
@@ -142,12 +205,13 @@ const FindStudents = () => {
                 </div>
               </div>
               <div className="flex space-x-3 mt-auto">
-                <Button
-                  className="flex-1 bg-s2p-primary hover:bg-s2p-medium"
-                  onClick={() => handleConnect(student)}
-                >
-                  Connect
-                </Button>
+                  <Button
+                    className="flex-1 bg-s2p-primary hover:bg-s2p-medium"
+                    onClick={() => handleConnect(student)}
+                    disabled={pendingOffers.includes(student.email)}
+                  >
+                    {pendingOffers.includes(student.email) ? "Requested" : "Connect"}
+                  </Button>
                 <Button
                   className="flex-1 bg-s2p-primary hover:bg-s2p-medium"
                   onClick={() =>

@@ -1,7 +1,88 @@
 const express = require("express");
 const router = express.Router();
 const Mentor = require("../models/Mentor");
+const Student = require("../models/Student");
 const bcrypt = require("../utils/bcrypt");
+
+// GET /mentor/students - Return all students for FindStudents page
+router.get("/mentor/students", async (req, res) => {
+  try {
+  const students = await Student.find({}, "_id fullName email university course field graduationYear goals phone profileImage");
+  res.json(students);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to fetch students" });
+  }
+});
+
+// POST /mentors/add-pendingoffer - Add studentId to mentor's pendingoffers array
+router.post("/add-pendingoffer", async (req, res) => {
+  try {
+    const { mentorId, studentEmail } = req.body;
+    if (!mentorId || !studentEmail) {
+      return res.status(400).json({ error: "mentorId and studentEmail required" });
+    }
+    const mentor = await Mentor.findById(mentorId);
+    if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+    // Store emails in pendingoffers
+    if (!mentor.pendingoffers.includes(studentEmail)) {
+      mentor.pendingoffers.push(studentEmail);
+      try {
+        await mentor.save();
+        console.log('Mentor saved successfully:', mentor._id, mentor.pendingoffers);
+      } catch (saveError) {
+        console.error('Error saving mentor:', saveError);
+        return res.status(500).json({ error: "Failed to save mentor after adding pending offer" });
+      }
+    }
+    res.json({ 
+      message: "Student added to pendingoffers", 
+      pendingoffers: mentor.pendingoffers 
+    });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to add pending offer" });
+  }
+});
+
+// POST /mentors/remove-pendingoffer - Remove studentId from mentor's pendingoffers array
+router.post("/remove-pendingoffer", async (req, res) => {
+  try {
+    const { mentorId, studentId } = req.body;
+    if (!mentorId || !studentId) {
+      return res.status(400).json({ error: "mentorId and studentId required" });
+    }
+    const mentor = await Mentor.findById(mentorId);
+    if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+    // Ensure all IDs in pendingoffers are ObjectId
+    mentor.pendingoffers = mentor.pendingoffers.map(id => typeof id === 'string' ? mongoose.Types.ObjectId(id) : id);
+    mentor.pendingoffers = mentor.pendingoffers.filter(id => id.toString() !== studentId);
+    await mentor.save();
+    res.json({ 
+      message: "Student removed from pendingoffers", 
+      pendingoffers: mentor.pendingoffers.map(id => id.toString()) 
+    });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to remove pending offer" });
+  }
+});
+
+// POST /mentors/add-student - Add student to mentor's mystudents array
+router.post("/add-student", async (req, res) => {
+  try {
+    const { mentorId, studentId } = req.body;
+    if (!mentorId || !studentId) {
+      return res.status(400).json({ error: "mentorId and studentId required" });
+    }
+    const mentor = await Mentor.findById(mentorId);
+    if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+    if (!mentor.mystudents.includes(studentId)) {
+      mentor.mystudents.push(studentId);
+      await mentor.save();
+    }
+    res.json({ message: "Student added to mentor's mystudents", mystudents: mentor.mystudents });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to add student" });
+  }
+});
 
 // POST /api/mentors - Create mentor application (approval pending)
 router.post("/", async (req, res) => {

@@ -16,7 +16,7 @@ const MentorSchema = new mongoose.Schema({
   focusAreas: [{ type: String, default: [] }], // Mentorship focus areas
   status: { type: String, default: "approval pending" },
   mystudents: [{ type: mongoose.Schema.Types.ObjectId, ref: "Student" }], // List of student IDs
-  pendingoffers: [{ type: mongoose.Schema.Types.ObjectId, ref: "Student" }], // List of pending student IDs
+  pendingoffers: [{ type: String }], // List of pending student emails
   myevents: [{ type: mongoose.Schema.Types.ObjectId, ref: "Event" }], // List of event IDs created by this mentor
   createdAt: { type: Date, default: Date.now },
 });
