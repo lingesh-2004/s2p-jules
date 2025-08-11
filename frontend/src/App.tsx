@@ -8,7 +8,7 @@ import StudentDashboard from "@/pages/StudentDashboard";
 import MentorDashboard from "@/pages/MentorDashboard";
 import AdminDashboard from "@/pages/AdminDashboard";
 import NotFound from "@/pages/Notfound";
-import StudentProfileViewOnly from "@/components/dashboard/mentor/StudentProfileViewOnly";
+import StudentProfileViewOnly from "@/components/dashboard/shared/StudentProfileViewOnly";
 import { useParams } from "react-router-dom";
 function StudentProfileViewOnlyRoute() {
   const { email } = useParams();

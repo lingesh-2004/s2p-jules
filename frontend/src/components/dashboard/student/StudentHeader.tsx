@@ -57,10 +57,10 @@ const StudentHeader = () => {
             onClick={() => navigate("/")}
           >
             <img
-              src="/logo.jpg"
+              src="/logo.png"
               alt="S2P Logo"
-              className="h-14 w-14 mr-2 object-contain rounded-full shadow"
-              style={{ minWidth: 56 }}
+              className="h-10 w-10 mr-2 object-contain rounded-full shadow"
+              style={{ minWidth: 40 }}
             />
           </div>
           {/* Right: Navigation, Profile, Logout */}

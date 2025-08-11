@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { useUser } from "@/context/UserContext";
-import StudentProfileViewOnly from "../StudentProfileViewOnly";
+import StudentProfileViewOnly from "../../shared/StudentProfileViewOnly";
 
 interface Notification {
   _id: string;
   type: string;
-  response: boolean; // renamed from 'read', now tracks accept/reject
-  read: boolean; // new field, tracks if notification has been seen
+  response: boolean; // now tracks accept/reject
+  read: boolean; // tracks if notification has been seen
   from: string;
   to: string;
   payload?: any;

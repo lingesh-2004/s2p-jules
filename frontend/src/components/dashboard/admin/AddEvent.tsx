@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 const AddEvent = () => {
-  const [eventType, setEventType] = useState("Workshop");
+  const [eventType, setEventType] = useState("Webinar");
   const [eventTitle, setEventTitle] = useState("");
   const [hostMentor, setHostMentor] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -21,7 +21,7 @@ const AddEvent = () => {
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
 
-  const eventTypes = ["Workshop", "Webinar", "Hackathon", "Internship"];
+  const eventTypes = ["Webinar", "Workshop", "Bootcamp", "Hackathon", "Internship"];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -211,7 +211,7 @@ const AddEvent = () => {
           <div className="grid md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Target Audience
+                Target Audience 
               </label>
               <Textarea
                 placeholder="Specify who this event is designed for..."

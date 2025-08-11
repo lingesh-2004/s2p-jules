@@ -15,7 +15,7 @@ const ExploreEvents = () => {
   const [modalEvent, setModalEvent] = useState(null);
   const { user } = useContext(UserContext);
 
-  const eventTypes = ["All", "Webinar", "Workshop", "Hackathon", "Bootcamp"];
+  const eventTypes = ["All", "Webinar", "Workshop", "Bootcamp", "Hackathon", "Internship"];
 
   useEffect(() => {
     setLoading(true);

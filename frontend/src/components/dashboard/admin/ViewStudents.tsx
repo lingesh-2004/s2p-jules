@@ -210,7 +210,7 @@ const ViewStudents = () => {
                   size="sm"
                   className="flex-1 bg-s2p-primary hover:bg-s2p-medium text-white"
                   onClick={() => {
-                    window.location.href = `/mentor/student-profile/${encodeURIComponent(
+                    window.location.href = `/admin/student-profile/${encodeURIComponent(
                       student.email
                     )}`;
                   }}

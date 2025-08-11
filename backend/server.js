@@ -104,6 +104,17 @@ app.use("/api/whatsapp_community", require("./routes/whatsapp_community"));
 // Admin events route
 app.use("/api/admin/events", require("./routes/admin/events"));
 
+
+// Force download for resume PDFs with correct headers
+app.get('/download/resume/:filename', (req, res) => {
+  const filePath = path.join(__dirname, 'uploads', 'resumes', req.params.filename);
+  res.download(filePath, req.params.filename, (err) => {
+    if (err) {
+      res.status(404).send('File not found');
+    }
+  });
+});
+
 app.get("/", (req, res) => {
   res.send("S2P Backend is running!");
 });

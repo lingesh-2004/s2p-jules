@@ -45,9 +45,9 @@ const Header = () => {
             onClick={() => navigate("/")}
           >
             <img
-              src="/logo.jpg"
+              src="/logo.png"
               alt="S2P Logo"
-              className="h-12 w-12 mr-2 object-contain rounded-full"
+              className="h-10 w-10 mr-2 object-contain rounded-full"
               style={{ minWidth: 40 }}
             />
           </div>

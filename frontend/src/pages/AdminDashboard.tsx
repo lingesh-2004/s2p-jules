@@ -9,6 +9,7 @@ import PartnerRequests from "@/components/dashboard/admin/PartnerRequests";
 import EventRequests from "@/components/dashboard/admin/EventRequests";
 import AdminHeader from "@/components/dashboard/admin/AdminHeader";
 import Footer from "@/components/sections/Footer";
+import StudentProfileViewOnly from "@/components/dashboard/shared/StudentProfileViewOnly";
 
 const AdminDashboard = () => {
   const navItems = [
@@ -35,6 +36,11 @@ const AdminDashboard = () => {
             <Route path="/students" element={<ViewStudents />} />
             <Route path="/partners" element={<PartnerRequests />} />
             <Route path="/event-requests" element={<EventRequests />} />
+            {/* Add route for admin student profile view */}
+            <Route
+              path="/student-profile/:email"
+              element={<AdminStudentProfileRoute />}
+            />
           </Routes>
         </DashboardLayout>
       </div>
@@ -44,3 +50,10 @@ const AdminDashboard = () => {
 };
 
 export default AdminDashboard;
+
+// Helper component to use useParams correctly
+import { useParams } from "react-router-dom";
+function AdminStudentProfileRoute() {
+  const { email } = useParams();
+  return <StudentProfileViewOnly studentEmail={email} />;
+}
