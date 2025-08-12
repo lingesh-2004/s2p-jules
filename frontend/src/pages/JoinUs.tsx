@@ -11,5 +11,4 @@ const JoinUsPage = () => (
     <Footer />
   </div>
 );
-
 export default JoinUsPage;
