@@ -7,6 +7,8 @@ const FindMentors = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [mentors, setMentors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  // Track mentor status by email: { [email]: 'pending' | 'active' }
+  const [mentorStatuses, setMentorStatuses] = useState<Record<string, 'pending' | 'active'>>({});
   const { user } = useUser();
 
   useEffect(() => {
@@ -17,30 +19,33 @@ const FindMentors = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  const filteredMentors = mentors.filter((mentor) => {
-    const term = searchTerm.toLowerCase();
-    return (
-      (mentor.fullName?.toLowerCase() || "").includes(term) ||
-      (Array.isArray(mentor.expertise)
-        ? mentor.expertise.join(", ").toLowerCase()
-        : mentor.expertise?.toLowerCase() || ""
-      ).includes(term) ||
-      (mentor.company?.toLowerCase() || "").includes(term)
-    );
-  });
-
-  const [requestedMentors, setRequestedMentors] = useState<string[]>([]);
+  // Only hide mentors with 'active' status, show 'pending' and new mentors
+  const filteredMentors = mentors
+    .filter((mentor) => mentorStatuses[mentor.email] !== 'active')
+    .filter((mentor) => {
+      const term = searchTerm.toLowerCase();
+      return (
+        (mentor.fullName?.toLowerCase() || "").includes(term) ||
+        (Array.isArray(mentor.expertise)
+          ? mentor.expertise.join(", ").toLowerCase()
+          : mentor.expertise?.toLowerCase() || ""
+        ).includes(term) ||
+        (mentor.company?.toLowerCase() || "").includes(term)
+      );
+    });
   useEffect(() => {
     if (!user?.email) return;
     fetch(`/api/mymentors/${user.email}`)
       .then((res) => (res.ok ? res.json() : []))
       .then((mentors) => {
         if (Array.isArray(mentors)) {
-          setRequestedMentors(
-            mentors
-              .filter((m) => m.mentorStatus === 'pending' || m.mentorStatus === 'active')
-              .map((m) => m.email)
-          );
+          const statusMap: Record<string, 'pending' | 'active'> = {};
+          mentors.forEach((m) => {
+            if (m.mentorStatus === 'pending' || m.mentorStatus === 'active') {
+              statusMap[m.email] = m.mentorStatus;
+            }
+          });
+          setMentorStatuses(statusMap);
         }
       });
   }, [user?.email]);
@@ -63,7 +68,7 @@ const FindMentors = () => {
         },
       }),
     });
-    setRequestedMentors((prev) => [...prev, mentor.email]);
+    setMentorStatuses((prev) => ({ ...prev, [mentor.email]: 'pending' }));
   };
 
   return (
@@ -154,9 +159,9 @@ const FindMentors = () => {
                 </div>
               </div>
               <div className="flex space-x-3 mt-auto">
-                {requestedMentors.includes(mentor.email) ? (
+                {mentorStatuses[mentor.email] === 'pending' ? (
                   <Button
-                    className="flex-1 bg-gray-300 text-gray-500 cursor-not-allowed"
+                    className="flex-1 bg-s2p-primary text-white cursor-not-allowed"
                     disabled
                   >
                     Requested

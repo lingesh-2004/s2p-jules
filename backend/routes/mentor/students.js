@@ -23,6 +23,7 @@ router.get('/', async (req, res) => {
     const activeEmails = new Set(activeUsers.map(u => u.email));
     // Only return students whose user is active
     const result = students.filter(s => activeEmails.has(s.email)).map(s => ({
+      _id: s._id,
       fullName: s.fullName,
       email: s.email,
       university: s.university,

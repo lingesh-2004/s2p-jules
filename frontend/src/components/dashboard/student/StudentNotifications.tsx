@@ -1,4 +1,14 @@
 import { useEffect, useState } from "react";
+import {
+  Bell,
+  UserCheck,
+  UserX,
+  Handshake,
+  CalendarCheck,
+  Clock,
+  Ban,
+  RefreshCw,
+} from "lucide-react";
 import { useUser } from "@/context/UserContext";
 
 interface Notification {
@@ -142,12 +152,32 @@ const StudentNotifications = () => {
             notifications.map((notification) => (
               <div
                 key={notification._id}
-              className={`p-6 rounded-2xl border transition-all duration-200 hover:shadow-lg ${getNotificationBg(
-                notification.type
-              )} !border-2`}
+              className={`p-6 rounded-2xl border transition-all duration-200 hover:shadow-lg !border-2 ${
+                !notification.read
+                  ? getNotificationBg(notification.type)
+                  : 'bg-white ' + getNotificationBg(notification.type).replace(/bg-[^ ]+ ?/, '')
+              }`}
               >
                 <div className="flex items-start space-x-4">
-                  <div className="text-2xl">🔔</div>
+                  <div className="text-2xl">
+                    {notification.type === "mentor_connect" ? (
+                      <Handshake className="text-purple-700" />
+                    ) : notification.type === "event-date-updated" ? (
+                      <CalendarCheck className="text-blue-500" />
+                    ) : notification.type === "event-time-updated" ? (
+                      <Clock className="text-indigo-500" />
+                    ) : notification.type === "event-cancelled" ? (
+                      <Ban className="text-red-500" />
+                    ) : notification.type === "event-reactivated" ? (
+                      <RefreshCw className="text-green-600" />
+                    ) : ["mentor_request_accepted", "mentor-request-accepted"].includes(notification.type) ? (
+                      <UserCheck className="text-green-600" />
+                    ) : ["mentor_request_refused", "mentor-request-refused"].includes(notification.type) ? (
+                      <UserX className="text-red-500" />
+                    ) : (
+                      <Bell className="text-s2p-primary" />
+                    )}
+                  </div>
                   <div className="flex-1">
                     <div className="flex justify-between items-start mb-2">
                     <h3
