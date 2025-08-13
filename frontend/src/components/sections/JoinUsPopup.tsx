@@ -681,7 +681,7 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
         if (!val) onClose();
       }}
     >
-  <DialogContent className="max-w-2xl w-[90vw] h-fit max-h-[95vh] bg-gradient-to-br from-s2p-pale to-white border-s2p-lavender/30 rounded-3xl p-4 md:p-6">
+      <DialogContent className="max-w-2xl w-[90vw] h-fit max-h-[95vh] bg-gradient-to-br from-s2p-pale to-white border-s2p-lavender/30 rounded-3xl p-4 md:p-6">
         <DialogHeader className="text-center pb-4">
           <DialogTitle className="text-2xl md:text-3xl font-bold text-s2p-dark-plum mb-1">
             Join the S2P Community
