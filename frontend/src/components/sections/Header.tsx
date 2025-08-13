@@ -116,22 +116,23 @@ const Header = () => {
             >
               Join Us
             </button>
+            {/* Privacy Policy link removed */}
           </nav>
           {/* Desktop Login Button and Avatar */}
           <div className="hidden lg:flex items-center space-x-4">
-            <LoginDialog />
-            <button
-              className="focus:outline-none"
-              onClick={() =>
-                document
-                  .querySelector("[data-login-dialog-trigger]")
-                  ?.dispatchEvent(new MouseEvent("click", { bubbles: true }))
-              }
-            >
-              <Avatar>
-                <AvatarFallback>👤</AvatarFallback>
-              </Avatar>
-            </button>
+            {!user && (
+              <>
+                <LoginDialog />
+                {/* Only one Login button, left side */}
+              </>
+            )}
+            {user && (
+              <button className="focus:outline-none">
+                <Avatar>
+                  <AvatarFallback>👤</AvatarFallback>
+                </Avatar>
+              </button>
+            )}
           </div>
         </div>
         {/* Mobile Menu Button */}
@@ -236,21 +237,14 @@ const Header = () => {
                 Join Us
               </button>
               <div className="pt-2 mt-2 flex items-center space-x-4">
-                <LoginDialog />
-                <button
-                  className="focus:outline-none"
-                  onClick={() =>
-                    document
-                      .querySelector("[data-login-dialog-trigger]")
-                      ?.dispatchEvent(
-                        new MouseEvent("click", { bubbles: true })
-                      )
-                  }
-                >
-                  <Avatar>
-                    <AvatarFallback>👤</AvatarFallback>
-                  </Avatar>
-                </button>
+                {!user && <LoginDialog />}
+                {user && (
+                  <button className="focus:outline-none">
+                    <Avatar>
+                      <AvatarFallback>👤</AvatarFallback>
+                    </Avatar>
+                  </button>
+                )}
               </div>
             </nav>
           </div>

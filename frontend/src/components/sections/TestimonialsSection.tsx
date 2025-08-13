@@ -102,7 +102,7 @@ const TestimonialsSection = () => {
             {getVisibleTestimonials().map((testimonial, index) => (
               <div
                 key={`${testimonial.originalIndex}-${currentIndex}`}
-                className="bg-white p-8 rounded-2xl shadow-xl hover-lift animate-fade-in min-h-[370px] flex flex-col justify-between"
+                className="bg-white p-8 rounded-2xl shadow-xl hover-lift animate-fade-in h-[500px] flex flex-col justify-between"
                 style={{ animationDelay: `${index * 0.1}s` }}
               >
                 <div className="flex items-center mb-6">
@@ -121,9 +121,11 @@ const TestimonialsSection = () => {
                   </div>
                 </div>
 
-                <p className="text-gray-700 leading-relaxed italic mb-4">
-                  "{testimonial.feedback}"
-                </p>
+                <div className="flex-1 mb-4">
+                  <p className="text-gray-700 leading-relaxed italic">
+                    "{testimonial.feedback}"
+                  </p>
+                </div>
 
                 <div className="flex text-s2p-primary">
                   {[...Array(5)].map((_, i) => (
