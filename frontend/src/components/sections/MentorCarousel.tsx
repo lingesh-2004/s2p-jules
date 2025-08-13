@@ -12,7 +12,15 @@ const MentorCarousel = () => {
     setLoading(true);
     fetch(`/api/mentors/approved`)
       .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setMentors(Array.isArray(data) ? data : []))
+      .then((data) => {
+        // Filter out inactive mentors
+        const filtered = Array.isArray(data)
+          ? data.filter((mentor) =>
+              !mentor.status || mentor.status.toLowerCase() !== "inactive"
+            )
+          : [];
+        setMentors(filtered);
+      })
       .finally(() => setLoading(false));
   }, []);
 

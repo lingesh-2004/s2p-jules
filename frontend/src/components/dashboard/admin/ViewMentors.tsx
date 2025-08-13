@@ -21,7 +21,7 @@ interface Mentor {
 
 const ViewMentors = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("Active");
   const [mentors, setMentors] = useState<Mentor[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -31,14 +31,11 @@ const ViewMentors = () => {
   const [removingMentor, setRemovingMentor] = useState<Mentor | null>(null);
   const [removing, setRemoving] = useState(false);
 
-  const statusOptions = ["All", "Active", "Inactive", "Rejected"];
+  const statusOptions = ["Active", "Inactive", "Rejected"];
 
   useEffect(() => {
     setLoading(true);
-    let url = `/api/admin/mentors`;
-    if (statusFilter !== "All") {
-      url += `?status=${encodeURIComponent(statusFilter.toLowerCase())}`;
-    }
+    let url = `/api/admin/mentors?status=${encodeURIComponent(statusFilter.toLowerCase())}`;
     fetch(url)
       .then((res) => {
         if (!res.ok) throw new Error("Failed to fetch mentors");
@@ -53,12 +50,11 @@ const ViewMentors = () => {
   }, [statusFilter]);
 
   // Remove approval pending mentors from client-side filtering as well (for safety)
+  // Only filter by search term, backend already filters by status
   const filteredMentors = mentors.filter((mentor) => {
-    if (
-      mentor.status?.toLowerCase() === "approval pending" ||
-      mentor.status?.toLowerCase() === "pending"
-    )
-      return false;
+    // Exclude mentors with status 'pending' or 'approval pending'
+    const status = mentor.status?.toLowerCase();
+    if (status === 'pending' || status === 'approval pending') return false;
     const search = searchTerm.toLowerCase();
     const name = (mentor.fullName || mentor.name || "").toLowerCase();
     const company = (mentor.company || "").toLowerCase();
@@ -66,15 +62,12 @@ const ViewMentors = () => {
     const expertise = Array.isArray(mentor.expertise)
       ? mentor.expertise.join(", ").toLowerCase()
       : ((mentor.expertise as string) || "").toLowerCase();
-    const matchesSearch =
+    return (
       name.includes(search) ||
       company.includes(search) ||
       jobTitle.includes(search) ||
-      expertise.includes(search);
-    const matchesStatus =
-      statusFilter === "All" ||
-      mentor.status?.toLowerCase() === statusFilter.toLowerCase();
-    return matchesSearch && matchesStatus;
+      expertise.includes(search)
+    );
   });
 
   const getStatusColor = (status: string) => {
@@ -343,9 +336,7 @@ const ViewMentors = () => {
                     setRemoving(true);
                     try {
                       await fetch(
-                        `${
-                          import.meta.env.VITE_API_URL
-                        }/admin/mentors/inactive`,
+                        `/api/admin/mentors/inactive`,
                         {
                           method: "PATCH",
                           headers: { "Content-Type": "application/json" },

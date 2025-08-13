@@ -49,10 +49,11 @@ const FindStudents = () => {
   }, [user?.email]);
 
   const filteredStudents = students.filter((student) => {
-        const studentId = typeof student._id === 'object' && student._id.$oid
-          ? student._id.$oid
-          : student._id?.toString();
-    if (myStudents.includes(studentId)) return false;
+    // Exclude students already in myStudents by ID or email
+    const studentId = typeof student._id === 'object' && student._id.$oid
+      ? student._id.$oid
+      : student._id?.toString();
+    if (myStudents.includes(studentId) || myStudents.includes(student.email)) return false;
     const term = searchTerm.toLowerCase();
     return (
       (student.fullName || "").toLowerCase().includes(term) ||

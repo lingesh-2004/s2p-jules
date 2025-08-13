@@ -21,6 +21,9 @@ const FindMentors = () => {
 
   // Only hide mentors with 'active' status, show 'pending' and new mentors
   const filteredMentors = mentors
+    // Exclude inactive mentors
+    .filter((mentor) => !mentor.status || mentor.status.toLowerCase() !== "inactive")
+    // Only hide mentors with 'active' status, show 'pending' and new mentors
     .filter((mentor) => mentorStatuses[mentor.email] !== 'active')
     .filter((mentor) => {
       const term = searchTerm.toLowerCase();

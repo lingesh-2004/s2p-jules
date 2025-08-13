@@ -24,7 +24,7 @@ interface Student {
 
 const ViewStudents = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("Active"); // Default status filter
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +34,7 @@ const ViewStudents = () => {
   const [removingStudent, setRemovingStudent] = useState<Student | null>(null);
   const [removing, setRemoving] = useState(false);
 
-  const statusOptions = ["All", "Active", "Inactive", "Graduated"];
+    const statusOptions = ["Active", "Inactive", "Graduated"];
 
   useEffect(() => {
     setLoading(true);
@@ -51,7 +51,10 @@ const ViewStudents = () => {
       .finally(() => setLoading(false));
   }, []);
 
+  // Filter by status and search term on the frontend
   const filteredStudents = students.filter((student) => {
+    const matchesStatus =
+      student.status?.toLowerCase() === statusFilter.toLowerCase();
     const matchesSearch =
       (student.fullName?.toLowerCase() || "").includes(
         searchTerm.toLowerCase()
@@ -60,10 +63,7 @@ const ViewStudents = () => {
         searchTerm.toLowerCase()
       ) ||
       (student.field?.toLowerCase() || "").includes(searchTerm.toLowerCase());
-    const matchesStatus =
-      statusFilter === "All" ||
-      student.status?.toLowerCase() === statusFilter.toLowerCase();
-    return matchesSearch && matchesStatus;
+    return matchesStatus && matchesSearch;
   });
 
   const getStatusColor = (status: string) => {
@@ -140,72 +140,74 @@ const ViewStudents = () => {
           filteredStudents.map((student) => (
             <div
               key={student._id}
-              className="bg-gradient-to-br from-s2p-pale to-white p-6 rounded-2xl shadow-lg border border-s2p-lavender/30 text-left"
+              className="bg-gradient-to-br from-s2p-pale to-white p-6 rounded-2xl shadow-lg border border-s2p-lavender/30 text-left flex flex-col h-full"
             >
-              <div className="flex justify-between items-start mb-4">
-                <div className="flex items-center">
-                  {student.profileImage ? (
-                    <img
-                      src={student.profileImage}
-                      alt={student.fullName}
-                      className="w-16 h-16 rounded-full object-cover mr-4 border"
-                    />
-                  ) : (
-                    <div className="w-16 h-16 bg-s2p-dark-plum rounded-full flex items-center justify-center mr-4">
-                      <span className="text-2xl text-white">
-                        {(student.fullName || "?").charAt(0).toUpperCase()}
-                      </span>
+              <div>
+                <div className="flex justify-between items-start mb-4">
+                  <div className="flex items-center">
+                    {student.profileImage ? (
+                      <img
+                        src={student.profileImage}
+                        alt={student.fullName}
+                        className="w-16 h-16 rounded-full object-cover mr-4 border"
+                      />
+                    ) : (
+                      <div className="w-16 h-16 bg-s2p-dark-plum rounded-full flex items-center justify-center mr-4">
+                        <span className="text-2xl text-white">
+                          {(student.fullName || "?").charAt(0).toUpperCase()}
+                        </span>
+                      </div>
+                    )}
+                    <div>
+                      <h3 className="font-bold text-s2p-dark-plum text-lg">
+                        {student.fullName}
+                      </h3>
+                      <p className="text-blue-500 font-medium">{student.field}</p>
+                      <p className="text-gray-600 text-sm">
+                        {student.university}
+                      </p>
                     </div>
-                  )}
+                  </div>
+                  <span
+                    className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(
+                      student.status || ""
+                    )}`}
+                  >
+                    {student.status || "-"}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
                   <div>
-                    <h3 className="font-bold text-s2p-dark-plum text-lg">
-                      {student.fullName}
-                    </h3>
-                    <p className="text-blue-500 font-medium">{student.field}</p>
-                    <p className="text-gray-600 text-sm">
-                      {student.university}
-                    </p>
+                    <span className="text-gray-600">Year:</span>
+                    <div className="font-bold text-s2p-primary">
+                      {student.graduationYear}
+                    </div>
                   </div>
-                </div>
-                <span
-                  className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(
-                    student.status || ""
-                  )}`}
-                >
-                  {student.status || "-"}
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
-                <div>
-                  <span className="text-gray-600">Year:</span>
-                  <div className="font-bold text-s2p-primary">
-                    {student.graduationYear}
+                  <div>
+                    <span className="text-gray-600">Mentors:</span>
+                    <div className="font-bold text-purple-600">
+                      {student.mymentors ? student.mymentors.length : "-"}
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <span className="text-gray-600">Mentors:</span>
-                  <div className="font-bold text-purple-600">
-                    {student.mymentors ? student.mymentors.length : "-"}
+                  <div>
+                    <span className="text-gray-600">Events:</span>
+                    <div className="font-bold text-orange-600">
+                      {student.registeredevents
+                        ? student.registeredevents.length
+                        : "-"}
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <span className="text-gray-600">Events:</span>
-                  <div className="font-bold text-orange-600">
-                    {student.registeredevents
-                      ? student.registeredevents.length
-                      : "-"}
-                  </div>
-                </div>
-                <div>
-                  <span className="text-gray-600">Joined:</span>
-                  <div className="font-bold text-gray-700">
-                    {student.createdAt
-                      ? new Date(student.createdAt).toLocaleDateString()
-                      : "-"}
+                  <div>
+                    <span className="text-gray-600">Joined:</span>
+                    <div className="font-bold text-gray-700">
+                      {student.createdAt
+                        ? new Date(student.createdAt).toLocaleDateString()
+                        : "-"}
+                    </div>
                   </div>
                 </div>
               </div>
-              <div className="flex space-x-2">
+              <div className="flex space-x-2 mt-auto">
                 <Button
                   size="sm"
                   className="flex-1 bg-s2p-primary hover:bg-s2p-medium text-white"
