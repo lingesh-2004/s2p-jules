@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Input } from "@/components/ui/input";
 import { useUser } from "@/context/UserContext";
 import { Button } from "@/components/ui/button";
 
@@ -21,6 +22,7 @@ const MyMentors = () => {
   const { user } = useUser();
   const [mentors, setMentors] = useState<Mentor[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     if (!user?.email) return;
@@ -31,19 +33,45 @@ const MyMentors = () => {
       .finally(() => setLoading(false));
   }, [user?.email]);
 
+  // Filter mentors by search term (name, expertise, company)
+  const filteredMentors = mentors
+    .filter((mentor) => mentor.mentorStatus !== 'pending')
+    .filter((mentor) => {
+      const term = searchTerm.toLowerCase();
+      return (
+        (mentor.fullName || "").toLowerCase().includes(term) ||
+        (Array.isArray(mentor.expertise)
+          ? mentor.expertise.join(", ").toLowerCase()
+          : mentor.expertise?.toLowerCase() || ""
+        ).includes(term) ||
+        (mentor.company || "").toLowerCase().includes(term)
+      );
+    });
+
   return (
     <div className="space-y-8">
       <div className="flex justify-between items-center">
         <h2 className="text-3xl font-bold text-s2p-dark-plum">My Mentors</h2>
       </div>
+      {/* Search Only */}
+      <div className="bg-white rounded-2xl p-6 shadow-lg mb-8">
+        <div className="mb-4">
+          <Input
+            placeholder="Search mentors by name, expertise or company..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="rounded-xl"
+          />
+        </div>
+      </div>
 
       {loading ? (
         <div>Loading mentors...</div>
-      ) : mentors.length === 0 ? (
+      ) : filteredMentors.length === 0 ? (
         <div className="text-gray-500">No mentors found.</div>
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {mentors.map((mentor) => (
+          {filteredMentors.map((mentor) => (
             <div
               key={mentor._id}
               className="bg-gradient-to-br from-s2p-pale to-white p-6 rounded-2xl shadow-lg hover-lift border border-s2p-lavender/30 flex flex-col h-full"
@@ -124,21 +152,13 @@ const MyMentors = () => {
               </div>
 
               <div className="flex-1" />
-              <div className="flex space-x-2 mt-auto">
+              <div className="flex mt-auto">
                 <Button
                   size="sm"
                   className="flex-1 bg-s2p-primary hover:bg-s2p-medium"
                   disabled={mentor.mentorStatus === "pending"}
                 >
                   Message
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="flex-1 border-s2p-primary text-s2p-primary"
-                  disabled={mentor.mentorStatus === "pending"}
-                >
-                  Schedule
                 </Button>
               </div>
             </div>

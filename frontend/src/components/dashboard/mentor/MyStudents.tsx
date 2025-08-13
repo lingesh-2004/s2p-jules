@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Input } from "@/components/ui/input";
 import { useUser } from "@/context/UserContext";
 import { Button } from "@/components/ui/button";
 
@@ -12,7 +14,8 @@ interface Student {
   graduationYear: string;
   profileImage?: string;
   createdAt?: string;
-  goals?: string; // Add goals field
+  goals?: string;
+  areasOfInterest?: string[];
   // Add more fields as needed
 }
 
@@ -26,6 +29,7 @@ const MyStudents = () => {
   const { user } = useUser();
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     const fetchMyStudents = async () => {
@@ -59,19 +63,42 @@ const MyStudents = () => {
     fetchMyStudents();
   }, [user?.email]);
 
+  // Filter students by search term (name, field, university)
+  const filteredStudents = students.filter((student) => {
+    const term = searchTerm.toLowerCase();
+    return (
+      (student.fullName || "").toLowerCase().includes(term) ||
+      (student.field || "").toLowerCase().includes(term) ||
+      (student.university || "").toLowerCase().includes(term)
+    );
+  });
+
+  const navigate = useNavigate();
+
   return (
     <div className="space-y-8">
       <div className="flex justify-between items-center">
         <h2 className="text-3xl font-bold text-s2p-dark-plum">My Students</h2>
       </div>
+      {/* Search Only */}
+      <div className="bg-white rounded-2xl p-6 shadow-lg mb-8">
+        <div className="mb-4">
+          <Input
+            placeholder="Search students by name, field, or university..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="rounded-xl"
+          />
+        </div>
+      </div>
       {/* Students Grid */}
         <div className="grid md:grid-cols-3 gap-6">
           {loading ? (
             <div>Loading...</div>
-        ) : students.length === 0 ? (
+        ) : filteredStudents.length === 0 ? (
           <div className="text-gray-500 col-span-3">No students yet.</div>
           ) : (
-          students.map((student) => (
+          filteredStudents.map((student) => (
               <div
                 key={student._id}
                 className="bg-gradient-to-br from-s2p-pale to-white p-6 rounded-2xl shadow-lg hover-lift border border-s2p-lavender/30 flex flex-col h-full"
@@ -100,20 +127,28 @@ const MyStudents = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-4 text-sm mb-4">
                   <div>
-                    <span className="text-gray-600">Course:</span>
-                    <div className="font-medium">{student.course}</div>
+                    <span className="text-gray-600">Email:</span>
+                    <div className="font-medium">{student.email}</div>
                   </div>
                   <div>
                     <span className="text-gray-600">Grad Year:</span>
                     <div className="font-medium">{student.graduationYear}</div>
                   </div>
-                  <div>
-                    <span className="text-gray-600">Email:</span>
-                    <div className="font-medium">{student.email}</div>
-                  </div>
-                  <div className="col-span-2">
-                    <span className="text-gray-600">Goals:</span>
-                    <div className="font-medium break-words">{student.goals}</div>
+                  
+                  <div className="col-span-2 flex flex-wrap gap-2 items-center">
+                    <span className="text-gray-600">Areas of Interest:</span>
+                    {Array.isArray(student.areasOfInterest) && student.areasOfInterest.length > 0 ? (
+                      student.areasOfInterest.map((area: string, idx: number) => (
+                        <span
+                          key={idx}
+                          className="inline-block bg-s2p-lavender/40 text-s2p-dark-plum px-2 py-1 rounded-full text-xs font-medium"
+                        >
+                          {area}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-gray-400 text-xs ml-2">None</span>
+                    )}
                   </div>
                 </div>
                 <div className="flex-1" />
@@ -128,16 +163,11 @@ const MyStudents = () => {
                     size="sm"
                     variant="outline"
                     className="flex-1 border-s2p-primary text-s2p-primary"
+                    onClick={() => navigate(`/mentor/student-profile/${encodeURIComponent(student.email)}`)}
                   >
-                    Schedule
+                    View Profile
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="border-gray-300 text-gray-600"
-                  >
-                    ⚙️
-                  </Button>
+                  
                 </div>
               </div>
             ))

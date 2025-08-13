@@ -1,4 +1,15 @@
 import { useEffect, useState } from "react";
+import {
+  UserCheck,
+  UserX,
+  Handshake,
+  CalendarCheck,
+  Clock,
+  Ban,
+  RefreshCw,
+  PartyPopper,
+  Frown,
+} from "lucide-react";
 import { useUser } from "@/context/UserContext";
 import StudentProfileViewOnly from "../../shared/StudentProfileViewOnly";
 
@@ -144,16 +155,81 @@ const MentorNotifications = () => {
           <div className="text-gray-500">No notifications.</div>
         ) : (
           notifications.map((notification) => {
+            // New notification types: mentor-offer-accepted and mentor-offer-rejected
+            if (notification.type === "mentor-offer-accepted") {
+              return (
+                <div
+                  key={notification._id}
+                  className={`p-6 rounded-2xl border transition-all duration-200 hover:shadow-lg !border-2 ${
+                    !notification.read
+                      ? 'bg-green-50 border-green-200'
+                      : 'bg-white border-green-200'
+                  }`}
+                >
+                  <div className="flex items-start space-x-4">
+                    <div className="text-2xl">
+                      <UserCheck className="text-green-700" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex justify-between items-start mb-2">
+                        <h3 className="font-bold text-green-800">Mentorship Offer Accepted</h3>
+                        <div className="flex items-center space-x-2">
+                          <span className="text-sm text-gray-500">{new Date(notification.createdAt).toLocaleString()}</span>
+                          {!notification.read && (<div className="w-3 h-3 bg-green-500 rounded-full"></div>)}
+                        </div>
+                      </div>
+                      <p className="leading-relaxed text-gray-800">
+                        Student <span className="font-bold">{notification.payload?.studentName || notification.to}</span> has accepted your mentorship offer!
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+            if (notification.type === "mentor-offer-rejected") {
+              return (
+                <div
+                  key={notification._id}
+                  className={`p-6 rounded-2xl border transition-all duration-200 hover:shadow-lg !border-2 ${
+                    !notification.read
+                      ? 'bg-red-50 border-red-200'
+                      : 'bg-white border-red-200'
+                  }`}
+                >
+                  <div className="flex items-start space-x-4">
+                    <div className="text-2xl">
+                      <UserX className="text-red-500" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex justify-between items-start mb-2">
+                        <h3 className="font-bold text-red-800">Mentorship Offer Rejected</h3>
+                        <div className="flex items-center space-x-2">
+                          <span className="text-sm text-gray-500">{new Date(notification.createdAt).toLocaleString()}</span>
+                          {!notification.read && (<div className="w-3 h-3 bg-red-500 rounded-full"></div>)}
+                        </div>
+                      </div>
+                      <p className="leading-relaxed text-gray-800">
+                        Student <span className="font-bold">{notification.payload?.studentName || notification.to}</span> has rejected your mentorship offer.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            }
             if (notification.type === "event-request-accepted") {
               return (
                 <div
                   key={notification._id}
-                  className={`p-6 rounded-2xl border transition-all duration-200 hover:shadow-lg ${getNotificationBg(
-                    notification.type
-                  )}`}
+                  className={`p-6 rounded-2xl border transition-all duration-200 hover:shadow-lg !border-2 ${
+                    !notification.read
+                      ? getNotificationBg(notification.type)
+                      : 'bg-white ' + getNotificationBg(notification.type).replace(/bg-[^ ]+ ?/, '')
+                  }`}
                 >
                   <div className="flex items-start space-x-4">
-                    <div className="text-2xl">✅</div>
+                    <div className="text-2xl">
+                      <UserCheck className="text-green-700" />
+                    </div>
                     <div className="flex-1">
                       <div className="flex justify-between items-start mb-2">
                         <h3
@@ -194,12 +270,16 @@ const MentorNotifications = () => {
               return (
                 <div
                   key={notification._id}
-                  className={`p-6 rounded-2xl border transition-all duration-200 hover:shadow-lg ${getNotificationBg(
-                    notification.type
-                  )}`}
+                  className={`p-6 rounded-2xl border transition-all duration-200 hover:shadow-lg !border-2 ${
+                    !notification.read
+                      ? getNotificationBg(notification.type)
+                      : 'bg-white ' + getNotificationBg(notification.type).replace(/bg-[^ ]+ ?/, '')
+                  }`}
                 >
                   <div className="flex items-start space-x-4">
-                    <div className="text-2xl">❌</div>
+                    <div className="text-2xl">
+                      <UserX className="text-red-500" />
+                    </div>
                     <div className="flex-1">
                       <div className="flex justify-between items-start mb-2">
                         <h3
@@ -240,12 +320,16 @@ const MentorNotifications = () => {
             return (
               <div
                 key={notification._id}
-                className={`p-6 rounded-2xl border transition-all duration-200 hover:shadow-lg ${getNotificationBg(
-                  notification.type
-                )}`}
+                className={`p-6 rounded-2xl border transition-all duration-200 hover:shadow-lg !border-2 ${
+                  !notification.read
+                    ? getNotificationBg(notification.type)
+                    : 'bg-white ' + getNotificationBg(notification.type).replace(/bg-[^ ]+ ?/, '')
+                }`}
               >
                 <div className="flex items-start space-x-4">
-                  <div className="text-2xl">🤝</div>
+                  <div className="text-2xl">
+                    <Handshake className="text-s2p-primary" />
+                  </div>
                   <div className="flex-1">
                     <div className="flex justify-between items-start mb-2">
                       <h3
@@ -285,21 +369,21 @@ const MentorNotifications = () => {
                       </button>
                       <button
                         type="button"
-                        className="h-9 rounded-md px-3 border border-green-600 text-green-600 bg-inherit hover:bg-green-50 transition-colors"
+                        className="h-9 rounded-md px-3 border border-green-600 text-green-600 bg-inherit hover:bg-green-50 transition-colors flex items-center gap-2"
                         onClick={() =>
                           handleAccept(notification._id, notification.from)
                         }
                       >
-                        Accept
+                        <UserCheck className="w-4 h-4" /> Accept
                       </button>
                       <button
                         type="button"
-                        className="h-9 rounded-md px-3 border border-red-500 text-red-500 bg-inherit hover:bg-red-50 transition-colors"
+                        className="h-9 rounded-md px-3 border border-red-500 text-red-500 bg-inherit hover:bg-red-50 transition-colors flex items-center gap-2"
                         onClick={() =>
                           handleRefuse(notification._id, notification.from)
                         }
                       >
-                        Refuse
+                        <UserX className="w-4 h-4" /> Reject
                       </button>
                     </div>
                   </div>

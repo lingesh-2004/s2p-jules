@@ -39,9 +39,30 @@ const Header = () => {
     <header className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-[#3B0060] to-[#8B5CF6] text-white backdrop-blur-md border-b border-s2p-primary shadow-lg w-full h-20 lg:h-20 h-14">
       <div className="container mx-auto px-6">
         <div className="flex items-center justify-between h-20">
-          {/* Logo */}
+          {/* Mobile: Hamburger left, login and avatar right, no logo. Desktop: logo center */}
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="lg:hidden p-2 rounded-md hover:bg-gray-100 mr-2"
+            style={{ height: "40px", width: "40px" }}
+          >
+            <span className="sr-only">Toggle menu</span>
+            <svg
+              width="24"
+              height="24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="feather feather-menu"
+            >
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
           <div
-            className="flex items-center cursor-pointer select-none"
+            className="hidden lg:flex cursor-pointer items-center h-20"
             onClick={() => navigate("/")}
           >
             <img
@@ -50,6 +71,31 @@ const Header = () => {
               className="h-10 w-10 mr-2 object-contain rounded-full"
               style={{ minWidth: 40 }}
             />
+          </div>
+          {/* Mobile: login and avatar rightmost */}
+          <div className="lg:hidden flex items-center ml-auto space-x-2">
+            <span
+              className="text-white font-semibold cursor-pointer select-none"
+              onClick={() =>
+                document
+                  .querySelector("[data-login-dialog-trigger]")
+                  ?.dispatchEvent(new MouseEvent("click", { bubbles: true }))
+              }
+            >
+              Login
+            </span>
+            <button
+              className="focus:outline-none"
+              onClick={() =>
+                document
+                  .querySelector("[data-login-dialog-trigger]")
+                  ?.dispatchEvent(new MouseEvent("click", { bubbles: true }))
+              }
+            >
+              <Avatar>
+                <AvatarFallback>👤</AvatarFallback>
+              </Avatar>
+            </button>
           </div>
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center space-x-10">
@@ -135,29 +181,7 @@ const Header = () => {
             )}
           </div>
         </div>
-        {/* Mobile Menu Button */}
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="lg:hidden p-2 rounded-md hover:bg-gray-100"
-          style={{ height: "40px", width: "40px" }}
-        >
-          <span className="sr-only">Toggle menu</span>
-          <svg
-            width="24"
-            height="24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="feather feather-menu"
-          >
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <line x1="3" y1="18" x2="21" y2="18" />
-          </svg>
-        </button>
-        {/* Mobile Navigation Sidebar */}
+        {/* Mobile Navigation Sidebar (no login/avatar) */}
         {isOpen && (
           <div className="lg:hidden py-4 bg-s2p-dark-plum">
             <nav className="flex flex-col space-y-2">
@@ -236,16 +260,6 @@ const Header = () => {
               >
                 Join Us
               </button>
-              <div className="pt-2 mt-2 flex items-center space-x-4">
-                {!user && <LoginDialog />}
-                {user && (
-                  <button className="focus:outline-none">
-                    <Avatar>
-                      <AvatarFallback>👤</AvatarFallback>
-                    </Avatar>
-                  </button>
-                )}
-              </div>
             </nav>
           </div>
         )}

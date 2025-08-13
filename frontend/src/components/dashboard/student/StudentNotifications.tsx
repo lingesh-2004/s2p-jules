@@ -1,4 +1,14 @@
 import { useEffect, useState } from "react";
+import {
+  Bell,
+  UserCheck,
+  UserX,
+  Handshake,
+  CalendarCheck,
+  Clock,
+  Ban,
+  RefreshCw,
+} from "lucide-react";
 import { useUser } from "@/context/UserContext";
 
 interface Notification {
@@ -45,7 +55,6 @@ const StudentNotifications = () => {
   // Helper to normalize notifications: ensure payload, mentorName, studentName always exist
   const normalizeNotification = (n: Notification): Notification => {
     let payload = n.payload || {};
-    // If mentorName or studentName missing, try to infer from from/to
     if (!payload.mentorName && n.type?.includes("mentor")) {
       payload.mentorName = n.type.includes("request") ? n.from : n.to;
     }
@@ -55,9 +64,65 @@ const StudentNotifications = () => {
     return { ...n, payload };
   };
 
-  useEffect(() => {
-    if (!user?.email) return;
-    setLoading(true);
+  // Accept/Reject button logic for mentor_connect notification
+  const handleAcceptMentorOffer = async (notification: Notification) => {
+    // 1. Send notification to mentor
+    await fetch(`/api/notifications`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: "mentor-offer-accepted",
+        from: user?.email,
+        to: notification.from,
+        response: false,
+        read: false,
+        payload: {
+          studentName: user?.name || user?.email,
+          mentorName: notification.payload?.mentorName || notification.from,
+        },
+      }),
+    });
+
+    // 2. Add mentor to student's mymentors
+    await fetch(`/api/students/add-mentor`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ studentEmail: user?.email, mentorEmail: notification.from }),
+    });
+
+    // 3. Add student to mentor's mystudents
+    await fetch(`/api/mentor_students/add-student`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mentorEmail: notification.from, studentEmail: user?.email }),
+    });
+
+    // 4. Remove notification from UI
+    setNotifications((prev) => prev.filter((n) => n._id !== notification._id));
+  };
+
+  const handleRejectMentorOffer = async (notification: Notification) => {
+    await fetch(`/api/notifications`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: "mentor-offer-rejected",
+        from: user?.email,
+        to: notification.from,
+        response: false,
+        read: false,
+        payload: {
+          studentName: user?.name || user?.email,
+          mentorName: notification.payload?.mentorName || notification.from,
+        },
+      }),
+    });
+    setNotifications((prev) => prev.filter((n) => n._id !== notification._id));
+  };
+
+    useEffect(() => {
+      if (!user?.email) return;
+      setLoading(true);
     // Mark all notifications as read for this student
     fetch(
       `/api/notifications/mark-read/${user.email}`,
@@ -68,33 +133,53 @@ const StudentNotifications = () => {
       .then(() =>
         fetch(`/api/notifications/to/${user.email}`)
       )
-      .then((res) => (res && res.ok ? res.json() : []))
-      .then((data) => setNotifications(data.map(normalizeNotification)))
-      .finally(() => setLoading(false));
-  }, [user?.email]);
+        .then((res) => (res && res.ok ? res.json() : []))
+        .then((data) => setNotifications(data.map(normalizeNotification)))
+        .finally(() => setLoading(false));
+    }, [user?.email]);
 
-  return (
-    <div className="space-y-8">
-      <div className="flex justify-between items-center">
-        <h2 className="text-3xl font-bold text-s2p-dark-plum">Notifications</h2>
-      </div>
-      <div className="space-y-4">
-        {loading ? (
-          <div>Loading notifications...</div>
-        ) : notifications.length === 0 ? (
-          <div className="text-gray-500">No notifications.</div>
-        ) : (
-          notifications.map((notification) => (
-            <div
-              key={notification._id}
-              className={`p-6 rounded-2xl border transition-all duration-200 hover:shadow-lg ${getNotificationBg(
-                notification.type
-              )} !border-2`}
-            >
-              <div className="flex items-start space-x-4">
-                <div className="text-2xl">🔔</div>
-                <div className="flex-1">
-                  <div className="flex justify-between items-start mb-2">
+    return (
+      <div className="space-y-8">
+        <div className="flex justify-between items-center">
+          <h2 className="text-3xl font-bold text-s2p-dark-plum">Notifications</h2>
+        </div>
+        <div className="space-y-4">
+          {loading ? (
+            <div>Loading notifications...</div>
+          ) : notifications.length === 0 ? (
+            <div className="text-gray-500">No notifications.</div>
+          ) : (
+            notifications.map((notification) => (
+              <div
+                key={notification._id}
+              className={`p-6 rounded-2xl border transition-all duration-200 hover:shadow-lg !border-2 ${
+                !notification.read
+                  ? getNotificationBg(notification.type)
+                  : 'bg-white ' + getNotificationBg(notification.type).replace(/bg-[^ ]+ ?/, '')
+              }`}
+              >
+                <div className="flex items-start space-x-4">
+                  <div className="text-2xl">
+                    {notification.type === "mentor_connect" ? (
+                      <Handshake className="text-purple-700" />
+                    ) : notification.type === "event-date-updated" ? (
+                      <CalendarCheck className="text-blue-500" />
+                    ) : notification.type === "event-time-updated" ? (
+                      <Clock className="text-indigo-500" />
+                    ) : notification.type === "event-cancelled" ? (
+                      <Ban className="text-red-500" />
+                    ) : notification.type === "event-reactivated" ? (
+                      <RefreshCw className="text-green-600" />
+                    ) : ["mentor_request_accepted", "mentor-request-accepted"].includes(notification.type) ? (
+                      <UserCheck className="text-green-600" />
+                    ) : ["mentor_request_refused", "mentor-request-refused"].includes(notification.type) ? (
+                      <UserX className="text-red-500" />
+                    ) : (
+                      <Bell className="text-s2p-primary" />
+                    )}
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex justify-between items-start mb-2">
                     <h3
                       className={`font-bold ${
                         !notification.read
@@ -102,35 +187,37 @@ const StudentNotifications = () => {
                           : "text-gray-700"
                       }`}
                     >
-                      {notification.type === "event-date-updated"
-                        ? "Event Date Updated"
-                        : notification.type === "event-time-updated"
-                        ? "Event Time Updated"
-                        : notification.type === "event-cancelled"
-                        ? "Event Cancelled"
-                        : notification.type === "event-reactivated"
-                        ? "Event Reactivated"
+                        {notification.type === "mentor_connect"
+                          ? "Mentorship Offer"
+                        :notification.type === "event-date-updated"
+                          ? "Event Date Updated"
+                          : notification.type === "event-time-updated"
+                          ? "Event Time Updated"
+                          : notification.type === "event-cancelled"
+                          ? "Event Cancelled"
+                          : notification.type === "event-reactivated"
+                          ? "Event Reactivated"
                         : [
                             "mentor_request_accepted",
                             "mentor-request-accepted",
                           ].includes(notification.type)
-                        ? "Request Accepted!"
+                          ? "Request Accepted!"
                         : [
                             "mentor_request_refused",
                             "mentor-request-refused",
                           ].includes(notification.type)
-                        ? "Request Declined"
-                        : "Notification"}
-                    </h3>
-                    <div className="flex items-center space-x-2">
-                      <span className="text-sm text-gray-500">
-                        {new Date(notification.createdAt).toLocaleString()}
-                      </span>
-                      {!notification.read && (
-                        <div className="w-3 h-3 bg-s2p-primary rounded-full"></div>
-                      )}
+                          ? "Request Declined"
+                          : "Notification"}
+                      </h3>
+                      <div className="flex items-center space-x-2">
+                        <span className="text-sm text-gray-500">
+                          {new Date(notification.createdAt).toLocaleString()}
+                        </span>
+                        {!notification.read && (
+                          <div className="w-3 h-3 bg-s2p-primary rounded-full"></div>
+                        )}
+                      </div>
                     </div>
-                  </div>
                   <p
                     className={`leading-relaxed ${
                       !notification.read ? "text-gray-800" : "text-gray-600"
@@ -156,11 +243,27 @@ const StudentNotifications = () => {
                     )}
                     {notification.type === "mentor_connect" && (
                       <>
-                        <span className="font-bold text-purple-700">
+                        Congratulations!{" "}
+                        <span className="font-bold text-purple-700"> Mentor{" "} 
                           {notification.payload?.mentorName}
                         </span>{" "}
-                        wants to connect with you:{" "}
-                        {notification.payload?.message}
+                        is impressed by your profile and has offered you their Mentorship!{" "}
+                        <div className="flex gap-2 mt-4">
+                          <button
+                            type="button"
+                            className="h-9 rounded-md px-3 border border-green-600 text-green-600 bg-inherit hover:bg-green-50 transition-colors"
+                            onClick={() => handleAcceptMentorOffer(notification)}
+                          >
+                            Accept
+                          </button>
+                          <button
+                            type="button"
+                            className="h-9 rounded-md px-3 border border-red-500 text-red-500 bg-inherit hover:bg-red-50 transition-colors"
+                            onClick={() => handleRejectMentorOffer(notification)}
+                          >
+                            Reject
+                          </button>
+                        </div>
                       </>
                     )}
                     {notification.type === "event-date-updated" && (

@@ -6,7 +6,50 @@ const fs = require("fs");
 const Student = require("../models/Student");
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
+const Mentor = require("../models/Mentor");
 const router = express.Router();
+
+// GET /mystudents/:mentorEmail - Return students with pending/active connection requests for a mentor
+router.get("/mystudents/:mentorEmail", async (req, res) => {
+  try {
+    const mentorEmail = req.params.mentorEmail;
+    const mentor = await Mentor.findOne({ email: mentorEmail });
+    if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+    // Find students whose _id is in mentor.pendingoffers or mentor.mystudents
+    const studentIds = [
+      ...(mentor.pendingoffers || []),
+      ...(mentor.mystudents || [])
+    ];
+    const students = await Student.find({ _id: { $in: studentIds } }).select("-password");
+    // Add requestStatus: 'pending' if in pendingoffers, 'active' if in mystudents
+    const result = students.map(s => ({
+      ...s.toObject(),
+      requestStatus: mentor.mystudents.map(id => id.toString()).includes(s._id.toString()) ? 'active' : 'pending'
+    }));
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to fetch students" });
+  }
+});
+
+// POST /students/add-mentor - Add mentor to student's mymentors array
+router.post("/add-mentor", async (req, res) => {
+  try {
+    const { studentId, mentorId } = req.body;
+    if (!studentId || !mentorId) {
+      return res.status(400).json({ error: "studentId and mentorId required" });
+    }
+    const student = await Student.findById(studentId);
+    if (!student) return res.status(404).json({ error: "Student not found" });
+    if (!student.mymentors.includes(mentorId)) {
+      student.mymentors.push(mentorId);
+      await student.save();
+    }
+    res.json({ message: "Mentor added to student's mymentors", mymentors: student.mymentors });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to add mentor" });
+  }
+});
 
 // POST /students/upload-profile-image/:email - accepts base64 string or URL in body.profileImage
 router.post('/upload-profile-image/:email', async (req, res) => {

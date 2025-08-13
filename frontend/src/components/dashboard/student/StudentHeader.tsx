@@ -51,9 +51,30 @@ const StudentHeader = () => {
     <header className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-[#3B0060] to-[#8B5CF6] text-white backdrop-blur-md border-b border-s2p-primary shadow-lg w-full h-20 lg:h-20 h-14">
       <div className="container mx-auto px-6">
         <div className="flex items-center justify-between h-20 lg:h-20 h-14">
-          {/* Leftmost: S2P Logo */}
+          {/* Leftmost: Mobile menu bar, hide logo on mobile */}
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="lg:hidden p-2 rounded-md hover:bg-gray-100 mr-2"
+            style={{ height: "40px", width: "40px" }}
+          >
+            <span className="sr-only">Toggle menu</span>
+            <svg
+              width="24"
+              height="24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="feather feather-menu"
+            >
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
           <div
-            className="cursor-pointer flex items-center h-20"
+            className="hidden lg:flex cursor-pointer items-center h-20"
             onClick={() => navigate("/")}
           >
             <img
@@ -87,27 +108,22 @@ const StudentHeader = () => {
               {/* Profile Icon and Logout Button */}
               <UserMenu />
             </nav>
-            {/* Mobile Menu Button */}
+            {/* Mobile: Logout as plain text, avatar rightmost */}
+            <span className="lg:hidden text-white font-semibold cursor-pointer select-none mr-2" onClick={logout}>
+              Logout
+            </span>
             <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="lg:hidden p-2 rounded-md hover:bg-gray-100"
-              style={{ height: "40px", width: "40px" }}
+              className="focus:outline-none lg:hidden"
+              onClick={() => navigate("/student")}
+              title="Profile"
             >
-              <span className="sr-only">Toggle menu</span>
-              <svg
-                width="24"
-                height="24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="feather feather-menu"
-              >
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="18" x2="21" y2="18" />
-              </svg>
+              <Avatar>
+                <AvatarFallback className="bg-[#3B0060] text-white">
+                  {user?.name?.[0]?.toUpperCase() ||
+                    user?.email?.[0]?.toUpperCase() ||
+                    "👤"}
+                </AvatarFallback>
+              </Avatar>
             </button>
           </div>
           {/* Mobile Navigation Sidebar */}

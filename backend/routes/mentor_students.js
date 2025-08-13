@@ -19,10 +19,16 @@ router.patch("/add-student", async (req, res) => {
 
     // Add student._id to mentor's mystudents if not already present
     if (!Array.isArray(mentor.mystudents)) mentor.mystudents = [];
+    let addedToMyStudents = false;
     if (!mentor.mystudents.map(id => id.toString()).includes(student._id.toString())) {
       mentor.mystudents.push(student._id);
-      await mentor.save();
+      addedToMyStudents = true;
     }
+    // Remove studentEmail from pendingoffers if present (after acceptance)
+    if (Array.isArray(mentor.pendingoffers)) {
+      mentor.pendingoffers = mentor.pendingoffers.filter(email => email !== studentEmail);
+    }
+    await mentor.save();
 
     // Add mentor._id to student's mymentors if not already present
     if (!Array.isArray(student.mymentors)) student.mymentors = [];
