@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 const Footer = () => {
   const quickLinks = [
     { name: "Home", path: "/" },
@@ -120,15 +122,24 @@ const Footer = () => {
             © 2024 S2P Platform by Tarcin Robotic LLP. All rights reserved.
           </div>
           <div className="flex space-x-6 text-sm text-s2p-lavender">
-            <a href="#" className="hover:text-white transition-colors">
+            <a
+              href="/PrivacyPolicy"
+              className="hover:text-white transition-colors"
+            >
               Privacy Policy
             </a>
-            <a href="#" className="hover:text-white transition-colors">
+            <a
+              href="/TermsOfService"
+              className="hover:text-white transition-colors"
+            >
               Terms of Service
             </a>
-            <a href="#" className="hover:text-white transition-colors">
+            <Link
+              to="/CookiePolicy"
+              className="hover:text-white transition-colors"
+            >
               Cookie Policy
-            </a>
+            </Link>
           </div>
         </div>
       </div>

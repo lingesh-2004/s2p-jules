@@ -8,6 +8,9 @@ import StudentDashboard from "@/pages/StudentDashboard";
 import MentorDashboard from "@/pages/MentorDashboard";
 import AdminDashboard from "@/pages/AdminDashboard";
 import NotFound from "@/pages/Notfound";
+import PrivacyPolicy from "@/pages/PrivacyPolicy";
+import TermsOfService from "@/pages/TermsOfService";
+import CookiePolicy from "@/pages/CookiePolicy";
 import StudentProfileViewOnly from "@/components/dashboard/shared/StudentProfileViewOnly";
 import { useParams } from "react-router-dom";
 function StudentProfileViewOnlyRoute() {
@@ -35,6 +38,36 @@ const App = () => (
             <Route path="/Events" element={<EventsPage />} />
             <Route path="/Mentors" element={<MentorsPage />} />
             <Route path="/JoinUs" element={<JoinUsPage />} />
+            <Route
+              path="/PrivacyPolicy"
+              element={
+                <>
+                  <Header />
+                  <PrivacyPolicy />
+                  <Footer />
+                </>
+              }
+            />
+            <Route
+              path="/TermsOfService"
+              element={
+                <>
+                  <Header />
+                  <TermsOfService />
+                  <Footer />
+                </>
+              }
+            />
+            <Route
+              path="/CookiePolicy"
+              element={
+                <>
+                  <Header />
+                  <CookiePolicy />
+                  <Footer />
+                </>
+              }
+            />
             <Route path="/student/*" element={<StudentDashboard />} />
             <Route path="/mentor/*" element={<MentorDashboard />} />
             <Route

@@ -74,12 +74,23 @@ const Header = () => {
           </div>
           {/* Mobile: login and avatar rightmost */}
           <div className="lg:hidden flex items-center ml-auto space-x-2">
-            <span className="text-white font-semibold cursor-pointer select-none" onClick={() => document.querySelector('[data-login-dialog-trigger]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))}>
+            <span
+              className="text-white font-semibold cursor-pointer select-none"
+              onClick={() =>
+                document
+                  .querySelector("[data-login-dialog-trigger]")
+                  ?.dispatchEvent(new MouseEvent("click", { bubbles: true }))
+              }
+            >
               Login
             </span>
             <button
               className="focus:outline-none"
-              onClick={() => document.querySelector('[data-login-dialog-trigger]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))}
+              onClick={() =>
+                document
+                  .querySelector("[data-login-dialog-trigger]")
+                  ?.dispatchEvent(new MouseEvent("click", { bubbles: true }))
+              }
             >
               <Avatar>
                 <AvatarFallback>👤</AvatarFallback>
@@ -151,22 +162,23 @@ const Header = () => {
             >
               Join Us
             </button>
+            {/* Privacy Policy link removed */}
           </nav>
           {/* Desktop Login Button and Avatar */}
           <div className="hidden lg:flex items-center space-x-4">
-            <LoginDialog />
-            <button
-              className="focus:outline-none"
-              onClick={() =>
-                document
-                  .querySelector("[data-login-dialog-trigger]")
-                  ?.dispatchEvent(new MouseEvent("click", { bubbles: true }))
-              }
-            >
-              <Avatar>
-                <AvatarFallback>👤</AvatarFallback>
-              </Avatar>
-            </button>
+            {!user && (
+              <>
+                <LoginDialog />
+                {/* Only one Login button, left side */}
+              </>
+            )}
+            {user && (
+              <button className="focus:outline-none">
+                <Avatar>
+                  <AvatarFallback>👤</AvatarFallback>
+                </Avatar>
+              </button>
+            )}
           </div>
         </div>
         {/* Mobile Navigation Sidebar (no login/avatar) */}
