@@ -90,14 +90,11 @@ const AllEvents = () => {
         _id: updatedEvent._id,
         updatedBy: user?.email || "admin@s2p.com",
       };
-      const res = await fetch(
-        `/api/admin/events/${updatedEvent._id}`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        }
-      );
+      const res = await fetch(`/api/admin/events/${updatedEvent._id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
       if (!res.ok) throw new Error("Failed to update event");
       // Update events list
       setEvents((prev) =>
@@ -114,14 +111,11 @@ const AllEvents = () => {
 
   const handleDelete = async (event) => {
     try {
-      const res = await fetch(
-        `/api/admin/events/${event._id}`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status: "cancelled" }),
-        }
-      );
+      const res = await fetch(`/api/admin/events/${event._id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "cancelled" }),
+      });
       if (!res.ok) throw new Error("Failed to cancel event");
       setEvents((prev) =>
         prev.map((ev) =>
@@ -135,14 +129,11 @@ const AllEvents = () => {
 
   const handleComplete = async (event) => {
     try {
-      const res = await fetch(
-        `/api/admin/events/${event._id}`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status: "completed" }),
-        }
-      );
+      const res = await fetch(`/api/admin/events/${event._id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "completed" }),
+      });
       if (!res.ok) throw new Error("Failed to complete event");
       setEvents((prev) =>
         prev.map((ev) =>
@@ -156,14 +147,11 @@ const AllEvents = () => {
 
   const handleActivate = async (event) => {
     try {
-      const res = await fetch(
-        `/api/admin/events/${event._id}`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status: "active" }),
-        }
-      );
+      const res = await fetch(`/api/admin/events/${event._id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "active" }),
+      });
       if (!res.ok) throw new Error("Failed to activate event");
       setEvents((prev) =>
         prev.map((ev) =>
@@ -174,6 +162,34 @@ const AllEvents = () => {
       alert(err.message || "Error activating event");
     }
   };
+
+  // Stat calculations (must be after events is declared)
+  const totalEvents = events.length;
+  const thisMonthEvents = events.filter((ev) => {
+    if (!ev.startDate) return false;
+    const date = new Date(ev.startDate);
+    const now = new Date();
+    return (
+      date.getMonth() === now.getMonth() &&
+      date.getFullYear() === now.getFullYear()
+    );
+  }).length;
+  const totalRegistrations = events.reduce(
+    (sum, ev) => sum + (Number(ev.registrations) || 0),
+    0
+  );
+  const avgAttendance =
+    events.length > 0
+      ? Math.round(
+          events.reduce(
+            (sum, ev) =>
+              sum +
+              (Number(ev.registrations) || 0) /
+                (Number(ev.maxParticipants) || 1),
+            0
+          ) / events.length
+        )
+      : 0;
 
   return (
     <div className="space-y-8">
@@ -354,6 +370,41 @@ const AllEvents = () => {
         onClose={() => setEditModalOpen(false)}
         onSave={handleEditSave}
       />
+      {/* Stat Boxes */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-10">
+        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
+          <div className="text-3xl font-bold text-s2p-primary">
+            {totalEvents}
+          </div>
+          <div className="text-lg font-semibold text-gray-700 mt-2">
+            Total Events
+          </div>
+        </div>
+        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
+          <div className="text-3xl font-bold text-green-600">
+            {thisMonthEvents}
+          </div>
+          <div className="text-lg font-semibold text-gray-700 mt-2">
+            This Month
+          </div>
+        </div>
+        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
+          <div className="text-3xl font-bold text-blue-600">
+            {totalRegistrations}
+          </div>
+          <div className="text-lg font-semibold text-gray-700 mt-2">
+            Total Registrations
+          </div>
+        </div>
+        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
+          <div className="text-3xl font-bold text-orange-600">
+            {avgAttendance}%
+          </div>
+          <div className="text-lg font-semibold text-gray-700 mt-2">
+            Avg Attendance
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

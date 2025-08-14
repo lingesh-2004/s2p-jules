@@ -103,7 +103,7 @@ const PrivacyPolicy = () => (
         identify you, including but not limited to:
       </p>
       <ul className="mb-4 text-gray-700 list-disc pl-6">
-        <li>Email address</li>
+        <li>contact@tarcinrobotic.in</li>
         <li>First name and last name</li>
         <li>Phone number</li>
         <li>Address, State, Province, ZIP/Postal code, City</li>
