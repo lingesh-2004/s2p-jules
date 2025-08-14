@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
+import { useMentorUnreadNotifications } from "./useMentorUnreadNotifications";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useUser } from "@/context/UserContext";
-import { useMentorUnreadNotifications } from "./useMentorUnreadNotifications";
+
 
 const mentorNavItems = [
   { label: "Home", path: "/" },
@@ -15,7 +16,7 @@ const mentorNavItems = [
 
 const MentorHeader = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const unreadCount = useMentorUnreadNotifications();
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useUser();
@@ -23,18 +24,7 @@ const MentorHeader = () => {
   const isActive = (path: string) => location.pathname === path;
   // removed duplicate declaration
 
-  // Fetch unread notification count
-  useEffect(() => {
-    if (!user?.email) return;
-    fetch(`/api/notifications/to/${user.email}`)
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => {
-        const unread = Array.isArray(data)
-          ? data.filter((n) => !n.read).length
-          : 0;
-        setUnreadCount(unread);
-      });
-  }, [user?.email]);
+  // unreadCount is now provided by the useMentorUnreadNotifications hook
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-[#3B0060] to-[#8B5CF6] text-white backdrop-blur-md border-b border-s2p-primary shadow-lg w-full h-20 lg:h-20 h-14">

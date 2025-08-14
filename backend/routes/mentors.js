@@ -166,14 +166,32 @@ router.get("/by-email/:email", async (req, res) => {
 // GET /mentors/approved - get all approved mentors for homepage
 router.get("/approved", async (req, res) => {
   try {
+    // Find all mentors who are approved or active
     const mentors = await Mentor.find({
       $or: [
         { status: "approved" },
         { isApproved: true },
-        { status: "active" }, // Also allow 'active' as approved
+        { status: "active" },
       ],
     }).select("-password");
-    res.json(mentors);
+
+    // Get all mentor emails
+    const emails = mentors.map((m) => m.email);
+    // Find corresponding users
+    const User = require("../models/User");
+    const users = await User.find({ email: { $in: emails } });
+    const userStatusMap = {};
+    users.forEach((u) => {
+      userStatusMap[u.email] = u.status;
+    });
+
+    // Only include mentors whose User status is not 'inactive' and Mentor status is not 'inactive'
+    const filtered = mentors.filter(
+      (m) =>
+        (m.status?.toLowerCase() !== "inactive") &&
+        (userStatusMap[m.email]?.toLowerCase() !== "inactive")
+    );
+    res.json(filtered);
   } catch (err) {
     res.status(500).json({ error: "Server error" });
   }
