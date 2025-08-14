@@ -21,7 +21,13 @@ const AddEvent = () => {
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
 
-  const eventTypes = ["Webinar", "Workshop", "Bootcamp", "Hackathon", "Internship"];
+  const eventTypes = [
+    "Webinar",
+    "Workshop",
+    "Bootcamp",
+    "Hackathon",
+    "Internship",
+  ];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,25 +159,25 @@ const AddEvent = () => {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Start Time
               </label>
-            <Input
-              type="time"
-              className="rounded-xl"
-              value={startTime}
-              onChange={(e) => setStartTime(e.target.value)}
-            />
+              <Input
+                type="time"
+                className="rounded-xl"
+                value={startTime}
+                onChange={(e) => setStartTime(e.target.value)}
+              />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Duration (hours)
               </label>
-            <Input
-              type="text"
-              placeholder="3 hours, 2 days, etc."
-              className="rounded-xl"
-              value={duration}
-              onChange={(e) => setDuration(e.target.value)}
-              required
-            />
+              <Input
+                type="text"
+                placeholder="3 hours, 2 days, etc."
+                className="rounded-xl"
+                value={duration}
+                onChange={(e) => setDuration(e.target.value)}
+                required
+              />
             </div>
           </div>
 
@@ -211,7 +217,7 @@ const AddEvent = () => {
           <div className="grid md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Target Audience 
+                Target Audience
               </label>
               <Textarea
                 placeholder="Specify who this event is designed for..."
@@ -310,26 +316,6 @@ const AddEvent = () => {
             <div className="text-red-600 font-semibold mt-4">{error}</div>
           )}
         </form>
-      </div>
-
-      {/* Quick Stats */}
-      <div className="grid md:grid-cols-4 gap-6">
-        <div className="bg-white p-6 rounded-2xl shadow-lg">
-          <div className="text-3xl font-bold text-s2p-primary mb-2">0</div>
-          <div className="text-gray-600">Total Events</div>
-        </div>
-        <div className="bg-white p-6 rounded-2xl shadow-lg">
-          <div className="text-3xl font-bold text-green-600 mb-2">0</div>
-          <div className="text-gray-600">This Month</div>
-        </div>
-        <div className="bg-white p-6 rounded-2xl shadow-lg">
-          <div className="text-3xl font-bold text-blue-600 mb-2">0</div>
-          <div className="text-gray-600">Total Registrations</div>
-        </div>
-        <div className="bg-white p-6 rounded-2xl shadow-lg">
-          <div className="text-3xl font-bold text-orange-600 mb-2">0%</div>
-          <div className="text-gray-600">Avg Attendance</div>
-        </div>
       </div>
     </div>
   );
