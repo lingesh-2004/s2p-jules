@@ -12,6 +12,8 @@ interface Mentor {
   position?: string;
   students?: number;
   events?: number;
+  mystudents?: any[];
+  myevents?: any[];
   joinDate?: string;
   status?: string;
   createdAt?: string;
@@ -184,13 +186,13 @@ const ViewMentors = () => {
                 <div>
                   <span className="text-gray-600">Students:</span>
                   <div className="font-bold text-purple-600">
-                    {mentor.students ?? "-"}
+                    {Array.isArray(mentor.mystudents) ? mentor.mystudents.length : "-"}
                   </div>
                 </div>
                 <div>
                   <span className="text-gray-600">Events:</span>
                   <div className="font-bold text-orange-600">
-                    {mentor.events ?? "-"}
+                    {Array.isArray(mentor.myevents) ? mentor.myevents.length : "-"}
                   </div>
                 </div>
                 <div>
@@ -273,10 +275,10 @@ const ViewMentors = () => {
                 {selectedMentor.jobTitle || selectedMentor.position}
               </p>
               <p className="text-gray-600 mb-1">
-                Students: {selectedMentor.students ?? "-"}
+                Students: {Array.isArray(selectedMentor.mystudents) ? selectedMentor.mystudents.length : "-"}
               </p>
               <p className="text-gray-600 mb-1">
-                Events: {selectedMentor.events ?? "-"}
+                Events: {Array.isArray(selectedMentor.myevents) ? selectedMentor.myevents.length : "-"}
               </p>
               <p className="text-gray-600 mb-1">
                 Joined:{" "}

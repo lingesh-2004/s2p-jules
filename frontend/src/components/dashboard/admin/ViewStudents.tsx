@@ -262,9 +262,7 @@ const ViewStudents = () => {
                     setRemoving(true);
                     try {
                       await fetch(
-                        `${
-                          import.meta.env.VITE_API_URL
-                        }/admin/students/inactive`,
+                        `/api/admin/students/inactive`,
                         {
                           method: "PATCH",
                           headers: { "Content-Type": "application/json" },
@@ -276,7 +274,7 @@ const ViewStudents = () => {
                       setStudents((prev) =>
                         prev.map((s) =>
                           s.email === removingStudent.email
-                            ? { ...s, status: "Inactive" }
+                            ? { ...s, status: "inactive" }
                             : s
                         )
                       );

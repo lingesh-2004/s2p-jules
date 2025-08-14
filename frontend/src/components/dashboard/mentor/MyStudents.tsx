@@ -16,6 +16,7 @@ interface Student {
   createdAt?: string;
   goals?: string;
   areasOfInterest?: string[];
+  status?: string; // Added for filtering active students
   // Add more fields as needed
 }
 
@@ -57,14 +58,19 @@ const MyStudents = () => {
       );
       if (!studentsRes.ok) return setLoading(false);
       const studentsData = await studentsRes.json();
-      setStudents(studentsData);
-      setLoading(false);
+  // Backend now returns status for each student
+  setStudents(studentsData);
+  setLoading(false);
     };
     fetchMyStudents();
   }, [user?.email]);
 
-  // Filter students by search term (name, field, university)
+  // Filter out inactive students, then filter by search term (name, field, university)
+  // Only filter out students with status === 'inactive', show all others
+  // Filter out students whose status contains 'inactive' (case-insensitive)
   const filteredStudents = students.filter((student) => {
+    // Filter out inactive students (assume active if status missing)
+    if (student.status && student.status !== 'active') return false;
     const term = searchTerm.toLowerCase();
     return (
       (student.fullName || "").toLowerCase().includes(term) ||

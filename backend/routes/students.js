@@ -21,8 +21,18 @@ router.get("/mystudents/:mentorEmail", async (req, res) => {
       ...(mentor.mystudents || [])
     ];
     const students = await Student.find({ _id: { $in: studentIds } }).select("-password");
+    // Get all student emails
+    const studentEmails = students.map(s => s.email);
+    // Find corresponding users
+    const users = await User.find({ email: { $in: studentEmails } });
+    const userStatusMap = {};
+    users.forEach(u => {
+      userStatusMap[u.email] = u.status;
+    });
+    // Only include students whose User status is not 'inactive'
+    const filteredStudents = students.filter(s => (userStatusMap[s.email]?.toLowerCase() !== "inactive"));
     // Add requestStatus: 'pending' if in pendingoffers, 'active' if in mystudents
-    const result = students.map(s => ({
+    const result = filteredStudents.map(s => ({
       ...s.toObject(),
       requestStatus: mentor.mystudents.map(id => id.toString()).includes(s._id.toString()) ? 'active' : 'pending'
     }));
@@ -388,10 +398,22 @@ router.post("/by-ids", async (req, res) => {
       return res.status(400).json({ error: "ids array required" });
     }
     // Find all students by _id, exclude password
-    const students = await Student.find({ _id: { $in: ids } }).select(
-      "-password"
-    );
-    res.json(students);
+    const students = await Student.find({ _id: { $in: ids } }).select("-password");
+    // Get all student emails
+    const emails = students.map(s => s.email);
+    // Find corresponding users
+    const users = await require("../models/User").find({ email: { $in: emails } });
+    const userStatusMap = {};
+    users.forEach(u => {
+      userStatusMap[u.email] = u.status;
+    });
+    // Add status to each student
+    const studentsWithStatus = students.map(s => {
+      const obj = s.toObject();
+      obj.status = userStatusMap[s.email];
+      return obj;
+    });
+    res.json(studentsWithStatus);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

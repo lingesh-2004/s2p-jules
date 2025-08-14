@@ -13,14 +13,29 @@ import EventsSection from "@/components/sections/EventsSection";
 import MentorCarousel from "@/components/sections/MentorCarousel";
 import JoinUsSection from "@/components/sections/JoinUsSection";
 import Footer from "@/components/sections/Footer";
+import JoinUsPopup from "@/components/sections/JoinUsPopup";
+import LoginDialog from "@/components/auth/LoginDialog";
+import { useState, useCallback } from "react";
 
 const Index = () => {
-  // Join Us section moved to its own page
   const { user } = useUser();
   const isAdmin = user?.role === "admin";
+  const [joinUsOpen, setJoinUsOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+
+  // Callback to open JoinUsPopup from LoginDialog
+  const handleOpenJoinUs = useCallback(() => {
+    setJoinUsOpen(true);
+  }, []);
+
   return (
     <div className="min-h-screen">
       {isAdmin ? <AdminHeader /> : <Header />}
+      {/* Place LoginDialog and JoinUsPopup at the top level */}
+      <div className="fixed top-4 right-4 z-50">
+        <LoginDialog open={loginOpen} onOpenChange={setLoginOpen} onOpenJoinUs={handleOpenJoinUs} />
+      </div>
+      <JoinUsPopup open={joinUsOpen} onClose={() => setJoinUsOpen(false)} />
       <div className="pt-16"> {/* Add padding to account for fixed header */}
         <div id="home">
           <HeroSection />

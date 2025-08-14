@@ -149,7 +149,30 @@ router.patch("/inactive", async (req, res) => {
     if (!mentor || !user) {
       return res.status(404).json({ error: !mentor ? "Mentor not found" : "User not found" });
     }
-    res.json({ message: "Mentor and user set to inactive", email });
+
+    // Notify all students of this mentor
+    const studentIds = mentor.mystudents || [];
+    if (studentIds.length > 0) {
+      const Student = require("../../models/Student");
+      const Notification = require("../../models/Notification");
+      const students = await Student.find({ _id: { $in: studentIds } });
+      const notifications = students.map((student) => ({
+        type: "mentor_inactive",
+        from: "admin",
+        to: student.email,
+        read: false,
+        response: false,
+        payload: {
+          mentorName: mentor.fullName,
+          mentorEmail: mentor.email
+        }
+      }));
+      if (notifications.length > 0) {
+        await Notification.insertMany(notifications);
+      }
+    }
+
+    res.json({ message: "Mentor and user set to inactive, notifications sent to students", email });
   } catch (err) {
     res.status(500).json({ error: "Failed to set mentor and user inactive" });
   }

@@ -33,10 +33,33 @@ router.get('/by-email/:email', async (req, res) => {
 });
 
 // Set student inactive
+const Notification = require('../../models/Notification');
+const Mentor = require('../../models/Mentor');
+
 router.patch('/inactive', async (req, res) => {
   try {
     const { email } = req.body;
     await User.updateOne({ email, role: 'student' }, { $set: { status: 'inactive' } });
+
+    // Find the student and their mentors
+    const student = await Student.findOne({ email });
+    if (student && Array.isArray(student.mymentors) && student.mymentors.length > 0) {
+      // Populate mentors to get their emails
+      const mentors = await Mentor.find({ _id: { $in: student.mymentors } });
+      const notifications = mentors.map((mentor) => ({
+        type: 'student_inactive',
+        from: 'admin',
+        to: mentor.email,
+        payload: {
+          studentEmail: student.email,
+          studentName: student.fullName,
+        },
+      }));
+      if (notifications.length > 0) {
+        await Notification.insertMany(notifications);
+      }
+    }
+
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });

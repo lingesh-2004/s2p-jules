@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+
 import React, { useState } from "react";
 import { useUser } from "@/context/UserContext";
 import StudentHeader from "@/components/dashboard/student/StudentHeader";
@@ -10,6 +12,7 @@ const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [homeDropdown, setHomeDropdown] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("home");
+  const [showLogin, setShowLogin] = useState(false);
   const { user } = useUser();
   const navigate = useNavigate();
   const homeSections = [
@@ -73,30 +76,7 @@ const Header = () => {
             />
           </div>
           {/* Mobile: login and avatar rightmost */}
-          <div className="lg:hidden flex items-center ml-auto space-x-2">
-            <span
-              className="text-white font-semibold cursor-pointer select-none"
-              onClick={() =>
-                document
-                  .querySelector("[data-login-dialog-trigger]")
-                  ?.dispatchEvent(new MouseEvent("click", { bubbles: true }))
-              }
-            >
-              Login
-            </span>
-            <button
-              className="focus:outline-none"
-              onClick={() =>
-                document
-                  .querySelector("[data-login-dialog-trigger]")
-                  ?.dispatchEvent(new MouseEvent("click", { bubbles: true }))
-              }
-            >
-              <Avatar>
-                <AvatarFallback>👤</AvatarFallback>
-              </Avatar>
-            </button>
-          </div>
+          {/* Mobile: No login or avatar in header */}
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center space-x-10">
             {/* Home Dropdown */}
@@ -164,13 +144,16 @@ const Header = () => {
             </button>
             {/* Privacy Policy link removed */}
           </nav>
-          {/* Desktop Login Button and Avatar */}
+          {/* Desktop Login Button (no avatar if not logged in) */}
           <div className="hidden lg:flex items-center space-x-4">
             {!user && (
-              <>
-                <LoginDialog />
-                {/* Only one Login button, left side */}
-              </>
+              <Button
+                variant="default"
+                className="bg-white text-s2p-dark-plum font-semibold hover:bg-s2p-pale hover:text-s2p-dark-plum focus:outline-none"
+                onClick={() => setShowLogin(true)}
+              >
+                Login
+              </Button>
             )}
             {user && (
               <button className="focus:outline-none">
@@ -181,89 +164,72 @@ const Header = () => {
             )}
           </div>
         </div>
-        {/* Mobile Navigation Sidebar (no login/avatar) */}
+        {/* Mobile Navigation Dropdown (compact, transparent purple, white text) */}
         {isOpen && (
-          <div className="lg:hidden py-4 bg-s2p-dark-plum">
-            <nav className="flex flex-col space-y-2">
-              {/* Home Dropdown for mobile */}
-              <div className="relative">
-                <button
-                  onClick={() => setHomeDropdown((open) => !open)}
-                  className={`text-left py-2 px-4 text-sm font-medium transition-colors hover:text-s2p-pale hover:bg-s2p-dark-plum rounded-md ${
-                    activeSection === "home"
-                      ? "text-s2p-pale bg-s2p-dark-plum"
-                      : "text-white"
-                  }`}
-                >
-                  Home
-                </button>
-                {homeDropdown && (
-                  <div className="absolute left-0 mt-2 w-56 bg-s2p-dark-plum text-white rounded-xl shadow-lg z-50">
-                    {homeSections.map((section) => (
-                      <button
-                        key={section.id}
-                        onClick={() => {
-                          setHomeDropdown(false);
-                          if (window.location.pathname !== "/") {
-                            window.location.assign("/#" + section.id);
-                          } else {
-                            scrollToSection(section.id);
-                          }
-                        }}
-                        className="block w-full text-left px-4 py-2 hover:bg-s2p-primary hover:text-white"
-                      >
-                        {section.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-              {/* Events for mobile */}
+          <div className="lg:hidden absolute left-4 right-4 mt-2 rounded-xl shadow-xl z-50" style={{background: 'rgba(91, 33, 182, 0.85)'}}>
+            <nav className="flex flex-col divide-y divide-white/10">
               <button
                 onClick={() => {
-                  setHomeDropdown(false);
-                  navigate("/Events");
+                  setIsOpen(false);
+                  setActiveSection('home');
+                  if (window.location.pathname !== '/') {
+                    navigate('/');
+                  } else {
+                    scrollToSection('home');
+                  }
                 }}
-                className={`text-left py-2 px-4 text-sm font-medium transition-colors hover:text-s2p-pale hover:bg-s2p-dark-plum rounded-md ${
-                  activeSection === "events"
-                    ? "text-s2p-pale bg-s2p-dark-plum"
-                    : "text-white"
-                }`}
+                className="text-left py-3 px-5 text-base font-semibold text-white hover:bg-white/10 transition-colors rounded-t-xl"
+              >
+                Home
+              </button>
+              <button
+                onClick={() => {
+                  setIsOpen(false);
+                  setActiveSection('events');
+                  navigate('/Events');
+                }}
+                className="text-left py-3 px-5 text-base font-semibold text-white hover:bg-white/10 transition-colors"
               >
                 Events
               </button>
-              {/* Mentors for mobile */}
               <button
                 onClick={() => {
-                  setHomeDropdown(false);
-                  navigate("/Mentors");
+                  setIsOpen(false);
+                  setActiveSection('mentors');
+                  navigate('/Mentors');
                 }}
-                className={`text-left py-2 px-4 text-sm font-medium transition-colors hover:text-s2p-pale hover:bg-s2p-dark-plum rounded-md ${
-                  activeSection === "mentors"
-                    ? "text-s2p-pale bg-s2p-dark-plum"
-                    : "text-white"
-                }`}
+                className="text-left py-3 px-5 text-base font-semibold text-white hover:bg-white/10 transition-colors"
               >
                 Mentors
               </button>
-              {/* Join Us for mobile */}
               <button
                 onClick={() => {
-                  setHomeDropdown(false);
-                  navigate("/JoinUs");
+                  setIsOpen(false);
+                  setActiveSection('join-us');
+                  navigate('/JoinUs');
                 }}
-                className={`text-left py-2 px-4 text-sm font-medium transition-colors hover:text-s2p-pale hover:bg-s2p-dark-plum rounded-md ${
-                  activeSection === "join-us"
-                    ? "text-s2p-pale bg-s2p-dark-plum"
-                    : "text-white"
-                }`}
+                className="text-left py-3 px-5 text-base font-semibold text-white hover:bg-white/10 transition-colors"
               >
                 Join Us
               </button>
+              {/* Login button only if not logged in */}
+              {!user && (
+                <button
+                  onClick={() => {
+                    setIsOpen(false);
+                    setShowLogin(true);
+                  }}
+                  className="text-left py-3 px-5 text-base font-semibold text-white hover:bg-white/10 transition-colors rounded-b-xl"
+                >
+                  Login
+                </button>
+              )}
             </nav>
           </div>
         )}
       </div>
+  {/* LoginDialog modal, always rendered and controlled by showLogin */}
+  <LoginDialog open={showLogin} onOpenChange={setShowLogin} />
     </header>
   );
 };

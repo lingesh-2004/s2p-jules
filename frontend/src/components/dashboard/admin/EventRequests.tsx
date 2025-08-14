@@ -183,12 +183,6 @@ const EventRequests = () => {
                 >
                   ❌ Reject
                 </Button>
-                <Button variant="outline" className="border-blue-500 text-blue-600 hover:bg-blue-50">
-                  � Request Changes
-                </Button>
-                <Button variant="outline" className="border-gray-400 text-gray-600 hover:bg-gray-50">
-                  💬 Message Mentor
-                </Button>
               </div>
             </div>
           ))

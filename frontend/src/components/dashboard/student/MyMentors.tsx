@@ -36,6 +36,7 @@ const MyMentors = () => {
   // Filter mentors by search term (name, expertise, company)
   const filteredMentors = mentors
     .filter((mentor) => mentor.mentorStatus !== 'pending')
+    .filter((mentor) => mentor.status !== 'inactive')
     .filter((mentor) => {
       const term = searchTerm.toLowerCase();
       return (
