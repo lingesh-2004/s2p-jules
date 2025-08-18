@@ -1,4 +1,12 @@
+
 import { useState } from "react";
+import { Dialog } from "@/components/ui/dialog";
+import { Input as UiInput } from "@/components/ui/input";
+import { Button as UiButton } from "@/components/ui/button";
+import OtpDialog from "./OtpDialog";
+import { useState as useReactState } from "react";
+  // Login dialog state (shared with Header)
+  const [showLogin, setShowLogin] = useReactState(false);
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -6,6 +14,13 @@ import { Textarea } from "@/components/ui/textarea";
 const JoinUsSection = () => {
   const [activeTab, setActiveTab] = useState("Student");
   const tabs = ["Student", "Mentor", "Partner"];
+
+  // OTP state for student registration (must be inside the component)
+  const [showOtpDialog, setShowOtpDialog] = useState(false);
+  const [otpValue, setOtpValue] = useState("");
+  const [otpError, setOtpError] = useState("");
+  const [otpSuccess, setOtpSuccess] = useState("");
+  const [otpLoading, setOtpLoading] = useState(false);
 
   // Partner form state
   const [partnerForm, setPartnerForm] = useState({
@@ -164,6 +179,8 @@ const JoinUsSection = () => {
     e.preventDefault();
     setStudentError("");
     setStudentSuccess("");
+    setOtpError("");
+    setOtpSuccess("");
     // Validation
     const currentYear = new Date().getFullYear();
     for (const key in studentForm) {
@@ -198,18 +215,10 @@ const JoinUsSection = () => {
       });
       const data = await res.json();
       if (res.ok) {
-        setStudentSuccess(data.message || "Student registration successful!");
-        setStudentForm({
-          fullName: "",
-          email: "",
-          phone: "",
-          password: "",
-          university: "",
-          course: "",
-          field: "",
-          graduationYear: "",
-          goals: "",
-        });
+        setStudentSuccess("");
+        setShowOtpDialog(true);
+        // Optionally, keep email in form for OTP verification
+        setStudentForm((prev) => ({ ...prev, password: "" }));
       } else {
         if (
           (data.error &&
@@ -225,6 +234,44 @@ const JoinUsSection = () => {
       setStudentError("Network error. Please try again later.");
     } finally {
       setStudentLoading(false);
+    }
+  };
+
+  // OTP verification handler
+  const handleOtpSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setOtpError("");
+    setOtpSuccess("");
+    setOtpLoading(true);
+    try {
+      const res = await fetch("/api/students/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: studentForm.email, otp: otpValue }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setOtpSuccess("verified");
+        setStudentForm({
+          fullName: "",
+          email: "",
+          phone: "",
+          password: "",
+          university: "",
+          course: "",
+          field: "",
+          graduationYear: "",
+          goals: "",
+        });
+        setOtpValue("");
+        // Do NOT close the dialog here; let user click Continue
+      } else {
+        setOtpError(data.error || "Invalid OTP. Please try again.");
+      }
+    } catch (err) {
+      setOtpError("Network error. Please try again later.");
+    } finally {
+      setOtpLoading(false);
     }
   };
 
@@ -418,13 +465,13 @@ const JoinUsSection = () => {
                 {studentSuccess}
               </div>
             )}
-            <Button
-              className="w-full bg-s2p-primary hover:bg-s2p-medium text-white py-6 rounded-xl text-lg font-semibold"
-              type="submit"
-              disabled={studentLoading}
-            >
-              {studentLoading ? "Sending..." : "Join as Student"}
-            </Button>
+              <Button
+                className="w-full bg-s2p-primary hover:bg-s2p-medium text-white py-6 rounded-xl text-lg font-semibold"
+                type="submit"
+                disabled={studentLoading}
+              >
+                {studentLoading ? "Sending..." : "Join as Student"}
+              </Button>
           </form>
         );
 
@@ -661,6 +708,45 @@ const JoinUsSection = () => {
           </div>
         </div>
       </div>
+
+      {/* OTP Modal for Student Registration */}
+        {showOtpDialog && (
+          <OtpDialog
+            email={studentForm.email}
+            otpValue={otpValue}
+            otpError={otpError}
+            otpSuccess={otpSuccess}
+            otpLoading={otpLoading}
+            onOtpChange={e => setOtpValue(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            onOtpSubmit={handleOtpSubmit}
+            onResend={async () => {
+              setOtpError("");
+              setOtpSuccess("");
+              setOtpLoading(true);
+              try {
+                const res = await fetch("/api/students/resend-otp", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ email: studentForm.email }),
+                });
+                const data = await res.json();
+                if (res.ok) {
+                  setOtpSuccess(data.message || "A new OTP has been sent to your email.");
+                } else {
+                  setOtpError(data.error || "Failed to resend OTP. Please try again.");
+                }
+              } catch (err) {
+                setOtpError("Network error. Please try again later.");
+              } finally {
+                setOtpLoading(false);
+              }
+            }}
+            onContinue={() => {
+              setShowOtpDialog(false);
+              setShowLogin(true);
+            }}
+          />
+        )}
     </section>
   );
 };
