@@ -173,6 +173,7 @@ router.post("/", async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const mentor = new Mentor({
+      name: fullName,
       fullName,
       email,
       password: hashedPassword,

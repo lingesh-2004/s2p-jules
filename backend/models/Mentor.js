@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
 const MentorSchema = new mongoose.Schema({
-  name: { type: String, required: true },
+  fullName: { type: String, required: true },
   email: { type: String, required: true, unique: true },
   phone: { type: String },
   designation: { type: String },
@@ -79,5 +79,8 @@ const MentorSchema = new mongoose.Schema({
   myevents: [{ type: mongoose.Schema.Types.ObjectId, ref: "Event" }],
   createdAt: { type: Date, default: Date.now },
 });
+
+// Keep name and fullName in sync
+
 
 module.exports = mongoose.model("Mentor", MentorSchema);
