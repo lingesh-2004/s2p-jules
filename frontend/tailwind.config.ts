@@ -23,7 +23,7 @@ export default {
         "7xl": "6rem", // Larger than 5xl
       },
       fontFamily: {
-        segoe: ["Segoe UI", "sans-serif"], // ✅ Keep global font
+        poppins: ["Poppins", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",

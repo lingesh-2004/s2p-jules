@@ -74,7 +74,7 @@
   }
 
   body {
-    @apply bg-background text-foreground font-segoe;
+    @apply bg-background text-foreground font-poppins;
   }
 
   html {
