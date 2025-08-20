@@ -1,17 +1,15 @@
-
 import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { Input as UiInput } from "@/components/ui/input";
 import { Button as UiButton } from "@/components/ui/button";
 import OtpDialog from "./OtpDialog";
-import { useState as useReactState } from "react";
-  // Login dialog state (shared with Header)
-  const [showLogin, setShowLogin] = useReactState(false);
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 const JoinUsSection = () => {
+  // Login dialog state (shared with Header)
+  const [showLogin, setShowLogin] = useState(false);
   const [activeTab, setActiveTab] = useState("Student");
   const tabs = ["Student", "Mentor", "Partner"];
 
