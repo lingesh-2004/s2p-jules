@@ -9,6 +9,93 @@ const bcrypt = require("bcryptjs");
 const Mentor = require("../models/Mentor");
 const router = express.Router();
 
+// POST /students/resend-otp - resend OTP to email
+router.post("/resend-otp", async (req, res) => {
+  const { email } = req.body;
+  if (!email) {
+    return res.status(400).json({ error: "Email is required." });
+  }
+  try {
+    const student = await Student.findOne({ email });
+    if (!student) {
+      return res.status(404).json({ error: "Student not found." });
+    }
+    // Generate new 4-digit OTP
+    const otp = Math.floor(1000 + Math.random() * 9000).toString();
+    const otpHash = await bcrypt.hash(otp, 8);
+    const Otp = require("../models/Otp");
+    await Otp.findOneAndUpdate(
+      { email },
+      { email, otpHash, createdAt: new Date() },
+      { upsert: true, new: true }
+    );
+    // Send OTP email
+    const { sendOtpEmail } = require("../utils/email");
+    await sendOtpEmail(email, otp);
+    res.json({ message: "A new OTP has been sent to your email." });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// POST /students/verify-otp - verify OTP and activate user
+router.post("/verify-otp", async (req, res) => {
+  const { email, otp } = req.body;
+  if (!email || !otp) {
+    return res.status(400).json({ error: "Email and OTP are required." });
+  }
+  try {
+    const Otp = require("../models/Otp");
+    const otpRecord = await Otp.findOne({ email });
+    if (!otpRecord) {
+      return res.status(400).json({ error: "OTP expired or not found. Please register again." });
+    }
+    const isMatch = await require("bcryptjs").compare(otp, otpRecord.otpHash);
+    if (!isMatch) {
+      return res.status(400).json({ error: "Invalid OTP. Please try again." });
+    }
+    // Activate user: create User record if not exists, set status active, verification true
+    const Student = require("../models/Student");
+    const User = require("../models/User");
+    const student = await Student.findOne({ email });
+    if (!student) {
+      return res.status(400).json({ error: "Student not found." });
+    }
+    let user = await User.findOne({ email });
+    if (!user) {
+      user = new User({
+        name: student.fullName,
+        email: student.email,
+        password: student.password,
+        role: "student",
+        status: "active",
+        verification: true,
+      });
+    } else {
+      user.status = "active";
+      user.verification = true;
+    }
+    await user.save();
+    // Clean up OTP record
+    await Otp.deleteOne({ email });
+
+    // Send welcome email
+    try {
+      const { sendWelcomeEmail } = require("../utils/email");
+      await sendWelcomeEmail(student.email, student.fullName);
+    } catch (welcomeErr) {
+      // Log but do not block registration if welcome email fails
+      console.error("Failed to send welcome email:", welcomeErr);
+    }
+
+    res.json({ message: "Email verified and registration complete!" });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+
+
 // GET /mystudents/:mentorEmail - Return students with pending/active connection requests for a mentor
 router.get("/mystudents/:mentorEmail", async (req, res) => {
   try {
@@ -279,6 +366,8 @@ router.post("/", async (req, res) => {
         .json({ error: "A user with this email already exists." });
     }
     const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Save student
     const student = new Student({
       fullName,
       email,
@@ -291,18 +380,36 @@ router.post("/", async (req, res) => {
       goals,
     });
     await student.save();
-    // Create user record for login (no verification)
+
+    // Also create User with status inactive and verification false
     const user = new User({
       name: fullName,
       email,
       password: hashedPassword,
       role: "student",
-      status: "active",
+      status: "inactive",
+      verification: false,
     });
     await user.save();
+
+    // Generate 4-digit OTP
+    const otp = Math.floor(1000 + Math.random() * 9000).toString();
+    // Hash OTP
+    const otpHash = await bcrypt.hash(otp, 8);
+    // Store OTP in DB (expires in 10 min)
+    const Otp = require("../models/Otp");
+    await Otp.findOneAndUpdate(
+      { email },
+      { email, otpHash, createdAt: new Date() },
+      { upsert: true, new: true }
+    );
+
+    // Send OTP email
+    const { sendOtpEmail } = require("../utils/email");
+    await sendOtpEmail(email, otp);
+
     res.status(201).json({
-      message:
-        "Student registration successful! Login to access your dashboard.",
+      message: "OTP sent to your email. Please verify to complete registration.",
     });
   } catch (error) {
     res.status(500).json({ error: error.message });

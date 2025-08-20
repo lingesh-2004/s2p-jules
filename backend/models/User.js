@@ -10,7 +10,8 @@ const userSchema = new mongoose.Schema(
       enum: ["student", "mentor", "partner", "admin"],
       required: true,
     },
-    status: { type: String, enum: ["active", "inactive"], default: "active" },
+  status: { type: String, enum: ["active", "inactive"], default: "inactive" },
+  verification: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
