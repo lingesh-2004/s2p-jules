@@ -85,13 +85,33 @@ const MentorProfileProgress: React.FC<MentorProfileProgressProps> = ({
 
   const getMotivationalMessage = () => {
     if (completionPercentage >= 90) {
-      return "Outstanding mentor profile! Ready to inspire mentees! 🌟";
+      return (
+        <span className="flex items-center gap-2">
+          Outstanding mentor profile! Ready to inspire mentees!{" "}
+          <Star className="w-4 h-4 text-yellow-500 inline-block" />
+        </span>
+      );
     } else if (completionPercentage >= 70) {
-      return "Excellent progress! Almost a complete mentor profile 💪";
+      return (
+        <span className="flex items-center gap-2">
+          Excellent progress! Almost a complete mentor profile{" "}
+          <Award className="w-4 h-4 text-green-500 inline-block" />
+        </span>
+      );
     } else if (completionPercentage >= 50) {
-      return "Good foundation! Keep building your mentor presence 🚀";
+      return (
+        <span className="flex items-center gap-2">
+          Good foundation! Keep building your mentor presence{" "}
+          <Award className="w-4 h-4 text-blue-500 inline-block" />
+        </span>
+      );
     } else {
-      return "Welcome! Let's create an inspiring mentor profile 👋";
+      return (
+        <span className="flex items-center gap-2">
+          Welcome! Let's create an inspiring mentor profile{" "}
+          <Users className="w-4 h-4 text-s2p-primary inline-block" />
+        </span>
+      );
     }
   };
 

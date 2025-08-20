@@ -85,8 +85,8 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
     <div className="section-card mb-8">
       {/* Banner */}
       <div className="relative -m-6 mb-6">
-        <div className="h-48 rounded-t-xl bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500">
-          <div className="absolute inset-0 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 opacity-80 rounded-t-xl"></div>
+        <div className="h-48 rounded-t-xl bg-gradient-to-r from-s2p-primary to-s2p-lavender">
+          <div className="absolute inset-0 bg-gradient-to-r from-s2p-primary to-s2p-lavender opacity-80 rounded-t-xl"></div>
         </div>
 
         {/* Profile Picture */}

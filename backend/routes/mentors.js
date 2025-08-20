@@ -2,13 +2,43 @@ const express = require("express");
 const router = express.Router();
 const Mentor = require("../models/Mentor");
 const Student = require("../models/Student");
+
+// GET /mentors/by-email/:email - Get mentor profile by email
+router.get("/by-email/:email", async (req, res) => {
+  try {
+    const mentor = await Mentor.findOne({ email: req.params.email });
+    if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+    res.json(mentor);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to fetch mentor" });
+  }
+});
+
+// PUT /mentors/by-email/:email - Update mentor profile by email
+router.put("/by-email/:email", async (req, res) => {
+  try {
+    const update = req.body;
+    const mentor = await Mentor.findOneAndUpdate(
+      { email: req.params.email },
+      update,
+      { new: true, runValidators: true }
+    );
+    if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+    res.json(mentor);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to update mentor" });
+  }
+});
 const bcrypt = require("../utils/bcrypt");
 
 // GET /mentor/students - Return all students for FindStudents page
 router.get("/mentor/students", async (req, res) => {
   try {
-  const students = await Student.find({}, "_id fullName email university course field graduationYear goals phone profileImage");
-  res.json(students);
+    const students = await Student.find(
+      {},
+      "_id fullName email university course field graduationYear goals phone profileImage"
+    );
+    res.json(students);
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch students" });
   }
@@ -19,7 +49,9 @@ router.post("/add-pendingoffer", async (req, res) => {
   try {
     const { mentorId, studentEmail } = req.body;
     if (!mentorId || !studentEmail) {
-      return res.status(400).json({ error: "mentorId and studentEmail required" });
+      return res
+        .status(400)
+        .json({ error: "mentorId and studentEmail required" });
     }
     const mentor = await Mentor.findById(mentorId);
     if (!mentor) return res.status(404).json({ error: "Mentor not found" });
@@ -28,15 +60,21 @@ router.post("/add-pendingoffer", async (req, res) => {
       mentor.pendingoffers.push(studentEmail);
       try {
         await mentor.save();
-        console.log('Mentor saved successfully:', mentor._id, mentor.pendingoffers);
+        console.log(
+          "Mentor saved successfully:",
+          mentor._id,
+          mentor.pendingoffers
+        );
       } catch (saveError) {
-        console.error('Error saving mentor:', saveError);
-        return res.status(500).json({ error: "Failed to save mentor after adding pending offer" });
+        console.error("Error saving mentor:", saveError);
+        return res
+          .status(500)
+          .json({ error: "Failed to save mentor after adding pending offer" });
       }
     }
-    res.json({ 
-      message: "Student added to pendingoffers", 
-      pendingoffers: mentor.pendingoffers 
+    res.json({
+      message: "Student added to pendingoffers",
+      pendingoffers: mentor.pendingoffers,
     });
   } catch (error) {
     res.status(500).json({ error: "Failed to add pending offer" });
@@ -53,12 +91,16 @@ router.post("/remove-pendingoffer", async (req, res) => {
     const mentor = await Mentor.findById(mentorId);
     if (!mentor) return res.status(404).json({ error: "Mentor not found" });
     // Ensure all IDs in pendingoffers are ObjectId
-    mentor.pendingoffers = mentor.pendingoffers.map(id => typeof id === 'string' ? mongoose.Types.ObjectId(id) : id);
-    mentor.pendingoffers = mentor.pendingoffers.filter(id => id.toString() !== studentId);
+    mentor.pendingoffers = mentor.pendingoffers.map((id) =>
+      typeof id === "string" ? mongoose.Types.ObjectId(id) : id
+    );
+    mentor.pendingoffers = mentor.pendingoffers.filter(
+      (id) => id.toString() !== studentId
+    );
     await mentor.save();
-    res.json({ 
-      message: "Student removed from pendingoffers", 
-      pendingoffers: mentor.pendingoffers.map(id => id.toString()) 
+    res.json({
+      message: "Student removed from pendingoffers",
+      pendingoffers: mentor.pendingoffers.map((id) => id.toString()),
     });
   } catch (error) {
     res.status(500).json({ error: "Failed to remove pending offer" });
@@ -78,7 +120,10 @@ router.post("/add-student", async (req, res) => {
       mentor.mystudents.push(studentId);
       await mentor.save();
     }
-    res.json({ message: "Student added to mentor's mystudents", mystudents: mentor.mystudents });
+    res.json({
+      message: "Student added to mentor's mystudents",
+      mystudents: mentor.mystudents,
+    });
   } catch (error) {
     res.status(500).json({ error: "Failed to add student" });
   }
@@ -168,11 +213,7 @@ router.get("/approved", async (req, res) => {
   try {
     // Find all mentors who are approved or active
     const mentors = await Mentor.find({
-      $or: [
-        { status: "approved" },
-        { isApproved: true },
-        { status: "active" },
-      ],
+      $or: [{ status: "approved" }, { isApproved: true }, { status: "active" }],
     }).select("-password");
 
     // Get all mentor emails
@@ -188,8 +229,8 @@ router.get("/approved", async (req, res) => {
     // Only include mentors whose User status is not 'inactive' and Mentor status is not 'inactive'
     const filtered = mentors.filter(
       (m) =>
-        (m.status?.toLowerCase() !== "inactive") &&
-        (userStatusMap[m.email]?.toLowerCase() !== "inactive")
+        m.status?.toLowerCase() !== "inactive" &&
+        userStatusMap[m.email]?.toLowerCase() !== "inactive"
     );
     res.json(filtered);
   } catch (err) {

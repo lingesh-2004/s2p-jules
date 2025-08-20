@@ -13,14 +13,17 @@ import { Label } from "@/components/ui/label";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "@/context/UserContext";
 
-
 interface LoginDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onOpenJoinUs?: () => void;
 }
 
-const LoginDialog = ({ open, onOpenChange, onOpenJoinUs }: LoginDialogProps) => {
+const LoginDialog = ({
+  open,
+  onOpenChange,
+  onOpenJoinUs,
+}: LoginDialogProps) => {
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -47,8 +50,8 @@ const LoginDialog = ({ open, onOpenChange, onOpenJoinUs }: LoginDialogProps) => 
         setError("Account is not active.");
         return;
       }
-  setUser(data.user);
-  onOpenChange(false);
+      setUser(data.user);
+      onOpenChange(false);
       if (data.user.role === "student") {
         navigate("/student");
       } else if (data.user.role === "mentor") {
@@ -75,15 +78,13 @@ const LoginDialog = ({ open, onOpenChange, onOpenJoinUs }: LoginDialogProps) => 
   };
 
   const handleSignUpClick = () => {
-  onOpenChange(false);
-    if (onOpenJoinUs) {
-      setTimeout(() => onOpenJoinUs(), 300); // Wait for dialog to close
-    }
+    onOpenChange(false);
+    navigate("/JoinUs");
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-  <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-s2p-dark-plum">
             Welcome Back

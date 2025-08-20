@@ -1,4 +1,5 @@
 import { useEffect, useState, useContext } from "react";
+import { Calendar } from "lucide-react";
 import { useNavigate, useInRouterContext } from "react-router-dom";
 import { UserContext } from "@/context/UserContext";
 import { Button } from "@/components/ui/button";
@@ -134,7 +135,7 @@ const EventsSection = () => {
 
         {/* Events Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredEvents.map((event, index) => (
+          {filteredEvents.slice(0, 3).map((event, index) => (
             <div
               key={event._id || index}
               className="flex flex-col bg-gradient-to-br from-s2p-pale to-white p-6 rounded-2xl shadow-lg hover-lift animate-fade-in border border-s2p-lavender/30 h-full"
@@ -148,8 +149,9 @@ const EventsSection = () => {
                   {event.type}
                 </span>
               </div>
-              <p className="text-s2p-primary font-medium mb-3">
-                📅 {event.date}
+              <p className="text-s2p-primary font-medium mb-3 flex items-center gap-2">
+                <Calendar className="w-5 h-5 inline-block mr-1" />
+                {event.date}
               </p>
               <p className="text-gray-700 mb-6 text-sm line-clamp-4">
                 {event.description}

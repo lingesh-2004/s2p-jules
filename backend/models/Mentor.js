@@ -1,23 +1,82 @@
 const mongoose = require("mongoose");
 
 const MentorSchema = new mongoose.Schema({
-  fullName: { type: String, required: true },
+  name: { type: String, required: true },
   email: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
-  company: { type: String, required: true },
-  jobTitle: { type: String, required: true },
-  yearsOfExperience: { type: String, required: true },
-  education: { type: String, required: true },
-  expertise: { type: String, required: true },
-  linkedin: { type: String, required: true },
-  about: { type: String, required: true },
-  profileImage: { type: String, default: "" }, // URL or base64 string
-  languages: { type: String, default: "" }, // Added languages field
-  focusAreas: [{ type: String, default: [] }], // Mentorship focus areas
+  phone: { type: String },
+  designation: { type: String },
+  institution: { type: String },
+  yearsOfExperience: { type: Number, default: 0 },
+  profileImage: { type: String, default: "" },
+  bannerImage: { type: String, default: "" },
+  bio: { type: String },
+  expertise: [{ type: String, default: [] }],
+  mentorshipAreas: [
+    {
+      id: String,
+      name: String,
+      category: String,
+    },
+  ],
+  professionalExperience: [
+    {
+      id: String,
+      position: String,
+      company: String,
+      startDate: String,
+      endDate: String,
+      current: Boolean,
+      responsibilities: [String],
+      achievements: [String],
+    },
+  ],
+  education: [
+    {
+      id: String,
+      degree: String,
+      institution: String,
+      year: String,
+      grade: String,
+      gradeType: String,
+      highlights: String,
+    },
+  ],
+  certificates: [
+    {
+      id: String,
+      title: String,
+      issuer: String,
+      issueDate: String,
+      credentialId: String,
+      verificationUrl: String,
+      imageUrl: String,
+      type: String,
+    },
+  ],
+  professionalHighlights: [
+    {
+      id: String,
+      title: String,
+      description: String,
+      date: String,
+      type: String,
+      images: [String],
+      tags: [String],
+      link: String,
+    },
+  ],
+  linkedinUrl: { type: String },
+  websiteUrl: { type: String },
+  calendlyUrl: { type: String },
+  hourlyRate: { type: Number },
+  currency: { type: String },
+  languages: [{ type: String, default: [] }],
+  location: { type: String },
+  timeZone: { type: String },
   status: { type: String, default: "approval pending" },
-  mystudents: [{ type: mongoose.Schema.Types.ObjectId, ref: "Student" }], // List of student IDs
-  pendingoffers: [{ type: String }], // List of pending student emails
-  myevents: [{ type: mongoose.Schema.Types.ObjectId, ref: "Event" }], // List of event IDs created by this mentor
+  mystudents: [{ type: mongoose.Schema.Types.ObjectId, ref: "Student" }],
+  pendingoffers: [{ type: String }],
+  myevents: [{ type: mongoose.Schema.Types.ObjectId, ref: "Event" }],
   createdAt: { type: Date, default: Date.now },
 });
 

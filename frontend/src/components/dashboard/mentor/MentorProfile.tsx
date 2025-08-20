@@ -1,5 +1,6 @@
 import { useEffect, useState, ChangeEvent } from "react";
 import { useUser } from "@/context/UserContext";
+import { Star } from "lucide-react";
 
 const MentorProfile = () => {
   const { user } = useUser();
@@ -14,9 +15,7 @@ const MentorProfile = () => {
   useEffect(() => {
     if (!user?.email) return;
     setLoading(true);
-    fetch(
-      `/api/admin/mentors/by-email/${encodeURIComponent(user.email)}`
-    )
+    fetch(`/api/admin/mentors/by-email/${encodeURIComponent(user.email)}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         setMentor(data);
@@ -159,7 +158,9 @@ const MentorProfile = () => {
               ) : (
                 <div className="w-32 h-32 bg-s2p-dark-plum rounded-full flex items-center justify-center border-2 border-s2p-dark-plum">
                   <span className="text-white text-5xl font-bold">
-                    {(mentor?.fullName || mentor?.name || "M").charAt(0).toUpperCase()}
+                    {(mentor?.fullName || mentor?.name || "M")
+                      .charAt(0)
+                      .toUpperCase()}
                   </span>
                 </div>
               )}
@@ -188,7 +189,9 @@ const MentorProfile = () => {
             </p>
             <p className="text-gray-600">{mentor?.company || ""}</p>
             <div className="flex items-center justify-center mt-2">
-              <span className="text-yellow-500 mr-1">⭐</span>
+              <span className="mr-1">
+                <Star className="w-4 h-4 text-yellow-500 inline-block" />
+              </span>
               <span className="font-bold">{mentor?.rating ?? "-"}</span>
               <span className="text-gray-500 ml-1">
                 ({mentor?.reviews ?? 0} reviews)

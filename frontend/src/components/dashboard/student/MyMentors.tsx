@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
+import ChatDialog from "./ChatDialog";
 import { Input } from "@/components/ui/input";
 import { useUser } from "@/context/UserContext";
 import { Button } from "@/components/ui/button";
+
+interface Education {
+  degree?: string;
+  institution?: string;
+  year?: string;
+}
 
 interface Mentor {
   _id: string;
@@ -9,8 +16,8 @@ interface Mentor {
   email: string;
   company: string;
   jobTitle: string;
-  expertise: string;
-  education?: string;
+  expertise: string | string[];
+  education?: string | Education | Education[];
   yearsOfExperience?: string;
   about?: string;
   status?: string;
@@ -23,6 +30,22 @@ const MyMentors = () => {
   const [mentors, setMentors] = useState<Mentor[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [chatOpen, setChatOpen] = useState(false);
+  const [activeMentor, setActiveMentor] = useState<Mentor | null>(null);
+  const [messages, setMessages] = useState<
+    Array<{ sender: "mentor" | "student"; text: string; timestamp: string }>
+  >([
+    {
+      sender: "mentor",
+      text: "Hi! How can I help you today?",
+      timestamp: "09:00",
+    },
+    {
+      sender: "student",
+      text: "Hello! I have a question about my project.",
+      timestamp: "09:01",
+    },
+  ]);
 
   useEffect(() => {
     if (!user?.email) return;
@@ -35,8 +58,8 @@ const MyMentors = () => {
 
   // Filter mentors by search term (name, expertise, company)
   const filteredMentors = mentors
-    .filter((mentor) => mentor.mentorStatus !== 'pending')
-    .filter((mentor) => mentor.status !== 'inactive')
+    .filter((mentor) => mentor.mentorStatus !== "pending")
+    .filter((mentor) => mentor.status !== "inactive")
     .filter((mentor) => {
       const term = searchTerm.toLowerCase();
       return (
@@ -124,14 +147,30 @@ const MyMentors = () => {
                 <div>
                   <span className="block text-gray-600 text-xs">Expertise</span>
                   <span className="text-s2p-dark-plum font-medium">
-                    {mentor.expertise}
+                    {Array.isArray(mentor.expertise)
+                      ? mentor.expertise.join(", ")
+                      : mentor.expertise || "-"}
                   </span>
                 </div>
                 {/* Row 2: Education, Years of Experience */}
                 <div>
                   <span className="block text-gray-600 text-xs">Education</span>
                   <span className="text-s2p-dark-plum font-medium">
-                    {mentor.education || "-"}
+                    {typeof mentor.education === "string"
+                      ? mentor.education
+                      : Array.isArray(mentor.education)
+                      ? mentor.education
+                          .map((edu) =>
+                            edu && typeof edu === "object" && "degree" in edu
+                              ? edu.degree
+                              : "-"
+                          )
+                          .join(", ")
+                      : mentor.education &&
+                        typeof mentor.education === "object" &&
+                        "degree" in mentor.education
+                      ? mentor.education.degree
+                      : "-"}
                   </span>
                 </div>
                 <div>
@@ -158,6 +197,10 @@ const MyMentors = () => {
                   size="sm"
                   className="flex-1 bg-s2p-primary hover:bg-s2p-medium"
                   disabled={mentor.mentorStatus === "pending"}
+                  onClick={() => {
+                    setActiveMentor(mentor);
+                    setChatOpen(true);
+                  }}
                 >
                   Message
                 </Button>
@@ -165,6 +208,32 @@ const MyMentors = () => {
             </div>
           ))}
         </div>
+      )}
+      {chatOpen && activeMentor && (
+        <ChatDialog
+          open={chatOpen}
+          onClose={() => setChatOpen(false)}
+          mentor={{
+            fullName: activeMentor.fullName,
+            profileImage: activeMentor.profileImage,
+            status:
+              activeMentor.mentorStatus === "active" ? "active" : "offline",
+          }}
+          messages={messages}
+          onSend={(text) => {
+            setMessages((prev) => [
+              ...prev,
+              {
+                sender: "student",
+                text,
+                timestamp: new Date().toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                }),
+              },
+            ]);
+          }}
+        />
       )}
     </div>
   );

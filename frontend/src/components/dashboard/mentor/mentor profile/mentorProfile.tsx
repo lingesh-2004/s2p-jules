@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useContext } from "react";
+import { UserContext } from "@/context/UserContext";
 import MentorProfileHeader from "./MentorProfileHeader";
 import MentorProfileProgress from "./MentorProfileProgress";
 import EducationCertificatesSection from "./EducationCertificatesSection";
@@ -16,133 +17,97 @@ import {
 } from "@/types/mentor";
 
 const MentorProfile: React.FC = () => {
-  // Sample initial data
+  const { user } = useContext(UserContext);
   const [mentorData, setMentorData] = useState<MentorData>({
-    name: "Dr. Sarah Mitchell",
-    email: "sarah.mitchell@techcorp.com",
-    phone: "+1 (555) 987-6543",
-    designation: "Senior AI Research Director",
-    institution: "TechCorp Inc.",
-    yearsOfExperience: 12,
-    bio: "Passionate AI researcher and mentor with over a decade of experience in machine learning, data science, and team leadership. I've guided 50+ professionals and students in their career journeys, specializing in technical mentorship and career transitions in AI/ML.",
-    expertise: [
-      "Artificial Intelligence",
-      "Machine Learning",
-      "Data Science",
-      "Team Leadership",
-      "Research & Development",
-    ],
-    mentorshipAreas: [
-      { id: "1", name: "AI/ML Career Guidance", category: "career" },
-      { id: "2", name: "Technical Interview Prep", category: "technical" },
-      { id: "3", name: "Research Methodology", category: "academic" },
-      { id: "4", name: "Leadership Skills", category: "personal" },
-    ],
-    linkedinUrl: "https://linkedin.com/in/sarah-mitchell-ai",
-    calendlyUrl: "https://calendly.com/sarah-mitchell",
-    hourlyRate: 150,
+    name: "",
+    email: "",
+    phone: "",
+    designation: "",
+    institution: "",
+    yearsOfExperience: 0,
+    bio: "",
+    expertise: [],
+    mentorshipAreas: [],
+    linkedinUrl: "",
+    calendlyUrl: "",
+    hourlyRate: 0,
     currency: "USD",
-    languages: ["English", "Spanish", "French"],
-    location: "San Francisco, CA",
-    timeZone: "PST",
+    languages: [],
+    location: "",
+    timeZone: "",
     profileImage: "",
     bannerImage: "",
   });
 
+  useEffect(() => {
+    if (!user?.email) return;
+    fetch(`/api/mentors/by-email/${encodeURIComponent(user.email)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setMentorData((prev) => ({
+          ...prev,
+          name: data.fullName || "",
+          email: data.email || "",
+          phone: data.phone || "",
+          designation: data.jobTitle || "",
+          institution: data.company || "",
+          yearsOfExperience: Number(data.yearsOfExperience) || 0,
+          bio: data.about || "",
+          expertise: Array.isArray(data.expertise)
+            ? data.expertise
+            : data.expertise
+            ? [data.expertise]
+            : [],
+          mentorshipAreas: Array.isArray(data.focusAreas)
+            ? data.focusAreas
+            : [],
+          linkedinUrl: data.linkedin || "",
+          profileImage: data.profileImage || "",
+          languages: data.languages
+            ? Array.isArray(data.languages)
+              ? data.languages
+              : [data.languages]
+            : [],
+          // Add other fields as needed
+        }));
+      });
+  }, [user]);
+
   const [experienceData, setExperienceData] = useState<
     ProfessionalExperienceType[]
-  >([
-    {
-      id: "1",
-      position: "Senior AI Research Director",
-      company: "TechCorp Inc.",
-      startDate: "2020-01",
-      endDate: "",
-      current: true,
-      responsibilities: [
-        "Lead AI research team of 15 engineers and scientists",
-        "Develop cutting-edge machine learning algorithms for autonomous systems",
-        "Mentor junior researchers and establish research roadmaps",
-      ],
-      achievements: [
-        "Published 25+ peer-reviewed papers in top-tier conferences",
-        "Led development of AI system with 99.2% accuracy improvement",
-      ],
-    },
-    {
-      id: "2",
-      position: "Principal ML Engineer",
-      company: "DataFlow Solutions",
-      startDate: "2018-03",
-      endDate: "2019-12",
-      current: false,
-      responsibilities: [
-        "Designed and implemented large-scale ML pipelines",
-        "Collaborated with product teams to integrate AI features",
-      ],
-    },
-  ]);
+  >([]);
 
-  const [educationData, setEducationData] = useState<Education[]>([
-    {
-      id: "1",
-      degree: "Ph.D. Computer Science",
-      institution: "Stanford University",
-      year: "2018",
-      grade: "4.0",
-      gradeType: "GPA",
-      highlights: "Specialization in Machine Learning and AI",
-    },
-    {
-      id: "2",
-      degree: "M.S. Computer Science",
-      institution: "MIT",
-      year: "2014",
-      grade: "3.9",
-      gradeType: "GPA",
-    },
-  ]);
+  useEffect(() => {
+    if (!user?.email) return;
+    fetch(`/api/mentors/by-email/${encodeURIComponent(user.email)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        // Professional Experience
+        if (Array.isArray(data.professionalExperience)) {
+          setExperienceData(data.professionalExperience);
+        }
+        // Education
+        if (Array.isArray(data.education)) {
+          setEducationData(data.education);
+        }
+        // Certificates
+        if (Array.isArray(data.certificates)) {
+          setCertificates(data.certificates);
+        }
+        // Professional Highlights
+        if (Array.isArray(data.professionalHighlights)) {
+          setHighlights(data.professionalHighlights);
+        }
+      });
+  }, [user]);
 
-  const [certificates, setCertificates] = useState<Certificate[]>([
-    {
-      id: "1",
-      title: "AWS Machine Learning Specialist",
-      issuer: "Amazon Web Services",
-      issueDate: "2023-06",
-      credentialId: "AWS-ML-2023-001",
-      verificationUrl: "https://aws.amazon.com/verification/001",
-      type: "link",
-    },
-    {
-      id: "2",
-      title: "Google Cloud Professional ML Engineer",
-      issuer: "Google Cloud",
-      issueDate: "2023-03",
-      type: "link",
-    },
-  ]);
+  const [educationData, setEducationData] = useState<Education[]>([]);
 
-  const [highlights, setHighlights] = useState<MentorHighlight[]>([
-    {
-      id: "1",
-      title: "Keynote: Future of AI in Healthcare",
-      description:
-        "Delivered keynote presentation at AI Healthcare Summit 2024, discussing the transformative potential of machine learning in medical diagnosis.",
-      date: "2024-03-15",
-      type: "speaking",
-      tags: ["AI", "Healthcare", "Keynote"],
-      link: "https://youtube.com/watch?v=example",
-    },
-    {
-      id: "2",
-      title: "Best Paper Award - ICML 2024",
-      description:
-        'Received best paper award for "Novel Approaches to Few-Shot Learning in Medical Imaging" at International Conference on Machine Learning.',
-      date: "2024-02-10",
-      type: "award",
-      tags: ["Research", "Machine Learning", "Award"],
-    },
-  ]);
+  const [certificates, setCertificates] = useState<Certificate[]>([]);
+
+  const [highlights, setHighlights] = useState<MentorHighlight[]>([]);
 
   // Removed availabilityData state and its initialization
 
@@ -165,17 +130,63 @@ const MentorProfile: React.FC = () => {
             />
             <ProfessionalExperience
               experienceData={experienceData}
-              onUpdateExperience={setExperienceData}
+              onUpdateExperience={async (newExp) => {
+                setExperienceData(newExp);
+                if (!user?.email) return;
+                await fetch(
+                  `/api/mentors/by-email/${encodeURIComponent(user.email)}`,
+                  {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ professionalExperience: newExp }),
+                  }
+                );
+              }}
             />
             <EducationCertificatesSection
               educationData={educationData}
               certificates={certificates}
-              onUpdateEducation={setEducationData}
-              onUpdateCertificates={setCertificates}
+              onUpdateEducation={async (newEdu) => {
+                setEducationData(newEdu);
+                if (!user?.email) return;
+                await fetch(
+                  `/api/mentors/by-email/${encodeURIComponent(user.email)}`,
+                  {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ education: newEdu }),
+                  }
+                );
+              }}
+              onUpdateCertificates={async (newCerts) => {
+                setCertificates(newCerts);
+                if (!user?.email) return;
+                await fetch(
+                  `/api/mentors/by-email/${encodeURIComponent(user.email)}`,
+                  {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ certificates: newCerts }),
+                  }
+                );
+              }}
             />
             <MentorHighlightsSection
               highlights={highlights}
-              onUpdateHighlights={setHighlights}
+              onUpdateHighlights={async (newHighlights) => {
+                setHighlights(newHighlights);
+                if (!user?.email) return;
+                await fetch(
+                  `/api/mentors/by-email/${encodeURIComponent(user.email)}`,
+                  {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      professionalHighlights: newHighlights,
+                    }),
+                  }
+                );
+              }}
             />
             // Removed AvailabilitySection component usage
           </div>
