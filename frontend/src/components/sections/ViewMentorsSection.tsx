@@ -1,3 +1,4 @@
+import { User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useUser } from "@/context/UserContext";
@@ -68,7 +69,7 @@ const ViewMentorsSection = ({ mentors }: ViewMentorsSectionProps) => {
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center">
                 <div className="w-16 h-16 bg-s2p-primary rounded-full flex items-center justify-center mr-4">
-                  <span className="text-2xl text-white">👨‍💼</span>
+                  <User className="w-8 h-8 text-white" />
                 </div>
                 <div>
                   <h3 className="font-bold text-s2p-dark-plum text-lg">

@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import React from "react";
 import {
   CheckCircle,
@@ -234,8 +235,8 @@ const MentorProfileProgress: React.FC<MentorProfileProgressProps> = ({
                 +{item.points}pts
               </span>
               {item.completed && (
-                <span className="text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full">
-                  ✓
+                <span className="text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full flex items-center">
+                  <Check className="w-3 h-3 mr-1" />
                 </span>
               )}
             </div>

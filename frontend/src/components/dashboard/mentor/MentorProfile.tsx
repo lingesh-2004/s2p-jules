@@ -1,3 +1,4 @@
+import { Camera } from "lucide-react";
 import { useEffect, useState, ChangeEvent } from "react";
 import { useUser } from "@/context/UserContext";
 import { Star } from "lucide-react";
@@ -175,7 +176,7 @@ const MentorProfile = () => {
                   onChange={handleImageChange}
                   disabled={uploading}
                 />
-                <span className="text-xs">📷</span>
+                <Camera className="w-4 h-4" />
               </label>
             </div>
             {uploading && (

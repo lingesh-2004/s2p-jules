@@ -1,3 +1,4 @@
+import { AlertTriangle } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const PendingMentors = () => {
@@ -127,9 +128,13 @@ const PendingMentors = () => {
                     </h4>
                     <p className="text-gray-700">
                       {mentor.yearsOfExperience === 1
-                        ? `1 year${mentor.jobTitle ? ` in ${mentor.jobTitle}` : ""}`
+                        ? `1 year${
+                            mentor.jobTitle ? ` in ${mentor.jobTitle}` : ""
+                          }`
                         : mentor.yearsOfExperience
-                        ? `${mentor.yearsOfExperience} years${mentor.jobTitle ? ` in ${mentor.jobTitle}` : ""}`
+                        ? `${mentor.yearsOfExperience} years${
+                            mentor.jobTitle ? ` in ${mentor.jobTitle}` : ""
+                          }`
                         : mentor.experience}
                     </p>
                   </div>
@@ -198,7 +203,9 @@ const PendingMentors = () => {
               &times;
             </button>
             <div className="text-center">
-              <div className="mb-4 text-3xl">⚠️</div>
+              <div className="mb-4 text-3xl">
+                <AlertTriangle className="w-8 h-8 text-yellow-500" />
+              </div>
               <h3 className="text-xl font-bold mb-2">
                 {actionType === "approve"
                   ? "Approve Mentor?"
@@ -221,30 +228,24 @@ const PendingMentors = () => {
                     setProcessing(true);
                     try {
                       if (actionType === "approve") {
-                        await fetch(
-                          `/api/admin/pending-mentors/approve`,
-                          {
-                            method: "PATCH",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                              mentorId: actionMentor._id,
-                            }),
-                          }
-                        );
+                        await fetch(`/api/admin/pending-mentors/approve`, {
+                          method: "PATCH",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            mentorId: actionMentor._id,
+                          }),
+                        });
                         setPendingMentors((prev) =>
                           prev.filter((m) => m._id !== actionMentor._id)
                         );
                       } else {
-                        await fetch(
-                          `/api/admin/pending-mentors/reject`,
-                          {
-                            method: "PATCH",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                              mentorId: actionMentor._id,
-                            }),
-                          }
-                        );
+                        await fetch(`/api/admin/pending-mentors/reject`, {
+                          method: "PATCH",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            mentorId: actionMentor._id,
+                          }),
+                        });
                         setPendingMentors((prev) =>
                           prev.filter((m) => m._id !== actionMentor._id)
                         );

@@ -1,9 +1,9 @@
+import { User } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useMentorUnreadNotifications } from "./useMentorUnreadNotifications";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useUser } from "@/context/UserContext";
-
 
 const mentorNavItems = [
   { label: "Home", path: "/" },
@@ -100,14 +100,18 @@ const MentorHeader = () => {
                 <Avatar>
                   <AvatarFallback className="bg-[#3B0060] text-white">
                     {user?.name?.[0]?.toUpperCase() ||
-                      user?.email?.[0]?.toUpperCase() ||
-                      "👤"}
+                      user?.email?.[0]?.toUpperCase() || (
+                        <User className="w-6 h-6" />
+                      )}
                   </AvatarFallback>
                 </Avatar>
               </button>
             </span>
             <span className="lg:hidden flex items-center">
-              <span className="text-white font-semibold cursor-pointer select-none mr-2" onClick={logout}>
+              <span
+                className="text-white font-semibold cursor-pointer select-none mr-2"
+                onClick={logout}
+              >
                 Logout
               </span>
               <button
@@ -118,8 +122,9 @@ const MentorHeader = () => {
                 <Avatar>
                   <AvatarFallback className="bg-[#3B0060] text-white">
                     {user?.name?.[0]?.toUpperCase() ||
-                      user?.email?.[0]?.toUpperCase() ||
-                      "👤"}
+                      user?.email?.[0]?.toUpperCase() || (
+                        <User className="w-6 h-6" />
+                      )}
                   </AvatarFallback>
                 </Avatar>
               </button>

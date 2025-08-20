@@ -1,3 +1,4 @@
+import { User } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,13 +17,23 @@ interface FindMentorsSectionProps {
 }
 
 const FindMentorsSection = ({ mentors }: FindMentorsSectionProps) => {
-  const expertiseAreas = ["All", "Web Development", "Mobile Development", "Data Science", "AI/ML", "DevOps", "UI/UX"];
+  const expertiseAreas = [
+    "All",
+    "Web Development",
+    "Mobile Development",
+    "Data Science",
+    "AI/ML",
+    "DevOps",
+    "UI/UX",
+  ];
 
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-3xl font-bold text-s2p-dark-plum mb-6">Find Mentors</h2>
-        
+        <h2 className="text-3xl font-bold text-s2p-dark-plum mb-6">
+          Find Mentors
+        </h2>
+
         {/* Search and Filters */}
         <div className="bg-white rounded-2xl p-6 shadow-lg mb-8">
           <div className="grid md:grid-cols-2 gap-4 mb-4">
@@ -31,7 +42,7 @@ const FindMentorsSection = ({ mentors }: FindMentorsSectionProps) => {
               className="rounded-xl"
             />
           </div>
-          
+
           <div className="flex flex-wrap gap-2">
             {expertiseAreas.map((area) => (
               <Button
@@ -46,31 +57,38 @@ const FindMentorsSection = ({ mentors }: FindMentorsSectionProps) => {
           </div>
         </div>
       </div>
-      
+
       {/* Mentors Grid */}
       <div className="grid md:grid-cols-2 gap-6">
         {mentors.map((mentor, index) => (
-          <div key={index} className="bg-white rounded-2xl p-6 shadow-lg hover-lift">
+          <div
+            key={index}
+            className="bg-white rounded-2xl p-6 shadow-lg hover-lift"
+          >
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center">
                 <div className="w-16 h-16 bg-s2p-primary rounded-full flex items-center justify-center mr-4">
-                  <span className="text-2xl text-white">👨‍💼</span>
+                  <User className="w-8 h-8 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-s2p-dark-plum text-lg">{mentor.name}</h3>
+                  <h3 className="font-bold text-s2p-dark-plum text-lg">
+                    {mentor.name}
+                  </h3>
                   <p className="text-s2p-primary font-medium">{mentor.title}</p>
                   <p className="text-gray-600 text-sm">{mentor.company}</p>
                 </div>
               </div>
-              <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                mentor.availability === 'Available' 
-                  ? 'bg-green-100 text-green-800'
-                  : 'bg-red-100 text-red-800'
-              }`}>
+              <span
+                className={`px-3 py-1 rounded-full text-xs font-medium ${
+                  mentor.availability === "Available"
+                    ? "bg-green-100 text-green-800"
+                    : "bg-red-100 text-red-800"
+                }`}
+              >
                 {mentor.availability}
               </span>
             </div>
-            
+
             <div className="space-y-3 mb-4">
               <div className="flex justify-between">
                 <span className="text-gray-600">Expertise:</span>
@@ -90,19 +108,22 @@ const FindMentorsSection = ({ mentors }: FindMentorsSectionProps) => {
                 <span className="font-medium">{mentor.sessions}+</span>
               </div>
             </div>
-            
+
             <p className="text-gray-700 text-sm mb-6 leading-relaxed">
               {mentor.bio}
             </p>
-            
+
             <div className="flex space-x-2">
-              <Button 
+              <Button
                 className="flex-1 bg-s2p-primary hover:bg-s2p-medium"
-                disabled={mentor.availability === 'Busy'}
+                disabled={mentor.availability === "Busy"}
               >
                 Connect
               </Button>
-              <Button variant="outline" className="flex-1 border-s2p-primary text-s2p-primary">
+              <Button
+                variant="outline"
+                className="flex-1 border-s2p-primary text-s2p-primary"
+              >
                 View Profile
               </Button>
             </div>

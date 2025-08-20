@@ -1,3 +1,4 @@
+import { AlertTriangle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,7 +38,9 @@ const ViewMentors = () => {
 
   useEffect(() => {
     setLoading(true);
-    let url = `/api/admin/mentors?status=${encodeURIComponent(statusFilter.toLowerCase())}`;
+    let url = `/api/admin/mentors?status=${encodeURIComponent(
+      statusFilter.toLowerCase()
+    )}`;
     fetch(url)
       .then((res) => {
         if (!res.ok) throw new Error("Failed to fetch mentors");
@@ -56,7 +59,7 @@ const ViewMentors = () => {
   const filteredMentors = mentors.filter((mentor) => {
     // Exclude mentors with status 'pending' or 'approval pending'
     const status = mentor.status?.toLowerCase();
-    if (status === 'pending' || status === 'approval pending') return false;
+    if (status === "pending" || status === "approval pending") return false;
     const search = searchTerm.toLowerCase();
     const name = (mentor.fullName || mentor.name || "").toLowerCase();
     const company = (mentor.company || "").toLowerCase();
@@ -186,13 +189,17 @@ const ViewMentors = () => {
                 <div>
                   <span className="text-gray-600">Students:</span>
                   <div className="font-bold text-purple-600">
-                    {Array.isArray(mentor.mystudents) ? mentor.mystudents.length : "-"}
+                    {Array.isArray(mentor.mystudents)
+                      ? mentor.mystudents.length
+                      : "-"}
                   </div>
                 </div>
                 <div>
                   <span className="text-gray-600">Events:</span>
                   <div className="font-bold text-orange-600">
-                    {Array.isArray(mentor.myevents) ? mentor.myevents.length : "-"}
+                    {Array.isArray(mentor.myevents)
+                      ? mentor.myevents.length
+                      : "-"}
                   </div>
                 </div>
                 <div>
@@ -275,10 +282,16 @@ const ViewMentors = () => {
                 {selectedMentor.jobTitle || selectedMentor.position}
               </p>
               <p className="text-gray-600 mb-1">
-                Students: {Array.isArray(selectedMentor.mystudents) ? selectedMentor.mystudents.length : "-"}
+                Students:{" "}
+                {Array.isArray(selectedMentor.mystudents)
+                  ? selectedMentor.mystudents.length
+                  : "-"}
               </p>
               <p className="text-gray-600 mb-1">
-                Events: {Array.isArray(selectedMentor.myevents) ? selectedMentor.myevents.length : "-"}
+                Events:{" "}
+                {Array.isArray(selectedMentor.myevents)
+                  ? selectedMentor.myevents.length
+                  : "-"}
               </p>
               <p className="text-gray-600 mb-1">
                 Joined:{" "}
@@ -322,7 +335,9 @@ const ViewMentors = () => {
               &times;
             </button>
             <div className="text-center">
-              <div className="mb-4 text-3xl">⚠️</div>
+              <div className="mb-4 text-3xl">
+                <AlertTriangle className="w-8 h-8 text-yellow-500" />
+              </div>
               <h3 className="text-xl font-bold mb-2">
                 Are you sure you want to delete this mentor?
               </h3>
@@ -337,14 +352,11 @@ const ViewMentors = () => {
                   onClick={async () => {
                     setRemoving(true);
                     try {
-                      await fetch(
-                        `/api/admin/mentors/inactive`,
-                        {
-                          method: "PATCH",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ email: removingMentor.email }),
-                        }
-                      );
+                      await fetch(`/api/admin/mentors/inactive`, {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ email: removingMentor.email }),
+                      });
                       setMentors((prev) =>
                         prev.map((m) =>
                           m.email === removingMentor.email

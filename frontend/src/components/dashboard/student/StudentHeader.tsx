@@ -1,3 +1,4 @@
+import { User } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -109,7 +110,10 @@ const StudentHeader = () => {
               <UserMenu />
             </nav>
             {/* Mobile: Logout as plain text, avatar rightmost */}
-            <span className="lg:hidden text-white font-semibold cursor-pointer select-none mr-2" onClick={logout}>
+            <span
+              className="lg:hidden text-white font-semibold cursor-pointer select-none mr-2"
+              onClick={logout}
+            >
               Logout
             </span>
             <button
@@ -120,8 +124,9 @@ const StudentHeader = () => {
               <Avatar>
                 <AvatarFallback className="bg-[#3B0060] text-white">
                   {user?.name?.[0]?.toUpperCase() ||
-                    user?.email?.[0]?.toUpperCase() ||
-                    "👤"}
+                    user?.email?.[0]?.toUpperCase() || (
+                      <User className="w-6 h-6" />
+                    )}
                 </AvatarFallback>
               </Avatar>
             </button>

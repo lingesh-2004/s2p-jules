@@ -1,3 +1,4 @@
+import { AlertTriangle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,7 +35,7 @@ const ViewStudents = () => {
   const [removingStudent, setRemovingStudent] = useState<Student | null>(null);
   const [removing, setRemoving] = useState(false);
 
-    const statusOptions = ["Active", "Inactive", "Graduated"];
+  const statusOptions = ["Active", "Inactive", "Graduated"];
 
   useEffect(() => {
     setLoading(true);
@@ -162,7 +163,9 @@ const ViewStudents = () => {
                       <h3 className="font-bold text-s2p-dark-plum text-lg">
                         {student.fullName}
                       </h3>
-                      <p className="text-blue-500 font-medium">{student.field}</p>
+                      <p className="text-blue-500 font-medium">
+                        {student.field}
+                      </p>
                       <p className="text-gray-600 text-sm">
                         {student.university}
                       </p>
@@ -246,7 +249,9 @@ const ViewStudents = () => {
               &times;
             </button>
             <div className="text-center">
-              <div className="mb-4 text-3xl">⚠️</div>
+              <div className="mb-4 text-3xl">
+                <AlertTriangle className="w-8 h-8 text-yellow-500" />
+              </div>
               <h3 className="text-xl font-bold mb-2">
                 Are you sure you want to delete this user?
               </h3>
@@ -261,16 +266,13 @@ const ViewStudents = () => {
                   onClick={async () => {
                     setRemoving(true);
                     try {
-                      await fetch(
-                        `/api/admin/students/inactive`,
-                        {
-                          method: "PATCH",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({
-                            email: removingStudent.email,
-                          }),
-                        }
-                      );
+                      await fetch(`/api/admin/students/inactive`, {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          email: removingStudent.email,
+                        }),
+                      });
                       setStudents((prev) =>
                         prev.map((s) =>
                           s.email === removingStudent.email

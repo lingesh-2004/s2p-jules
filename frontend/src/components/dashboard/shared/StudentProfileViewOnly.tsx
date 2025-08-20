@@ -1,3 +1,4 @@
+import { Laptop, Microscope, Trophy, Medal } from "lucide-react";
 import React, { useEffect, useState } from "react";
 // import { useParams } from "react-router-dom";
 import {
@@ -147,15 +148,15 @@ function ViewAchievementsSection({
   const getTypeIcon = (type: string) => {
     switch (type) {
       case "Hackathon":
-        return "💻";
+        return <Laptop className="w-5 h-5" />;
       case "Research":
-        return "🔬";
+        return <Microscope className="w-5 h-5" />;
       case "Scholarship":
-        return "🎓";
+        return <GraduationCap className="w-5 h-5" />;
       case "Award":
-        return "🏆";
+        return <Trophy className="w-5 h-5" />;
       case "Competition":
-        return "🏅";
+        return <Medal className="w-5 h-5" />;
       default:
         return "⭐";
     }

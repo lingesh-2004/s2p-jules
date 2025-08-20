@@ -1,3 +1,4 @@
+import { Mail, MapPin } from "lucide-react";
 import React from "react";
 
 const TermsOfService = () => (
@@ -99,8 +100,12 @@ const TermsOfService = () => (
         8. Contact Us
       </h2>
       <ul className="mb-4 text-gray-700 list-disc pl-6">
-        <li>📧 Email: [your email]</li>
-        <li>📍 Address: [your address]</li>
+        <li>
+          <Mail className="inline w-4 h-4 mr-1" /> Email: [your email]
+        </li>
+        <li>
+          <MapPin className="inline w-4 h-4 mr-1" /> Address: [your address]
+        </li>
       </ul>
     </div>
   </div>

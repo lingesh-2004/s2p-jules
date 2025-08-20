@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import React from "react";
 import { CheckCircle, Circle, Award, Star } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
@@ -155,7 +156,7 @@ const ProfileProgress: React.FC<ProfileProgressProps> = ({
               </span>
               {item.completed && (
                 <span className="text-xs bg-primary text-primary-foreground px-2 py-1 rounded-full">
-                  ✓
+                  <Check className="w-4 h-4 text-green-600" />
                 </span>
               )}
             </div>

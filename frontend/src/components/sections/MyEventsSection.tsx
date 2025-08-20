@@ -1,3 +1,4 @@
+import { Trophy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
@@ -19,31 +20,43 @@ interface MyEventsSectionProps {
   }>;
 }
 
-const MyEventsSection = ({ upcomingEvents, pastEvents }: MyEventsSectionProps) => {
+const MyEventsSection = ({
+  upcomingEvents,
+  pastEvents,
+}: MyEventsSectionProps) => {
   return (
     <div className="space-y-8">
       <h2 className="text-3xl font-bold text-s2p-dark-plum">My Events</h2>
-      
+
       {/* Upcoming Events */}
       <div className="bg-gradient-to-br from-s2p-pale to-white p-8 rounded-2xl shadow-lg border border-s2p-lavender/30">
-        <h3 className="text-2xl font-bold text-s2p-dark-plum mb-6">Upcoming Events</h3>
+        <h3 className="text-2xl font-bold text-s2p-dark-plum mb-6">
+          Upcoming Events
+        </h3>
         <div className="space-y-4">
           {upcomingEvents.map((event, index) => (
-            <div key={index} className="bg-gradient-to-br from-s2p-pale to-white border border-s2p-lavender/30 rounded-xl p-6">
+            <div
+              key={index}
+              className="bg-gradient-to-br from-s2p-pale to-white border border-s2p-lavender/30 rounded-xl p-6"
+            >
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <h4 className="text-xl font-bold text-s2p-dark-plum">{event.title}</h4>
+                  <h4 className="text-xl font-bold text-s2p-dark-plum">
+                    {event.title}
+                  </h4>
                   <p className="text-s2p-primary font-medium">{event.type}</p>
                 </div>
-                <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                  event.status === 'Confirmed' 
-                    ? 'bg-green-100 text-green-800'
-                    : 'bg-yellow-100 text-yellow-800'
-                }`}>
+                <span
+                  className={`px-3 py-1 rounded-full text-sm font-medium ${
+                    event.status === "Confirmed"
+                      ? "bg-green-100 text-green-800"
+                      : "bg-yellow-100 text-yellow-800"
+                  }`}
+                >
                   {event.status}
                 </span>
               </div>
-              
+
               <div className="grid md:grid-cols-3 gap-4 mb-4">
                 <div>
                   <span className="text-gray-600 text-sm">Date:</span>
@@ -58,15 +71,26 @@ const MyEventsSection = ({ upcomingEvents, pastEvents }: MyEventsSectionProps) =
                   <div className="font-medium">{event.mentor}</div>
                 </div>
               </div>
-              
+
               <div className="flex space-x-3">
-                <Button size="sm" className="bg-s2p-primary hover:bg-s2p-medium text-white">
+                <Button
+                  size="sm"
+                  className="bg-s2p-primary hover:bg-s2p-medium text-white"
+                >
                   Join Event
                 </Button>
-                <Button size="sm" variant="outline" className="border-s2p-primary text-s2p-primary hover:bg-s2p-pale">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-s2p-primary text-s2p-primary hover:bg-s2p-pale"
+                >
                   View Details
                 </Button>
-                <Button size="sm" variant="outline" className="border-red-300 text-red-600 hover:bg-red-50">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-red-300 text-red-600 hover:bg-red-50"
+                >
                   Cancel
                 </Button>
               </div>
@@ -74,16 +98,20 @@ const MyEventsSection = ({ upcomingEvents, pastEvents }: MyEventsSectionProps) =
           ))}
         </div>
       </div>
-      
+
       {/* Past Events */}
       <div className="bg-white rounded-2xl p-8 shadow-lg">
-        <h3 className="text-2xl font-bold text-s2p-dark-plum mb-6">Past Events</h3>
+        <h3 className="text-2xl font-bold text-s2p-dark-plum mb-6">
+          Past Events
+        </h3>
         <div className="space-y-4">
           {pastEvents.map((event, index) => (
             <div key={index} className="border border-gray-200 rounded-xl p-6">
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <h4 className="text-xl font-bold text-gray-700">{event.title}</h4>
+                  <h4 className="text-xl font-bold text-gray-700">
+                    {event.title}
+                  </h4>
                   <p className="text-gray-500">{event.type}</p>
                 </div>
                 <div className="text-right">
@@ -93,21 +121,29 @@ const MyEventsSection = ({ upcomingEvents, pastEvents }: MyEventsSectionProps) =
                   </span>
                 </div>
               </div>
-              
+
               <div className="flex justify-between items-center">
                 <div className="flex items-center space-x-2">
                   {event.certificate ? (
                     <>
-                      <span className="text-green-600">🏆</span>
-                      <span className="text-green-600 font-medium">Certificate Earned</span>
+                      <Trophy className="w-5 h-5 text-green-600" />
+                      <span className="text-green-600 font-medium">
+                        Certificate Earned
+                      </span>
                     </>
                   ) : (
-                    <span className="text-gray-500">No certificate available</span>
+                    <span className="text-gray-500">
+                      No certificate available
+                    </span>
                   )}
                 </div>
-                
+
                 {event.certificate && (
-                  <Button size="sm" variant="outline" className="border-green-300 text-green-600">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="border-green-300 text-green-600"
+                  >
                     Download Certificate
                   </Button>
                 )}

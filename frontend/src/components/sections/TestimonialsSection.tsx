@@ -1,3 +1,4 @@
+import { Star } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -130,7 +131,10 @@ const TestimonialsSection = () => {
                 <div className="flex text-s2p-primary">
                   {[...Array(5)].map((_, i) => (
                     <span key={i} className="text-xl">
-                      ★
+                      <Star
+                        className="w-5 h-5 text-s2p-primary"
+                        fill="currentColor"
+                      />
                     </span>
                   ))}
                 </div>

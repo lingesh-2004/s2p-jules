@@ -1,3 +1,4 @@
+import { User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 import React, { useState } from "react";
@@ -154,12 +155,13 @@ const Header = () => {
               >
                 Login
               </Button>
-              
             )}
             {user && (
               <button className="focus:outline-none">
                 <Avatar>
-                  <AvatarFallback>👤</AvatarFallback>
+                  <AvatarFallback>
+                    <User className="w-6 h-6" />
+                  </AvatarFallback>
                 </Avatar>
               </button>
             )}
@@ -167,16 +169,19 @@ const Header = () => {
         </div>
         {/* Mobile Navigation Dropdown (compact, transparent purple, white text) */}
         {isOpen && (
-          <div className="lg:hidden absolute left-4 right-4 mt-2 rounded-xl shadow-xl z-50" style={{background: 'rgba(91, 33, 182, 0.85)'}}>
+          <div
+            className="lg:hidden absolute left-4 right-4 mt-2 rounded-xl shadow-xl z-50"
+            style={{ background: "rgba(91, 33, 182, 0.85)" }}
+          >
             <nav className="flex flex-col divide-y divide-white/10">
               <button
                 onClick={() => {
                   setIsOpen(false);
-                  setActiveSection('home');
-                  if (window.location.pathname !== '/') {
-                    navigate('/');
+                  setActiveSection("home");
+                  if (window.location.pathname !== "/") {
+                    navigate("/");
                   } else {
-                    scrollToSection('home');
+                    scrollToSection("home");
                   }
                 }}
                 className="text-left py-3 px-5 text-base font-semibold text-white hover:bg-white/10 transition-colors rounded-t-xl"
@@ -186,8 +191,8 @@ const Header = () => {
               <button
                 onClick={() => {
                   setIsOpen(false);
-                  setActiveSection('events');
-                  navigate('/Events');
+                  setActiveSection("events");
+                  navigate("/Events");
                 }}
                 className="text-left py-3 px-5 text-base font-semibold text-white hover:bg-white/10 transition-colors"
               >
@@ -196,8 +201,8 @@ const Header = () => {
               <button
                 onClick={() => {
                   setIsOpen(false);
-                  setActiveSection('mentors');
-                  navigate('/Mentors');
+                  setActiveSection("mentors");
+                  navigate("/Mentors");
                 }}
                 className="text-left py-3 px-5 text-base font-semibold text-white hover:bg-white/10 transition-colors"
               >
@@ -206,8 +211,8 @@ const Header = () => {
               <button
                 onClick={() => {
                   setIsOpen(false);
-                  setActiveSection('join-us');
-                  navigate('/JoinUs');
+                  setActiveSection("join-us");
+                  navigate("/JoinUs");
                 }}
                 className="text-left py-3 px-5 text-base font-semibold text-white hover:bg-white/10 transition-colors"
               >
@@ -229,8 +234,8 @@ const Header = () => {
           </div>
         )}
       </div>
-  {/* LoginDialog modal, always rendered and controlled by showLogin */}
-  <LoginDialog open={showLogin} onOpenChange={setShowLogin} />
+      {/* LoginDialog modal, always rendered and controlled by showLogin */}
+      <LoginDialog open={showLogin} onOpenChange={setShowLogin} />
     </header>
   );
 };
