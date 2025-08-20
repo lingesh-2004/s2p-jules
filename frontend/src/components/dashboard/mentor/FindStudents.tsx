@@ -1,3 +1,4 @@
+import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,6 @@ const FindStudents = () => {
   const [mentorId, setMentorId] = useState<string>("");
   const [myStudents, setMyStudents] = useState<string[]>([]);
   const { user } = useUser();
-
 
   useEffect(() => {
     setLoading(true);
@@ -50,12 +50,14 @@ const FindStudents = () => {
 
   const filteredStudents = students.filter((student) => {
     // Exclude students already in myStudents by ID or email
-    const studentId = typeof student._id === 'object' && student._id.$oid
-      ? student._id.$oid
-      : student._id?.toString();
-    if (myStudents.includes(studentId) || myStudents.includes(student.email)) return false;
+    const studentId =
+      typeof student._id === "object" && student._id.$oid
+        ? student._id.$oid
+        : student._id?.toString();
+    if (myStudents.includes(studentId) || myStudents.includes(student.email))
+      return false;
     // Filter out inactive students (assume active if status missing)
-    if (student.status && student.status !== 'active') return false;
+    if (student.status && student.status !== "active") return false;
     const term = searchTerm.toLowerCase();
     return (
       (student.fullName || "").toLowerCase().includes(term) ||
@@ -72,7 +74,10 @@ const FindStudents = () => {
     const studentEmail = student.email;
     console.log("mentorId:", mentorId, "studentEmail:", studentEmail);
     if (!mentorId || !studentEmail) {
-      alert("Mentor or student email missing. Please wait for data to load.");
+      const { showAlert } = useGlobalAlert();
+      showAlert(
+        "Mentor or student email missing. Please wait for data to load."
+      );
       return;
     }
     // Send notification
@@ -102,7 +107,9 @@ const FindStudents = () => {
     });
     if (res.ok) {
       // Refetch mentor data to get updated pendingOffers
-      const mentorRes = await fetch(`/api/mentors/by-email/${encodeURIComponent(user.email)}`);
+      const mentorRes = await fetch(
+        `/api/mentors/by-email/${encodeURIComponent(user.email)}`
+      );
       if (mentorRes.ok) {
         const mentorData = await mentorRes.json();
         setPendingOffers(
@@ -153,13 +160,13 @@ const FindStudents = () => {
                     {student.profileImage ? (
                       <img
                         src={
-                          student.profileImage.startsWith('data:image')
+                          student.profileImage.startsWith("data:image")
                             ? student.profileImage
                             : student.profileImage.length > 100
-                              ? `data:image/jpeg;base64,${student.profileImage}`
-                              : student.profileImage.startsWith('http')
-                                ? student.profileImage
-                                : `http://localhost:5000/uploads/${student.profileImage}`
+                            ? `data:image/jpeg;base64,${student.profileImage}`
+                            : student.profileImage.startsWith("http")
+                            ? student.profileImage
+                            : `http://localhost:5000/uploads/${student.profileImage}`
                         }
                         alt={student.fullName}
                         className="w-16 h-16 object-cover rounded-full"
@@ -210,15 +217,18 @@ const FindStudents = () => {
                   </div>
                   <div className="col-span-2 flex flex-wrap gap-2 items-center">
                     <span className="text-gray-600">Areas of Interest:</span>
-                    {Array.isArray(student.areasOfInterest) && student.areasOfInterest.length > 0 ? (
-                      student.areasOfInterest.map((area: string, idx: number) => (
-                        <span
-                          key={idx}
-                          className="inline-block bg-s2p-lavender/40 text-s2p-dark-plum px-2 py-1 rounded-full text-xs font-medium"
-                        >
-                          {area}
-                        </span>
-                      ))
+                    {Array.isArray(student.areasOfInterest) &&
+                    student.areasOfInterest.length > 0 ? (
+                      student.areasOfInterest.map(
+                        (area: string, idx: number) => (
+                          <span
+                            key={idx}
+                            className="inline-block bg-s2p-lavender/40 text-s2p-dark-plum px-2 py-1 rounded-full text-xs font-medium"
+                          >
+                            {area}
+                          </span>
+                        )
+                      )
                     ) : (
                       <span className="text-gray-400 text-xs ml-2">None</span>
                     )}
@@ -226,16 +236,18 @@ const FindStudents = () => {
                 </div>
               </div>
               <div className="flex space-x-3 mt-auto">
-                  <Button
-                    className="flex-1 bg-s2p-primary hover:bg-s2p-medium"
-                    onClick={() => handleConnect(student)}
-                    disabled={pendingOffers.includes(student.email)}
-                  >
-                    {pendingOffers.includes(student.email) ? "Offer Sent" : "Offer Mentorship"}
-                  </Button>
+                <Button
+                  className="flex-1 bg-s2p-primary hover:bg-s2p-medium"
+                  onClick={() => handleConnect(student)}
+                  disabled={pendingOffers.includes(student.email)}
+                >
+                  {pendingOffers.includes(student.email)
+                    ? "Offer Sent"
+                    : "Offer Mentorship"}
+                </Button>
                 <Button
                   size="sm"
-                    variant="outline"
+                  variant="outline"
                   className="flex-1 border-s2p-primary text-s2p-primary"
                   onClick={() =>
                     navigate(

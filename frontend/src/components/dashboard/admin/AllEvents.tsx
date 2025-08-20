@@ -1,3 +1,4 @@
+import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 import { useContext, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -105,7 +106,8 @@ const AllEvents = () => {
       setEditModalOpen(false);
       setSelectedEvent(null);
     } catch (err) {
-      alert(err.message || "Error updating event");
+      const { showAlert } = useGlobalAlert();
+      showAlert(err.message || "Error updating event");
     }
   };
 
@@ -123,7 +125,8 @@ const AllEvents = () => {
         )
       );
     } catch (err) {
-      alert(err.message || "Error cancelling event");
+      const { showAlert } = useGlobalAlert();
+      showAlert(err.message || "Error cancelling event");
     }
   };
 
@@ -141,7 +144,8 @@ const AllEvents = () => {
         )
       );
     } catch (err) {
-      alert(err.message || "Error marking event as completed");
+      const { showAlert } = useGlobalAlert();
+      showAlert(err.message || "Error marking event as completed");
     }
   };
 
@@ -159,7 +163,8 @@ const AllEvents = () => {
         )
       );
     } catch (err) {
-      alert(err.message || "Error activating event");
+      const { showAlert } = useGlobalAlert();
+      showAlert(err.message || "Error activating event");
     }
   };
 

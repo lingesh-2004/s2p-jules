@@ -1,3 +1,4 @@
+import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 import { useContext, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +16,14 @@ const ExploreEvents = () => {
   const [modalEvent, setModalEvent] = useState(null);
   const { user } = useContext(UserContext);
 
-  const eventTypes = ["All", "Webinar", "Workshop", "Bootcamp", "Hackathon", "Internship"];
+  const eventTypes = [
+    "All",
+    "Webinar",
+    "Workshop",
+    "Bootcamp",
+    "Hackathon",
+    "Internship",
+  ];
 
   useEffect(() => {
     setLoading(true);
@@ -32,7 +40,8 @@ const ExploreEvents = () => {
       event.status === "pending approval" ||
       event.status === "cancelled" ||
       event.status === "completed"
-    ) return false;
+    )
+      return false;
     const matchesSearch = event.eventTitle
       ?.toLowerCase()
       .includes(searchTerm.toLowerCase());
@@ -56,18 +65,16 @@ const ExploreEvents = () => {
 
   const handleRegister = async (event) => {
     if (!user?.email) {
-      alert("You must be logged in to register for an event.");
+      const { showAlert } = useGlobalAlert();
+      showAlert("You must be logged in to register for an event.");
       return;
     }
     try {
-      const res = await fetch(
-        `/api/admin/events/${event._id}/register`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: user.email }),
-        }
-      );
+      const res = await fetch(`/api/admin/events/${event._id}/register`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: user.email }),
+      });
       if (!res.ok) throw new Error("Failed to register for event");
       // Update local state for instant feedback
       setEvents((prev) =>
@@ -83,7 +90,8 @@ const ExploreEvents = () => {
       );
       // No alert, just update button state
     } catch (err) {
-      alert(err.message || "Error registering for event");
+      const { showAlert } = useGlobalAlert();
+      showAlert(err.message || "Error registering for event");
     }
   };
 

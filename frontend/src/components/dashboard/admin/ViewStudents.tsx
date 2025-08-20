@@ -1,3 +1,4 @@
+import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 import { AlertTriangle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
@@ -282,7 +283,8 @@ const ViewStudents = () => {
                       );
                       setShowRemove(false);
                     } catch {
-                      alert("Failed to set user inactive.");
+                      const { showAlert } = useGlobalAlert();
+                      showAlert("Failed to set user inactive.");
                     } finally {
                       setRemoving(false);
                     }

@@ -1,3 +1,4 @@
+import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,7 +9,9 @@ const FindMentors = () => {
   const [mentors, setMentors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   // Track mentor status by email: { [email]: 'pending' | 'active' }
-  const [mentorStatuses, setMentorStatuses] = useState<Record<string, 'pending' | 'active'>>({});
+  const [mentorStatuses, setMentorStatuses] = useState<
+    Record<string, "pending" | "active">
+  >({});
   const { user } = useUser();
 
   useEffect(() => {
@@ -22,9 +25,11 @@ const FindMentors = () => {
   // Only hide mentors with 'active' status, show 'pending' and new mentors
   const filteredMentors = mentors
     // Exclude inactive mentors
-    .filter((mentor) => !mentor.status || mentor.status.toLowerCase() !== "inactive")
+    .filter(
+      (mentor) => !mentor.status || mentor.status.toLowerCase() !== "inactive"
+    )
     // Only hide mentors with 'active' status, show 'pending' and new mentors
-    .filter((mentor) => mentorStatuses[mentor.email] !== 'active')
+    .filter((mentor) => mentorStatuses[mentor.email] !== "active")
     .filter((mentor) => {
       const term = searchTerm.toLowerCase();
       return (
@@ -42,9 +47,9 @@ const FindMentors = () => {
       .then((res) => (res.ok ? res.json() : []))
       .then((mentors) => {
         if (Array.isArray(mentors)) {
-          const statusMap: Record<string, 'pending' | 'active'> = {};
+          const statusMap: Record<string, "pending" | "active"> = {};
           mentors.forEach((m) => {
-            if (m.mentorStatus === 'pending' || m.mentorStatus === 'active') {
+            if (m.mentorStatus === "pending" || m.mentorStatus === "active") {
               statusMap[m.email] = m.mentorStatus;
             }
           });
@@ -55,7 +60,8 @@ const FindMentors = () => {
 
   const handleRequestMentor = async (mentor: any) => {
     if (!user) {
-      alert("You must be logged in as a student to request a mentor.");
+      const { showAlert } = useGlobalAlert();
+      showAlert("You must be logged in as a student to request a mentor.");
       return;
     }
     await fetch(`/api/notifications`, {
@@ -71,7 +77,7 @@ const FindMentors = () => {
         },
       }),
     });
-    setMentorStatuses((prev) => ({ ...prev, [mentor.email]: 'pending' }));
+    setMentorStatuses((prev) => ({ ...prev, [mentor.email]: "pending" }));
   };
 
   return (
@@ -162,7 +168,7 @@ const FindMentors = () => {
                 </div>
               </div>
               <div className="flex space-x-3 mt-auto">
-                {mentorStatuses[mentor.email] === 'pending' ? (
+                {mentorStatuses[mentor.email] === "pending" ? (
                   <Button
                     className="flex-1 bg-s2p-primary text-white cursor-not-allowed"
                     disabled

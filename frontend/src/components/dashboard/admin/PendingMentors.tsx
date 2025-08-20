@@ -1,3 +1,4 @@
+import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 import { AlertTriangle } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -253,7 +254,8 @@ const PendingMentors = () => {
                       setActionMentor(null);
                       setActionType(null);
                     } catch {
-                      alert("Failed to update mentor status.");
+                      const { showAlert } = useGlobalAlert();
+                      showAlert("Failed to update mentor status.");
                     } finally {
                       setProcessing(false);
                     }

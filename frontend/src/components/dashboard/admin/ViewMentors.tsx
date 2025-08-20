@@ -1,3 +1,4 @@
+import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 import { AlertTriangle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
@@ -366,7 +367,8 @@ const ViewMentors = () => {
                       );
                       setShowRemove(false);
                     } catch {
-                      alert("Failed to set mentor inactive.");
+                      const { showAlert } = useGlobalAlert();
+                      showAlert("Failed to set mentor inactive.");
                     } finally {
                       setRemoving(false);
                     }

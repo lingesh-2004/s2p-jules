@@ -1,3 +1,4 @@
+import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 import { useContext, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { UserContext } from "@/context/UserContext";
@@ -22,9 +23,7 @@ const MyEvents = () => {
           return;
         }
         // Fetch event details for registered events
-        const eventRes = await fetch(
-          `/api/admin/events`
-        );
+        const eventRes = await fetch(`/api/admin/events`);
         const allEvents = eventRes.ok ? await eventRes.json() : [];
         const upcoming = allEvents.filter(
           (ev) =>
@@ -44,7 +43,7 @@ const MyEvents = () => {
   }, [user]);
 
   return (
-  <div className="space-y-8 max-w-5xl mx-auto">
+    <div className="space-y-8 max-w-5xl mx-auto">
       <h2 className="text-3xl font-bold text-s2p-dark-plum">My Events</h2>
 
       {/* Upcoming Events */}
@@ -65,7 +64,7 @@ const MyEvents = () => {
             {registeredEvents.map((event) => (
               <div
                 key={event._id}
-                  className="border border-s2p-lavender/30 rounded-xl p-6 transition-shadow hover:shadow-xl hover:border-s2p-primary/60 bg-white"
+                className="border border-s2p-lavender/30 rounded-xl p-6 transition-shadow hover:shadow-xl hover:border-s2p-primary/60 bg-white"
               >
                 <div className="flex justify-between items-start mb-4">
                   <div>
@@ -130,12 +129,14 @@ const MyEvents = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-block bg-s2p-primary hover:bg-s2p-medium text-white px-4 py-2 rounded-xl text-sm font-semibold text-center min-w-[140px]"
-                      style={{ minWidth: '140px', textAlign: 'center' }}
+                      style={{ minWidth: "140px", textAlign: "center" }}
                     >
                       Join Event
                     </a>
                   ) : (
-                    <span className="text-gray-400 italic inline-block min-w-[140px] text-center">Link Coming Soon</span>
+                    <span className="text-gray-400 italic inline-block min-w-[140px] text-center">
+                      Link Coming Soon
+                    </span>
                   )}
                   <Button
                     size="sm"
@@ -145,9 +146,7 @@ const MyEvents = () => {
                       if (!user?.email) return;
                       try {
                         const res = await fetch(
-                          `/api/admin/events/${
-                            event._id
-                          }/cancel-registration`,
+                          `/api/admin/events/${event._id}/cancel-registration`,
                           {
                             method: "PUT",
                             headers: { "Content-Type": "application/json" },
@@ -161,7 +160,10 @@ const MyEvents = () => {
                           prev.filter((ev) => ev._id !== event._id)
                         );
                       } catch (err) {
-                        alert(err.message || "Error cancelling registration");
+                        const { showAlert } = useGlobalAlert();
+                        showAlert(
+                          err.message || "Error cancelling registration"
+                        );
                       }
                     }}
                   >
@@ -192,7 +194,7 @@ const MyEvents = () => {
             {pastEvents.map((event) => (
               <div
                 key={event._id}
-                  className="border border-gray-200 rounded-xl p-6 transition-shadow hover:shadow-xl hover:border-s2p-primary/60 bg-white"
+                className="border border-gray-200 rounded-xl p-6 transition-shadow hover:shadow-xl hover:border-s2p-primary/60 bg-white"
               >
                 <div className="flex justify-between items-start mb-4">
                   <div>
@@ -219,10 +221,14 @@ const MyEvents = () => {
                     <div className="flex flex-col gap-1">
                       <div>
                         <span className="text-gray-600 text-sm">Mentor:</span>
-                        <span className="font-medium ml-2">{event.hostMentor}</span>
+                        <span className="font-medium ml-2">
+                          {event.hostMentor}
+                        </span>
                       </div>
                       <div>
-                        <span className="font-semibold text-gray-700">Description:</span>
+                        <span className="font-semibold text-gray-700">
+                          Description:
+                        </span>
                         <span className="ml-2">{event.description}</span>
                       </div>
                     </div>
