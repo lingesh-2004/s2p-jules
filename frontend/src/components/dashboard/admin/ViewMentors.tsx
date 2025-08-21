@@ -24,6 +24,7 @@ interface Mentor {
 }
 
 const ViewMentors = () => {
+  const { showAlert } = useGlobalAlert();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("Active");
   const [mentors, setMentors] = useState<Mentor[]>([]);
@@ -367,7 +368,6 @@ const ViewMentors = () => {
                       );
                       setShowRemove(false);
                     } catch {
-                      const { showAlert } = useGlobalAlert();
                       showAlert("Failed to set mentor inactive.");
                     } finally {
                       setRemoving(false);

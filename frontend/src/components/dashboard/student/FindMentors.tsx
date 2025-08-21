@@ -13,6 +13,7 @@ const FindMentors = () => {
     Record<string, "pending" | "active">
   >({});
   const { user } = useUser();
+  const { showAlert } = useGlobalAlert();
 
   useEffect(() => {
     setLoading(true);
@@ -60,7 +61,6 @@ const FindMentors = () => {
 
   const handleRequestMentor = async (mentor: any) => {
     if (!user) {
-      const { showAlert } = useGlobalAlert();
       showAlert("You must be logged in as a student to request a mentor.");
       return;
     }

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { UserContext } from "@/context/UserContext";
 
 const MyEvents = () => {
+  const { showAlert } = useGlobalAlert();
   const { user } = useContext(UserContext);
   const [registeredEvents, setRegisteredEvents] = useState([]);
   const [pastEvents, setPastEvents] = useState([]);
@@ -160,7 +161,6 @@ const MyEvents = () => {
                           prev.filter((ev) => ev._id !== event._id)
                         );
                       } catch (err) {
-                        const { showAlert } = useGlobalAlert();
                         showAlert(
                           err.message || "Error cancelling registration"
                         );

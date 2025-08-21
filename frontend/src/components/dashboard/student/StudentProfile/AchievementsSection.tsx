@@ -25,6 +25,7 @@ const AchievementsSection: React.FC<AchievementsSectionProps> = ({
   achievementsData,
   onUpdateAchievements,
 }) => {
+  const { showAlert } = useGlobalAlert();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -243,7 +244,6 @@ const AchievementsSection: React.FC<AchievementsSectionProps> = ({
                         if (!files.length) return;
                         const MAX_SIZE = 10 * 1024 * 1024; // 10MB
                         const tooLarge = files.filter((f) => f.size > MAX_SIZE);
-                        const { showAlert } = useGlobalAlert();
                         if (tooLarge.length > 0) {
                           showAlert(
                             `Each image must be 10MB or less. The following files are too large: ${tooLarge

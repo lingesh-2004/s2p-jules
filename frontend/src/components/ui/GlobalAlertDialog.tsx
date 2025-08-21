@@ -30,6 +30,7 @@ export const GlobalAlertProvider = ({ children }: { children: ReactNode }) => {
   const [message, setMessage] = useState("");
 
   const showAlert = (msg: string) => {
+    console.log('[GlobalAlertDialog] showAlert called with:', msg);
     setMessage(msg);
     setOpen(true);
   };

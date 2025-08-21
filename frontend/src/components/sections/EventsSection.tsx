@@ -1,4 +1,5 @@
 import { useEffect, useState, useContext } from "react";
+import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 import { Calendar } from "lucide-react";
 import { useNavigate, useInRouterContext } from "react-router-dom";
 import { UserContext } from "@/context/UserContext";
@@ -32,8 +33,7 @@ const EventsSection = () => {
   );
   const filters = ["All", ...eventTypes];
 
-  const [showLoginMsg, setShowLoginMsg] = useState(false);
-  const [showRoleMsg, setShowRoleMsg] = useState(false);
+  // Remove local alert state
   useEffect(() => {
     fetch(`/api/admin/events`)
       .then((res) => res.json())
@@ -46,41 +46,39 @@ const EventsSection = () => {
                 _id: ev._id,
                 title: ev.eventTitle || ev.title || "",
                 type: ev.eventType || ev.type || "",
-                date: ev.startDate
-                  ? new Date(ev.startDate).toLocaleDateString()
-                  : ev.date || "",
+                date: ev.startDate || ev.date || "",
                 description: ev.description || "",
                 registrations: ev.registrations || 0,
                 registered: ev.registered || [],
                 maxParticipants: ev.maxParticipants || 0,
               }))
           : [];
-        setEvents(mapped);
+        // Filter for upcoming events only
+        const now = new Date();
+        const upcoming = mapped.filter(ev => {
+          const eventDate = new Date(ev.date);
+          return eventDate >= now;
+        });
+        // Sort by date ascending
+  upcoming.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        // Only keep the first 3
+        setEvents(upcoming.slice(0, 3));
       })
       .catch((err) => console.error("Failed to fetch events:", err));
   }, []);
 
+  const { showAlert } = useGlobalAlert();
   const handleRegisterClick = async (e: React.MouseEvent, event: EventType) => {
     e.preventDefault();
     console.log("[EventsSection] Register button clicked", user);
-    setShowLoginMsg(false);
-    setShowRoleMsg(false);
     // 1. Check if user is logged in
     if (!user || !user._id) {
-      setShowLoginMsg(true);
-      setTimeout(() => {
-        const msg = document.getElementById("s2p-login-msg");
-        if (msg) msg.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 100);
+      showAlert("Please login to your s2p student account before registering for this event.");
       return;
     }
     // 2. Check if user is a student
     if (user.role !== "student") {
-      setShowRoleMsg(true);
-      setTimeout(() => {
-        const msg = document.getElementById("s2p-role-msg");
-        if (msg) msg.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 100);
+      showAlert("Only students can register for events.");
       return;
     }
     // If student, hard redirect to student explore-events page for registration
@@ -151,7 +149,10 @@ const EventsSection = () => {
               </div>
               <p className="text-s2p-primary font-medium mb-3 flex items-center gap-2">
                 <Calendar className="w-5 h-5 inline-block mr-1" />
-                {event.date}
+                {(() => {
+                  const d = new Date(event.date);
+                  return d.toLocaleDateString();
+                })()}
               </p>
               <p className="text-gray-700 mb-6 text-sm line-clamp-4">
                 {event.description}
@@ -174,49 +175,7 @@ const EventsSection = () => {
             </div>
           ))}
         </div>
-        {/* Only show login/role messages if not logged in as student */}
-        {showLoginMsg && (!user || user.role !== "student") && (
-          <div
-            id="s2p-login-msg"
-            className="relative mt-10 mx-auto max-w-xl bg-yellow-50 border border-yellow-300 text-yellow-900 rounded-xl p-6 text-center text-base shadow"
-          >
-            <button
-              aria-label="Close"
-              onClick={() => setShowLoginMsg(false)}
-              className="absolute top-2 right-3 text-xl text-yellow-900 hover:text-s2p-primary font-bold focus:outline-none"
-              style={{ lineHeight: 1 }}
-            >
-              &times;
-            </button>
-            Please login to your s2p student account before registering for this
-            event.
-            <br />
-            If you don't have a student account{" "}
-            <button
-              onClick={handleJoinClick}
-              className="text-s2p-primary underline font-semibold hover:text-s2p-dark-plum"
-            >
-              click here
-            </button>{" "}
-            to register.
-          </div>
-        )}
-        {showRoleMsg && (!user || user.role !== "student") && (
-          <div
-            id="s2p-role-msg"
-            className="relative mt-10 mx-auto max-w-xl bg-yellow-50 border border-yellow-300 text-yellow-900 rounded-xl p-6 text-center text-base shadow"
-          >
-            <button
-              aria-label="Close"
-              onClick={() => setShowRoleMsg(false)}
-              className="absolute top-2 right-3 text-xl text-yellow-900 hover:text-s2p-primary font-bold focus:outline-none"
-              style={{ lineHeight: 1 }}
-            >
-              &times;
-            </button>
-            Only students can register for events.
-          </div>
-        )}
+  {/* ...existing code... */}
       </div>
       {/* More arrow button to Events page (only if not logged in) */}
       {!user && (

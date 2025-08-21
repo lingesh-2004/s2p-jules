@@ -15,6 +15,7 @@ const ExploreEvents = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalEvent, setModalEvent] = useState(null);
   const { user } = useContext(UserContext);
+  const { showAlert } = useGlobalAlert();
 
   const eventTypes = [
     "All",
@@ -65,7 +66,6 @@ const ExploreEvents = () => {
 
   const handleRegister = async (event) => {
     if (!user?.email) {
-      const { showAlert } = useGlobalAlert();
       showAlert("You must be logged in to register for an event.");
       return;
     }
@@ -90,7 +90,6 @@ const ExploreEvents = () => {
       );
       // No alert, just update button state
     } catch (err) {
-      const { showAlert } = useGlobalAlert();
       showAlert(err.message || "Error registering for event");
     }
   };
