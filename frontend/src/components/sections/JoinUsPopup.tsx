@@ -70,7 +70,8 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
     company: "",
     jobTitle: "",
     yearsOfExperience: "",
-    education: "",
+    highestEducation: "",
+    education: [], // array of objects, not used in UI yet
     expertise: "",
     linkedin: "",
     about: "",
@@ -127,7 +128,10 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
     if (name === "yearsOfExperience") {
       value = value.replace(/\D/g, "");
     }
-    setMentorForm({ ...mentorForm, [name]: value });
+    // Only update string fields, not education array
+    if (name !== "education") {
+      setMentorForm({ ...mentorForm, [name]: value });
+    }
     setMentorError("");
     setMentorSuccess("");
   };
@@ -277,7 +281,7 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
     setMentorSuccess("");
     // Validation
     for (const key in mentorForm) {
-      if (!mentorForm[key as keyof typeof mentorForm]) {
+      if (key !== "education" && !mentorForm[key as keyof typeof mentorForm]) {
         setMentorError("Please fill in all fields.");
         return;
       }
@@ -302,10 +306,16 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
     }
     setMentorLoading(true);
     try {
+      // Prepare payload for backend
+      const mentorPayload = {
+        ...mentorForm,
+        education: mentorForm.education, // array of objects, currently empty
+        highestEducation: mentorForm.highestEducation,
+      };
       const res = await fetch("/api/mentors", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(mentorForm),
+        body: JSON.stringify(mentorPayload),
       });
       let data: any = {};
       const contentType = res.headers.get("content-type");
@@ -325,7 +335,8 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
           company: "",
           jobTitle: "",
           yearsOfExperience: "",
-          education: "",
+          highestEducation: "",
+          education: [],
           expertise: "",
           linkedin: "",
           about: "",
@@ -548,10 +559,10 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
             </div>
             <div className="grid md:grid-cols-2 gap-4">
               <Input
-                placeholder="Educational Qualifications"
+                placeholder="Highest Educational Qualification"
                 className="rounded-xl border-s2p-lavender/50 focus:border-s2p-primary transition-colors"
-                name="education"
-                value={mentorForm.education}
+                name="highestEducation"
+                value={mentorForm.highestEducation}
                 onChange={handleMentorChange}
               />
               <Input
@@ -709,7 +720,7 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
         <>
           {/* Hide JoinUs Dialog when OTP dialog is shown */}
           <OtpDialog
-            email={studentForm.email}
+            email={activeTab === "Mentor" ? mentorForm.email : studentForm.email}
             otpValue={otpValue}
             otpError={otpError}
             otpSuccess={otpSuccess}
@@ -721,42 +732,63 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
               setOtpSuccess("");
               setOtpLoading(true);
               try {
-                const res = await fetch("/api/students/verify-otp", {
+                let endpoint = "";
+                let email = "";
+                let password = "";
+                let redirectPath = "";
+                if (activeTab === "Mentor") {
+                  endpoint = "/api/mentors/verify-otp";
+                  email = mentorForm.email;
+                  password = mentorForm.password;
+                  redirectPath = "/mentor";
+                } else {
+                  endpoint = "/api/students/verify-otp";
+                  email = studentForm.email;
+                  password = studentForm.password;
+                  redirectPath = "/student";
+                }
+                const res = await fetch(endpoint, {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ email: studentForm.email, otp: otpValue }),
+                  body: JSON.stringify({ email, otp: otpValue }),
                 });
                 const data = await res.json();
                 if (res.ok) {
                   setOtpSuccess("verified");
-                  // Automatically log in the user after successful verification
-                  const loginPayload = { email: studentForm.email, password: studentForm.password };
-                  const loginRes = await fetch("/api/login", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(loginPayload),
-                  });
-                  const loginData = await loginRes.json();
-                  if (loginRes.ok) {
-                    // Set user context for backend profile retrieval
-                    setUser(loginData.user || loginData);
-                    setShowOtpDialog(false);
-                    setStudentForm({
-                      fullName: "",
-                      email: "",
-                      phone: "",
-                      password: "",
-                      university: "",
-                      course: "",
-                      field: "",
-                      graduationYear: "",
-                      goals: "",
+                  if (activeTab === "Student") {
+                    // Automatically log in the user after successful verification
+                    const loginPayload = { email, password };
+                    const loginRes = await fetch("/api/login", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify(loginPayload),
                     });
-                    setOtpValue("");
-                    // Redirect to student dashboard/profile
-                    window.location.href = "/student";
+                    const loginData = await loginRes.json();
+                    if (loginRes.ok) {
+                      setUser(loginData.user || loginData);
+                      setShowOtpDialog(false);
+                      setStudentForm({
+                        fullName: "",
+                        email: "",
+                        phone: "",
+                        password: "",
+                        university: "",
+                        course: "",
+                        field: "",
+                        graduationYear: "",
+                        goals: "",
+                      });
+                      setOtpValue("");
+                      // Redirect to student dashboard/profile
+                      window.location.href = redirectPath;
+                    } else {
+                      setOtpError(loginData.error || "Login failed after registration. Please try logging in manually.");
+                    }
                   } else {
-                    setOtpError(loginData.error || "Login failed after registration. Please try logging in manually.");
+                    // Mentor: just close OTP dialog and show approval pending message
+                    setShowOtpDialog(false);
+                    setMentorSuccess("Email verification successful. Wait for the admin to approve your request to join the S2P community as a mentor. You will be notified.");
+                    setOtpValue("");
                   }
                 } else {
                   setOtpError(data.error || "Invalid OTP. Please try again.");
@@ -772,10 +804,19 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
               setOtpSuccess("");
               setOtpLoading(true);
               try {
-                const res = await fetch("/api/students/resend-otp", {
+                let endpoint = "";
+                let email = "";
+                if (activeTab === "Mentor") {
+                  endpoint = "/api/mentors/resend-otp";
+                  email = mentorForm.email;
+                } else {
+                  endpoint = "/api/students/resend-otp";
+                  email = studentForm.email;
+                }
+                const res = await fetch(endpoint, {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ email: studentForm.email }),
+                  body: JSON.stringify({ email }),
                 });
                 const data = await res.json();
                 if (res.ok) {

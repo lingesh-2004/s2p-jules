@@ -1,4 +1,7 @@
 const express = require("express");
+const bcryptjs = require("bcryptjs");
+const Otp = require("../models/Otp");
+const User = require("../models/User");
 const router = express.Router();
 const Mentor = require("../models/Mentor");
 const Student = require("../models/Student");
@@ -131,6 +134,7 @@ router.post("/add-student", async (req, res) => {
 
 // POST /api/mentors - Create mentor application (approval pending)
 router.post("/", async (req, res) => {
+  console.log("Mentor registration payload (backend):", req.body);
   try {
     const {
       fullName,
@@ -161,16 +165,15 @@ router.post("/", async (req, res) => {
       return res.status(400).json({ error: "Please fill in all fields." });
     }
 
-    // Check for duplicate email
-    const existing = await Mentor.findOne({ email });
-    if (existing) {
-      return res
-        .status(409)
-        .json({ error: "A mentor with this email already exists." });
+    // Check for duplicate email in Mentor or User
+    const existingMentor = await Mentor.findOne({ email });
+    const existingUser = await User.findOne({ email });
+    if (existingMentor || existingUser) {
+      return res.status(409).json({ error: "A mentor with this email already exists." });
     }
 
     // Hash the password before saving
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await bcryptjs.hash(password, 10);
 
     const mentor = new Mentor({
       name: fullName,
@@ -188,11 +191,38 @@ router.post("/", async (req, res) => {
       status: "approval pending",
     });
     await mentor.save();
-    res
-      .status(201)
-      .json({ message: "Mentor application submitted. Await admin approval." });
+
+    // Create User record for mentor
+    const user = new User({
+      name: fullName,
+      email,
+      password: hashedPassword,
+      role: "mentor",
+      status: "approval pending",
+      verification: false,
+    });
+    await user.save();
+
+    // Generate OTP and send email
+    const otp = Math.floor(1000 + Math.random() * 9000).toString();
+    const otpHash = await bcryptjs.hash(otp, 8);
+    await Otp.findOneAndUpdate(
+      { email },
+      { email, otpHash, createdAt: new Date() },
+      { upsert: true, new: true }
+    );
+    // Send OTP email (reuse student logic)
+    try {
+      const { sendOtpEmail } = require("../utils/email");
+      await sendOtpEmail(email, otp);
+    } catch (err) {
+      // Log but do not block registration if email fails
+      console.error("Failed to send mentor OTP email:", err);
+    }
+
+    res.status(201).json({ message: "Mentor application submitted. OTP sent to your email." });
   } catch (err) {
-    res.status(500).json({ error: "Server error." });
+  res.status(500).json({ error: err.message || "Server error.", stack: err.stack });
   }
 });
 
@@ -210,6 +240,42 @@ router.get("/by-email/:email", async (req, res) => {
 });
 
 // GET /mentors/approved - get all approved mentors for homepage
+// POST /mentors/verify-otp - verify mentor OTP and update verification field
+router.post("/verify-otp", async (req, res) => {
+  const { email, otp } = req.body;
+  if (!email || !otp) {
+    return res.status(400).json({ error: "Email and OTP are required." });
+  }
+  try {
+    const otpRecord = await Otp.findOne({ email });
+    if (!otpRecord) {
+      return res.status(400).json({ error: "OTP expired or not found. Please register again." });
+    }
+    const isMatch = await bcryptjs.compare(otp, otpRecord.otpHash);
+    if (!isMatch) {
+      return res.status(400).json({ error: "Invalid OTP. Please try again." });
+    }
+    // Update verification field for User, keep status as 'approval pending'
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(400).json({ error: "Mentor user not found." });
+    }
+    user.verification = true;
+    await user.save();
+    // Clean up OTP record
+    await Otp.deleteOne({ email });
+    // Send mentor verification success email
+    try {
+      const { sendMentorVerificationEmail } = require("../utils/email");
+      await sendMentorVerificationEmail(email, user.name);
+    } catch (err) {
+      console.error("Failed to send mentor verification email:", err);
+    }
+    res.json({ message: "Email verified. Await admin approval." });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 router.get("/approved", async (req, res) => {
   try {
     // Find all mentors who are approved or active
