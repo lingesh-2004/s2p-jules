@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useUser } from "@/context/UserContext";
 import { Dialog } from "@/components/ui/dialog";
 import { Input as UiInput } from "@/components/ui/input";
 import { Button as UiButton } from "@/components/ui/button";
@@ -8,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 const JoinUsSection = () => {
+  const { setUser } = useUser();
+  const navigate = useNavigate();
   // Login dialog state (shared with Header)
   const [showLogin, setShowLogin] = useState(false);
   const [activeTab, setActiveTab] = useState("Student");
@@ -215,15 +219,40 @@ const JoinUsSection = () => {
       if (res.ok) {
         setStudentSuccess("");
         setShowOtpDialog(true);
-        // Optionally, keep email in form for OTP verification
-        setStudentForm((prev) => ({ ...prev, password: "" }));
+        // Do NOT clear password here; keep it for login after OTP verification
       } else {
+        // If email exists, check status before showing error
         if (
           (data.error &&
             data.error.toLowerCase().includes("email already exists")) ||
           (data.error && data.error.toLowerCase().includes("duplicate key"))
         ) {
-          setStudentError("A student with this email already exists.");
+          // Check status of user with this email
+          try {
+            // Try backend endpoint for user status, fallback to student status if needed
+            let userStatus = null;
+            let userRes = await fetch(`/api/users/by-email/${encodeURIComponent(studentForm.email)}`);
+            if (userRes.ok) {
+              const userData = await userRes.json();
+              userStatus = userData.status;
+            } else {
+              // Fallback: try student status from /api/students/by-email
+              let studentRes = await fetch(`/api/students/by-email/${encodeURIComponent(studentForm.email)}`);
+              if (studentRes.ok) {
+                const studentData = await studentRes.json();
+                userStatus = studentData.status;
+              }
+            }
+            if (userStatus && userStatus.toLowerCase() === "active") {
+              setStudentError("A student with this email already exists.");
+            } else {
+              // Allow re-registration for inactive/unverified users
+              setStudentSuccess("");
+              setShowOtpDialog(true);
+            }
+          } catch {
+            setStudentError("A student with this email already exists.");
+          }
         } else {
           setStudentError(data.error || "Something went wrong.");
         }
@@ -250,19 +279,35 @@ const JoinUsSection = () => {
       const data = await res.json();
       if (res.ok) {
         setOtpSuccess("verified");
-        setStudentForm({
-          fullName: "",
-          email: "",
-          phone: "",
-          password: "",
-          university: "",
-          course: "",
-          field: "",
-          graduationYear: "",
-          goals: "",
+        // Automatically log in the user after successful verification
+        const loginPayload = { email: studentForm.email, password: studentForm.password };
+        console.log("Login payload:", loginPayload);
+        const loginRes = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(loginPayload),
         });
-        setOtpValue("");
-        // Do NOT close the dialog here; let user click Continue
+        const loginData = await loginRes.json();
+        if (loginRes.ok) {
+          setUser(loginData.user || loginData);
+          setShowOtpDialog(false);
+          setStudentForm({
+            fullName: "",
+            email: "",
+            phone: "",
+            password: "",
+            university: "",
+            course: "",
+            field: "",
+            graduationYear: "",
+            goals: ""
+          });
+          setOtpValue("");
+          // Redirect to student dashboard/profile
+          navigate("/student");
+        } else {
+          setOtpError(loginData.error || "Login failed after registration. Please try logging in manually.");
+        }
       } else {
         setOtpError(data.error || "Invalid OTP. Please try again.");
       }
@@ -738,10 +783,6 @@ const JoinUsSection = () => {
               } finally {
                 setOtpLoading(false);
               }
-            }}
-            onContinue={() => {
-              setShowOtpDialog(false);
-              setShowLogin(true);
             }}
           />
         )}

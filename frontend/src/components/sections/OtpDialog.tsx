@@ -34,15 +34,8 @@ const OtpDialog: React.FC<OtpDialogProps> = ({
       {otpSuccess === "verified" ? (
         <div className="mt-6 flex flex-col items-center gap-4">
           <div className="text-green-700 text-center text-base font-semibold">
-            Successfully verified! You may now login to your account.
+            Successfully verified! Logging you in...
           </div>
-          <UiButton
-            className="bg-s2p-primary hover:bg-s2p-medium text-white py-2 px-6 rounded-xl text-base font-semibold"
-            onClick={onContinue}
-            type="button"
-          >
-            Continue
-          </UiButton>
         </div>
       ) : (
         <>
