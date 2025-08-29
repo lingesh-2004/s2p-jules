@@ -4,7 +4,7 @@ import { useUser } from "@/context/UserContext";
 import { Star } from "lucide-react";
 
 const MentorProfile = () => {
-  const { user } = useUser();
+  const { user, setUser } = useUser();
   const [mentor, setMentor] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -12,6 +12,7 @@ const MentorProfile = () => {
   const [imageInput, setImageInput] = useState("");
   const [editMode, setEditMode] = useState(false);
   const [editData, setEditData] = useState<any>(null);
+  const [certificateUploading, setCertificateUploading] = useState(false);
 
   useEffect(() => {
     if (!user?.email) return;
@@ -57,6 +58,9 @@ const MentorProfile = () => {
         setMentor((prev: any) =>
           prev ? { ...prev, profileImage: data.profileImage } : prev
         );
+        setUser((prev: any) =>
+          prev ? { ...prev, profileImage: data.profileImage } : prev
+        );
         setError("");
         window.dispatchEvent(new Event("profile-image-updated"));
       } catch (err: any) {
@@ -66,6 +70,47 @@ const MentorProfile = () => {
       }
     };
     reader.readAsDataURL(file);
+  };
+
+  // Handle certificate image upload
+  const handleCertificateUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || !user?.email) return;
+    const files = Array.from(e.target.files);
+    setCertificateUploading(true);
+    try {
+      const base64Certificates: string[] = [];
+      for (const file of files) {
+        if (!["image/jpeg", "image/jpg", "image/png"].includes(file.type)) {
+          setError("Only jpeg, jpg, png files are allowed for certificates.");
+          setCertificateUploading(false);
+          return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+          setError("Certificate image must be less than 2MB.");
+          setCertificateUploading(false);
+          return;
+        }
+        const reader = new FileReader();
+        await new Promise<void>((resolve) => {
+          reader.onloadend = () => {
+            if (reader.result) base64Certificates.push(reader.result as string);
+            resolve();
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      setEditData((prev: any) => ({
+        ...prev,
+        certificates: Array.isArray(prev.certificates)
+          ? [...prev.certificates, ...base64Certificates]
+          : base64Certificates,
+      }));
+      setError("");
+    } catch (err: any) {
+      setError("Failed to upload certificate image.");
+    } finally {
+      setCertificateUploading(false);
+    }
   };
 
   const handleImageUrlSubmit = async (e: React.FormEvent) => {
@@ -86,6 +131,9 @@ const MentorProfile = () => {
       setMentor((prev: any) =>
         prev ? { ...prev, profileImage: data.profileImage } : prev
       );
+      setUser((prev: any) =>
+        prev ? { ...prev, profileImage: data.profileImage } : prev
+      );
       setImageInput("");
       setError("");
       window.dispatchEvent(new Event("profile-image-updated"));
@@ -102,7 +150,9 @@ const MentorProfile = () => {
   };
 
   const handleEditChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
   ) => {
     setEditData({ ...editData, [e.target.name]: e.target.value });
   };
@@ -146,42 +196,10 @@ const MentorProfile = () => {
             </button>
           )}
         </div>
+        {/* Main Profile Avatar Section removed. Avatar is only shown near login button. */}
+        {/* Profile Details and About Me */}
         <div className="grid md:grid-cols-2 gap-8">
-          {/* Profile Picture, About & Basic Info */}
-          <div className="text-center flex flex-col items-center">
-            <div className="relative w-32 h-32 mx-auto mb-4">
-              {mentor?.profileImage ? (
-                <img
-                  src={mentor.profileImage}
-                  alt={mentor.fullName || mentor.name}
-                  className="w-32 h-32 rounded-full object-cover border"
-                />
-              ) : (
-                <div className="w-32 h-32 bg-s2p-dark-plum rounded-full flex items-center justify-center border-2 border-s2p-dark-plum">
-                  <span className="text-white text-5xl font-bold">
-                    {(mentor?.fullName || mentor?.name || "M")
-                      .charAt(0)
-                      .toUpperCase()}
-                  </span>
-                </div>
-              )}
-              <label
-                className="absolute bottom-0 right-0 bg-s2p-primary text-white rounded-full p-2 cursor-pointer shadow-lg"
-                title="Upload profile image"
-              >
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={handleImageChange}
-                  disabled={uploading}
-                />
-                <Camera className="w-4 h-4" />
-              </label>
-            </div>
-            {uploading && (
-              <div className="text-xs text-gray-500">Uploading...</div>
-            )}
+          <div className="space-y-4">
             <h3 className="text-2xl font-bold text-s2p-dark-plum">
               {mentor?.fullName || mentor?.name || ""}
             </h3>
@@ -189,7 +207,7 @@ const MentorProfile = () => {
               {mentor?.jobTitle || mentor?.position || ""}
             </p>
             <p className="text-gray-600">{mentor?.company || ""}</p>
-            <div className="flex items-center justify-center mt-2">
+            <div className="flex items-center mt-2">
               <span className="mr-1">
                 <Star className="w-4 h-4 text-yellow-500 inline-block" />
               </span>
@@ -198,7 +216,7 @@ const MentorProfile = () => {
                 ({mentor?.reviews ?? 0} reviews)
               </span>
             </div>
-            {/* About Me section moved here */}
+            {/* About Me section */}
             <div className="w-full mt-6 text-left">
               <h4 className="font-bold text-s2p-dark-plum mb-2">About Me</h4>
               {editMode ? (
@@ -217,169 +235,152 @@ const MentorProfile = () => {
           </div>
           {/* Profile Details */}
           <div className="space-y-4">
-            {editMode ? (
-              <>
-                <div className="border-l-4 border-s2p-primary pl-4">
-                  <h4 className="font-semibold text-s2p-dark-plum">Email</h4>
-                  <input
-                    name="email"
-                    value={editData.email}
+            {/* Education Section */}
+            <div className="border-l-4 border-s2p-primary pl-4 mb-6">
+              {/* Subheading removed as requested */}
+              {editMode ? (
+                <div className="flex gap-2 items-center">
+                  <select
+                    name="educationType"
+                    value={editData.educationType || "CGPA"}
                     onChange={handleEditChange}
-                    className="border rounded px-2 py-1 w-full"
-                    disabled
-                  />
-                </div>
-                <div className="border-l-4 border-s2p-primary pl-4">
-                  <h4 className="font-semibold text-s2p-dark-plum">Company</h4>
-                  <input
-                    name="company"
-                    value={editData.company}
-                    onChange={handleEditChange}
-                    className="border rounded px-2 py-1 w-full"
-                  />
-                </div>
-                <div className="border-l-4 border-s2p-primary pl-4">
-                  <h4 className="font-semibold text-s2p-dark-plum">
-                    Job Title
-                  </h4>
-                  <input
-                    name="jobTitle"
-                    value={editData.jobTitle}
-                    onChange={handleEditChange}
-                    className="border rounded px-2 py-1 w-full"
-                  />
-                </div>
-                <div className="border-l-4 border-s2p-primary pl-4">
-                  <h4 className="font-semibold text-s2p-dark-plum">
-                    Years of Experience
-                  </h4>
-                  <input
-                    name="yearsOfExperience"
-                    value={editData.yearsOfExperience}
-                    onChange={handleEditChange}
-                    className="border rounded px-2 py-1 w-full"
-                  />
-                </div>
-                <div className="border-l-4 border-s2p-primary pl-4">
-                  <h4 className="font-semibold text-s2p-dark-plum">
-                    Education
-                  </h4>
-                  <input
-                    name="education"
-                    value={editData.education}
-                    onChange={handleEditChange}
-                    className="border rounded px-2 py-1 w-full"
-                  />
-                </div>
-                <div className="border-l-4 border-s2p-primary pl-4">
-                  <h4 className="font-semibold text-s2p-dark-plum">
-                    Expertise
-                  </h4>
-                  <input
-                    name="expertise"
-                    value={editData.expertise}
-                    onChange={handleEditChange}
-                    className="border rounded px-2 py-1 w-full"
-                  />
-                </div>
-                <div className="border-l-4 border-s2p-primary pl-4">
-                  <h4 className="font-semibold text-s2p-dark-plum">
-                    Languages
-                  </h4>
-                  <input
-                    name="languages"
-                    value={editData.languages || ""}
-                    onChange={handleEditChange}
-                    className="border rounded px-2 py-1 w-full"
-                  />
-                </div>
-                <div className="border-l-4 border-s2p-primary pl-4">
-                  <h4 className="font-semibold text-s2p-dark-plum">LinkedIn</h4>
-                  <input
-                    name="linkedin"
-                    value={editData.linkedin}
-                    onChange={handleEditChange}
-                    className="border rounded px-2 py-1 w-full"
-                  />
-                </div>
-                <div className="flex gap-2 mt-4">
-                  <button
-                    onClick={handleEditSave}
-                    className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-semibold"
+                    className="border rounded px-2 py-1"
                   >
-                    Save
-                  </button>
-                  <button
-                    onClick={() => setEditMode(false)}
-                    className="bg-gray-400 text-white px-4 py-2 rounded-lg text-sm font-semibold"
-                  >
-                    Cancel
-                  </button>
+                    <option value="CGPA">CGPA</option>
+                    <option value="GPA">GPA</option>
+                    <option value="Percentage">Percentage</option>
+                  </select>
+                  <input
+                    name="educationValue"
+                    type="text"
+                    value={editData.educationValue || ""}
+                    onChange={handleEditChange}
+                    className="border rounded px-2 py-1 w-24"
+                    placeholder="Enter value"
+                  />
+                  <span className="ml-2 text-s2p-primary text-sm">
+                    {editData.educationValue
+                      ? `Value: ${editData.educationValue}`
+                      : ""}
+                  </span>
                 </div>
-              </>
-            ) : (
-              <>
-                <div className="border-l-4 border-s2p-primary pl-4">
-                  <h4 className="font-semibold text-s2p-dark-plum">Email</h4>
-                  <p className="text-gray-700">{mentor?.email || ""}</p>
-                </div>
-                <div className="border-l-4 border-s2p-primary pl-4">
-                  <h4 className="font-semibold text-s2p-dark-plum">Company</h4>
-                  <p className="text-gray-700">{mentor?.company || ""}</p>
-                </div>
-                <div className="border-l-4 border-s2p-primary pl-4">
-                  <h4 className="font-semibold text-s2p-dark-plum">
-                    Job Title
-                  </h4>
-                  <p className="text-gray-700">{mentor?.jobTitle || ""}</p>
-                </div>
-                <div className="border-l-4 border-s2p-primary pl-4">
-                  <h4 className="font-semibold text-s2p-dark-plum">
-                    Years of Experience
-                  </h4>
-                  <p className="text-gray-700">
-                    {mentor?.yearsOfExperience || ""}
-                  </p>
-                </div>
-                <div className="border-l-4 border-s2p-primary pl-4">
-                  <h4 className="font-semibold text-s2p-dark-plum">
-                    Education
-                  </h4>
-                  <p className="text-gray-700">{mentor?.education || ""}</p>
-                </div>
-                <div className="border-l-4 border-s2p-primary pl-4">
-                  <h4 className="font-semibold text-s2p-dark-plum">
-                    Expertise
-                  </h4>
-                  <p className="text-gray-700">
-                    {Array.isArray(mentor?.expertise)
-                      ? mentor.expertise.join(", ")
-                      : mentor?.expertise || ""}
-                  </p>
-                </div>
-                <div className="border-l-4 border-s2p-primary pl-4">
-                  <h4 className="font-semibold text-s2p-dark-plum">
-                    Languages
-                  </h4>
-                  <p className="text-gray-700">{mentor?.languages || ""}</p>
-                </div>
-                <div className="border-l-4 border-s2p-primary pl-4">
-                  <h4 className="font-semibold text-s2p-dark-plum">LinkedIn</h4>
-                  {mentor?.linkedin ? (
-                    <a
-                      href={mentor.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-600 underline"
-                    >
-                      {mentor.linkedin}
-                    </a>
-                  ) : (
-                    <p className="text-gray-700"></p>
-                  )}
-                </div>
-              </>
-            )}
+              ) : (
+                <p className="text-gray-700">
+                  {mentor?.educationType ? mentor.educationType + ": " : ""}
+                  {mentor?.educationValue || mentor?.education || ""}
+                </p>
+              )}
+            </div>
+            {/* Other Profile Details */}
+            <div className="border-l-4 border-s2p-primary pl-4">
+              <h4 className="font-semibold text-s2p-dark-plum">Email</h4>
+              {editMode ? (
+                <input
+                  name="email"
+                  value={editData.email}
+                  onChange={handleEditChange}
+                  className="border rounded px-2 py-1 w-full"
+                  disabled
+                />
+              ) : (
+                <p className="text-gray-700">{mentor?.email || ""}</p>
+              )}
+            </div>
+            <div className="border-l-4 border-s2p-primary pl-4">
+              <h4 className="font-semibold text-s2p-dark-plum">Company</h4>
+              {editMode ? (
+                <input
+                  name="company"
+                  value={editData.company}
+                  onChange={handleEditChange}
+                  className="border rounded px-2 py-1 w-full"
+                />
+              ) : (
+                <p className="text-gray-700">{mentor?.company || ""}</p>
+              )}
+            </div>
+            <div className="border-l-4 border-s2p-primary pl-4">
+              <h4 className="font-semibold text-s2p-dark-plum">Job Title</h4>
+              {editMode ? (
+                <input
+                  name="jobTitle"
+                  value={editData.jobTitle}
+                  onChange={handleEditChange}
+                  className="border rounded px-2 py-1 w-full"
+                />
+              ) : (
+                <p className="text-gray-700">{mentor?.jobTitle || ""}</p>
+              )}
+            </div>
+            <div className="border-l-4 border-s2p-primary pl-4">
+              <h4 className="font-semibold text-s2p-dark-plum">
+                Years of Experience
+              </h4>
+              {editMode ? (
+                <input
+                  name="yearsOfExperience"
+                  value={editData.yearsOfExperience}
+                  onChange={handleEditChange}
+                  className="border rounded px-2 py-1 w-full"
+                />
+              ) : (
+                <p className="text-gray-700">
+                  {mentor?.yearsOfExperience || ""}
+                </p>
+              )}
+            </div>
+            <div className="border-l-4 border-s2p-primary pl-4">
+              <h4 className="font-semibold text-s2p-dark-plum">Expertise</h4>
+              {editMode ? (
+                <input
+                  name="expertise"
+                  value={editData.expertise}
+                  onChange={handleEditChange}
+                  className="border rounded px-2 py-1 w-full"
+                />
+              ) : (
+                <p className="text-gray-700">
+                  {Array.isArray(mentor?.expertise)
+                    ? mentor.expertise.join(", ")
+                    : mentor?.expertise || ""}
+                </p>
+              )}
+            </div>
+            <div className="border-l-4 border-s2p-primary pl-4">
+              <h4 className="font-semibold text-s2p-dark-plum">Languages</h4>
+              {editMode ? (
+                <input
+                  name="languages"
+                  value={editData.languages || ""}
+                  onChange={handleEditChange}
+                  className="border rounded px-2 py-1 w-full"
+                />
+              ) : (
+                <p className="text-gray-700">{mentor?.languages || ""}</p>
+              )}
+            </div>
+            <div className="border-l-4 border-s2p-primary pl-4">
+              <h4 className="font-semibold text-s2p-dark-plum">LinkedIn</h4>
+              {editMode ? (
+                <input
+                  name="linkedin"
+                  value={editData.linkedin}
+                  onChange={handleEditChange}
+                  className="border rounded px-2 py-1 w-full"
+                />
+              ) : mentor?.linkedin ? (
+                <a
+                  href={mentor.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 underline"
+                >
+                  {mentor.linkedin}
+                </a>
+              ) : (
+                <p className="text-gray-700"></p>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -416,5 +417,3 @@ const MentorProfile = () => {
     </div>
   );
 };
-
-export default MentorProfile;

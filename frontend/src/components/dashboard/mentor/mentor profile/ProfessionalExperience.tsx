@@ -16,6 +16,11 @@ const ProfessionalExperienceSection: React.FC<
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState(experienceData);
 
+  // Always sync local editData with experienceData prop
+  React.useEffect(() => {
+    setEditData(experienceData);
+  }, [experienceData]);
+
   const addExperience = () => {
     const newExp: ProfessionalExperience = {
       id: Date.now().toString(),

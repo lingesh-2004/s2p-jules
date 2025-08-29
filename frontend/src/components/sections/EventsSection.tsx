@@ -1,3 +1,4 @@
+import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 import { useEffect, useState, useContext } from "react";
 import { Calendar } from "lucide-react";
 import { useNavigate, useInRouterContext } from "react-router-dom";
@@ -60,18 +61,23 @@ const EventsSection = () => {
       .catch((err) => console.error("Failed to fetch events:", err));
   }, []);
 
+  const { showAlert } = useGlobalAlert();
   const handleRegisterClick = async (e: React.MouseEvent, event: EventType) => {
     e.preventDefault();
-    console.log("[EventsSection] Register button clicked", user);
     setShowLoginMsg(false);
     setShowRoleMsg(false);
     // 1. Check if user is logged in
     if (!user || !user._id) {
-      setShowLoginMsg(true);
-      setTimeout(() => {
-        const msg = document.getElementById("s2p-login-msg");
-        if (msg) msg.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 100);
+      showAlert(
+        "Please login to your s2p student account before registering for this event.",
+        {
+          confirmText: "Login",
+          cancelText: "Cancel",
+          onConfirm: () => {
+            window.location.href = "/login";
+          },
+        }
+      );
       return;
     }
     // 2. Check if user is a student
@@ -83,8 +89,14 @@ const EventsSection = () => {
       }, 100);
       return;
     }
-    // If student, hard redirect to student explore-events page for registration
-    window.location.href = "/student/explore-events";
+    // Show confirmation modal before registration
+    showAlert("Do you want to register for this event?", {
+      onConfirm: () => {
+        window.location.href = "/student/explore-events";
+      },
+      confirmText: "Register",
+      cancelText: "Cancel",
+    });
   };
 
   const handleJoinClick = (e: React.MouseEvent) => {

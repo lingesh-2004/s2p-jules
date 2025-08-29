@@ -135,19 +135,13 @@ router.patch("/inactive", async (req, res) => {
   try {
     // Set status to 'inactive' in both Mentor and User collections atomically
     const [mentor, user] = await Promise.all([
-      Mentor.findOneAndUpdate(
-        { email },
-        { status: "inactive" },
-        { new: true }
-      ),
-      User.findOneAndUpdate(
-        { email },
-        { status: "inactive" },
-        { new: true }
-      ),
+      Mentor.findOneAndUpdate({ email }, { status: "inactive" }, { new: true }),
+      User.findOneAndUpdate({ email }, { status: "inactive" }, { new: true }),
     ]);
     if (!mentor || !user) {
-      return res.status(404).json({ error: !mentor ? "Mentor not found" : "User not found" });
+      return res
+        .status(404)
+        .json({ error: !mentor ? "Mentor not found" : "User not found" });
     }
 
     // Notify all students of this mentor
@@ -164,15 +158,19 @@ router.patch("/inactive", async (req, res) => {
         response: false,
         payload: {
           mentorName: mentor.fullName,
-          mentorEmail: mentor.email
-        }
+          mentorEmail: mentor.email,
+        },
       }));
       if (notifications.length > 0) {
         await Notification.insertMany(notifications);
       }
     }
 
-    res.json({ message: "Mentor and user set to inactive, notifications sent to students", email });
+    res.json({
+      message:
+        "Mentor and user set to inactive, notifications sent to students",
+      email,
+    });
   } catch (err) {
     res.status(500).json({ error: "Failed to set mentor and user inactive" });
   }

@@ -33,7 +33,8 @@ export interface Certificate {
   credentialId?: string;
   verificationUrl?: string;
   imageUrl?: string;
-  type: "upload" | "link";
+  type: "upload" | "link" | "file";
+  fileBase64?: string;
 }
 
 export interface MentorHighlight {
@@ -92,6 +93,8 @@ export interface MentorData {
   languages: string[];
   location: string;
   timeZone: string;
+  professionalExperience?: ProfessionalExperience[];
+  professionalHighlights?: MentorHighlight[];
 }
 
 export interface AvailabilityData {

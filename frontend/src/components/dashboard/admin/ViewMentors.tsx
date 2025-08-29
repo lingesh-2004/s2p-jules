@@ -225,8 +225,9 @@ const ViewMentors = () => {
                   size="sm"
                   className="flex-1 bg-s2p-primary hover:bg-s2p-medium text-white"
                   onClick={() => {
-                    setSelectedMentor(mentor);
-                    setShowProfile(true);
+                    window.location.href = `/admin/mentor-profile/${encodeURIComponent(
+                      mentor.email
+                    )}`;
                   }}
                 >
                   View Profile

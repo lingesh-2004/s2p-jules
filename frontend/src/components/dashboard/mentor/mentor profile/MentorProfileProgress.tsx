@@ -211,9 +211,9 @@ const MentorProfileProgress: React.FC<MentorProfileProgressProps> = ({
         <h3 className="font-semibold text-foreground mb-3">
           Profile Checklist
         </h3>
-        {checklist.map((item) => (
+        {checklist.map((item, idx) => (
           <div
-            key={item.id}
+            key={item.id || idx}
             className="flex items-center justify-between p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors"
           >
             <div className="flex items-center gap-3">
@@ -248,9 +248,11 @@ const MentorProfileProgress: React.FC<MentorProfileProgressProps> = ({
       {completionPercentage >= 80 && (
         <div className="mt-6 p-4 gradient-primary rounded-lg text-center">
           <div className="flex justify-center gap-2 mb-2">
-            <Award className="w-6 h-6 text-primary-foreground" />
-            <Users className="w-6 h-6 text-primary-foreground" />
-            <Star className="w-6 h-6 text-primary-foreground" />
+            {[
+              <Award key="award" className="w-6 h-6 text-primary-foreground" />,
+              <Users key="users" className="w-6 h-6 text-primary-foreground" />,
+              <Star key="star" className="w-6 h-6 text-primary-foreground" />,
+            ]}
           </div>
           <h4 className="text-lg font-bold text-primary-foreground mb-1">
             {completionPercentage >= 90 ? "Master Mentor!" : "Expert Mentor!"}
@@ -263,18 +265,26 @@ const MentorProfileProgress: React.FC<MentorProfileProgressProps> = ({
 
       {/* Quick Stats */}
       <div className="mt-6 grid grid-cols-2 gap-4">
-        <div className="text-center p-3 bg-muted/30 rounded-lg">
-          <div className="text-lg font-bold text-primary">
-            {mentorData.yearsOfExperience}+
+        {[
+          {
+            label: "Years Exp.",
+            value: `${mentorData.yearsOfExperience}+`,
+            key: "years",
+          },
+          {
+            label: "Expertise Areas",
+            value: mentorData.expertise.length,
+            key: "expertise",
+          },
+        ].map((stat) => (
+          <div
+            key={stat.key}
+            className="text-center p-3 bg-muted/30 rounded-lg"
+          >
+            <div className="text-lg font-bold text-primary">{stat.value}</div>
+            <div className="text-xs text-muted-foreground">{stat.label}</div>
           </div>
-          <div className="text-xs text-muted-foreground">Years Exp.</div>
-        </div>
-        <div className="text-center p-3 bg-muted/30 rounded-lg">
-          <div className="text-lg font-bold text-primary">
-            {mentorData.expertise.length}
-          </div>
-          <div className="text-xs text-muted-foreground">Expertise Areas</div>
-        </div>
+        ))}
       </div>
     </div>
   );

@@ -28,6 +28,11 @@ const MentorHighlightsSection: React.FC<MentorHighlightsSectionProps> = ({
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState(highlights);
 
+  // Sync editData with highlights prop when it changes (e.g., after save or reload)
+  React.useEffect(() => {
+    setEditData(highlights);
+  }, [highlights]);
+
   const addHighlight = () => {
     const newHighlight: MentorHighlight = {
       id: Date.now().toString(),
@@ -244,69 +249,89 @@ const MentorHighlightsSection: React.FC<MentorHighlightsSectionProps> = ({
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-6">
             {highlights.length > 0 ? (
-              <div className="grid gap-6">
-                {highlights.map((highlight) => (
-                  <div
-                    key={highlight.id}
-                    className="border border-border rounded-lg p-6 hover:bg-muted/30 transition-colors"
-                  >
-                    <div className="flex items-start justify-between mb-3">
-                      <div className="flex items-center gap-2">
-                        <Badge
-                          variant="secondary"
-                          className={getTypeColor(highlight.type)}
-                        >
-                          {getTypeIcon(highlight.type)}
-                          <span className="ml-1 capitalize">
-                            {highlight.type}
-                          </span>
-                        </Badge>
-                        <span className="text-sm text-muted-foreground">
-                          {new Date(highlight.date).toLocaleDateString(
-                            "en-US",
-                            {
-                              year: "numeric",
-                              month: "long",
-                              day: "numeric",
-                            }
-                          )}
-                        </span>
+              <div className="space-y-6">
+                {highlights.map((highlight, index) => (
+                  <div key={highlight.id} className="relative">
+                    {/* Timeline indicator */}
+                    <div className="flex">
+                      <div className="flex flex-col items-center mr-4">
+                        <div className="w-3 h-3 bg-primary rounded-full"></div>
+                        {index < highlights.length - 1 && (
+                          <div className="w-0.5 h-full bg-border mt-2"></div>
+                        )}
                       </div>
-                      {highlight.link && (
-                        <Button variant="ghost" size="sm" asChild>
-                          <a
-                            href={highlight.link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <ExternalLink className="w-4 h-4" />
-                          </a>
-                        </Button>
-                      )}
-                    </div>
 
-                    <h3 className="text-lg font-semibold text-foreground mb-2">
-                      {highlight.title}
-                    </h3>
-                    <p className="text-muted-foreground mb-3">
-                      {highlight.description}
-                    </p>
+                      <div className="flex-1 pb-8">
+                        <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-2">
+                          <h3 className="text-lg font-semibold text-foreground">
+                            {highlight.title}
+                          </h3>
+                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <Calendar className="w-4 h-4" />
+                            {highlight.date
+                              ? new Date(highlight.date).toLocaleDateString(
+                                  "en-US",
+                                  {
+                                    year: "numeric",
+                                    month: "long",
+                                    day: "numeric",
+                                  }
+                                )
+                              : ""}
+                          </div>
+                        </div>
 
-                    {highlight.tags.length > 0 && (
-                      <div className="flex flex-wrap gap-2">
-                        {highlight.tags.map((tag, index) => (
+                        <div className="flex items-center gap-2 mb-3">
                           <Badge
-                            key={index}
-                            variant="outline"
-                            className="text-xs"
+                            variant="secondary"
+                            className={getTypeColor(highlight.type)}
                           >
-                            #{tag}
+                            {getTypeIcon(highlight.type)}
+                            <span className="ml-1 capitalize">
+                              {highlight.type}
+                            </span>
                           </Badge>
-                        ))}
+                          {highlight.link && (
+                            <Button variant="ghost" size="sm" asChild>
+                              <a
+                                href={highlight.link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                <ExternalLink className="w-4 h-4" />
+                              </a>
+                            </Button>
+                          )}
+                        </div>
+
+                        {highlight.description && (
+                          <div className="mb-3">
+                            <h4 className="text-sm font-medium text-foreground mb-2">
+                              Description:
+                            </h4>
+                            <p className="text-muted-foreground leading-relaxed">
+                              {highlight.description}
+                            </p>
+                          </div>
+                        )}
+
+                        {highlight.tags && highlight.tags.length > 0 && (
+                          <div className="flex flex-wrap gap-2 mb-2">
+                            {highlight.tags.map((tag, idx) => (
+                              <Badge
+                                key={idx}
+                                variant="outline"
+                                className="text-xs"
+                              >
+                                #{tag}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                    )}
+                    </div>
                   </div>
                 ))}
               </div>

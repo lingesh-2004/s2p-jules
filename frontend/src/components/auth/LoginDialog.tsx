@@ -93,6 +93,16 @@ const LoginDialog = ({
             Sign in to your S2P account to access your dashboard
           </DialogDescription>
         </DialogHeader>
+        {/* Avatar display */}
+        {user?.profileImage && (
+          <div className="flex justify-center mb-4">
+            <img
+              src={user.profileImage}
+              alt="Profile Avatar"
+              className="w-20 h-20 rounded-full object-cover border-2 border-s2p-primary shadow"
+            />
+          </div>
+        )}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-2">
