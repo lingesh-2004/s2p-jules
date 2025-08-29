@@ -111,6 +111,16 @@ const App = () => (
                   </>
                 }
               />
+              <Route
+                path="/admin/mentor-profile/:email"
+                element={
+                  <>
+                    <Header />
+                    <MentorProfileViewOnlyRoute />
+                    <Footer />
+                  </>
+                }
+              />
               <Route path="/admin/*" element={<AdminDashboard />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
