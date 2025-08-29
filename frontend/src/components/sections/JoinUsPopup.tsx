@@ -1,4 +1,5 @@
 import { useState } from "react";
+import OtpDialog from "./OtpDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,6 +11,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { X, Users, GraduationCap, Building2 } from "lucide-react";
+import { useUser } from "@/context/UserContext";
 
 interface JoinUsPopupProps {
   open: boolean;
@@ -17,6 +19,17 @@ interface JoinUsPopupProps {
 }
 
 const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
+  // Import user context
+  const { setUser } = useUser();
+  // FIX: use useUser hook instead of require
+  // import { useUser } from "@/context/UserContext";
+  // const { setUser } = useUser();
+  // OTP state for student registration
+  const [showOtpDialog, setShowOtpDialog] = useState(false);
+  const [otpValue, setOtpValue] = useState("");
+  const [otpError, setOtpError] = useState("");
+  const [otpSuccess, setOtpSuccess] = useState("");
+  const [otpLoading, setOtpLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("Student");
   const tabs = ["Student", "Mentor", "Partner"];
 
@@ -57,7 +70,8 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
     company: "",
     jobTitle: "",
     yearsOfExperience: "",
-    education: "",
+    highestEducation: "",
+    education: [], // array of objects, not used in UI yet
     expertise: "",
     linkedin: "",
     about: "",
@@ -114,7 +128,10 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
     if (name === "yearsOfExperience") {
       value = value.replace(/\D/g, "");
     }
-    setMentorForm({ ...mentorForm, [name]: value });
+    // Only update string fields, not education array
+    if (name !== "education") {
+      setMentorForm({ ...mentorForm, [name]: value });
+    }
     setMentorError("");
     setMentorSuccess("");
   };
@@ -211,27 +228,42 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
       });
       const data = await res.json();
       if (res.ok) {
-        setStudentSuccess(
-          data.message || "Welcome to S2P! Your registration was successful."
-        );
-        setStudentForm({
-          fullName: "",
-          email: "",
-          phone: "",
-          password: "",
-          university: "",
-          course: "",
-          field: "",
-          graduationYear: "",
-          goals: "",
-        });
+        setStudentSuccess("");
+        setShowOtpDialog(true);
+        // Do NOT clear password here; keep it for login after OTP verification
       } else {
+        // If email exists, check status before showing error
         if (
           (data.error &&
             data.error.toLowerCase().includes("email already exists")) ||
           (data.error && data.error.toLowerCase().includes("duplicate key"))
         ) {
-          setStudentError("A student with this email already exists.");
+          // Check status of user with this email
+          try {
+            // Try backend endpoint for user status, fallback to student status if needed
+            let userStatus = null;
+            let userRes = await fetch(`/api/users/by-email/${encodeURIComponent(studentForm.email)}`);
+            if (userRes.ok) {
+              const userData = await userRes.json();
+              userStatus = userData.status;
+            } else {
+              // Fallback: try student status from /api/students/by-email
+              let studentRes = await fetch(`/api/students/by-email/${encodeURIComponent(studentForm.email)}`);
+              if (studentRes.ok) {
+                const studentData = await studentRes.json();
+                userStatus = studentData.status;
+              }
+            }
+            if (userStatus && userStatus.toLowerCase() === "active") {
+              setStudentError("A student with this email already exists.");
+            } else {
+              // Allow re-registration for inactive/unverified users
+              setStudentSuccess("");
+              setShowOtpDialog(true);
+            }
+          } catch {
+            setStudentError("A student with this email already exists.");
+          }
         } else {
           setStudentError(data.error || "Something went wrong.");
         }
@@ -249,7 +281,7 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
     setMentorSuccess("");
     // Validation
     for (const key in mentorForm) {
-      if (!mentorForm[key as keyof typeof mentorForm]) {
+      if (key !== "education" && !mentorForm[key as keyof typeof mentorForm]) {
         setMentorError("Please fill in all fields.");
         return;
       }
@@ -274,10 +306,16 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
     }
     setMentorLoading(true);
     try {
+      // Prepare payload for backend
+      const mentorPayload = {
+        ...mentorForm,
+        education: mentorForm.education, // array of objects, currently empty
+        highestEducation: mentorForm.highestEducation,
+      };
       const res = await fetch("/api/mentors", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(mentorForm),
+        body: JSON.stringify(mentorPayload),
       });
       let data: any = {};
       const contentType = res.headers.get("content-type");
@@ -297,7 +335,8 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
           company: "",
           jobTitle: "",
           yearsOfExperience: "",
-          education: "",
+          highestEducation: "",
+          education: [],
           expertise: "",
           linkedin: "",
           about: "",
@@ -520,10 +559,10 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
             </div>
             <div className="grid md:grid-cols-2 gap-4">
               <Input
-                placeholder="Educational Qualifications"
+                placeholder="Highest Educational Qualification"
                 className="rounded-xl border-s2p-lavender/50 focus:border-s2p-primary transition-colors"
-                name="education"
-                value={mentorForm.education}
+                name="highestEducation"
+                value={mentorForm.highestEducation}
                 onChange={handleMentorChange}
               />
               <Input
@@ -675,48 +714,167 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
   };
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(val) => {
-        if (!val) onClose();
-      }}
-    >
-      <DialogContent className="max-w-2xl w-[90vw] h-fit max-h-[95vh] bg-gradient-to-br from-s2p-pale to-white border-s2p-lavender/30 rounded-3xl p-4 md:p-6">
-        <DialogHeader className="text-center pb-4">
-          <DialogTitle className="text-2xl md:text-3xl font-bold text-s2p-dark-plum mb-1">
-            Join the S2P Community
-          </DialogTitle>
-          <p className="text-base text-gray-600">
-            Take the first step towards transforming your future
-          </p>
-        </DialogHeader>
-
-        {/* Tab Selection */}
-        <div className="flex justify-center mb-4">
-          <div className="bg-s2p-pale rounded-xl p-1 inline-flex shadow-inner">
-            {tabs.map((tab) => (
-              <Button
-                key={tab}
-                variant={activeTab === tab ? "default" : "ghost"}
-                onClick={() => setActiveTab(tab)}
-                className={`px-3 md:px-4 py-2 rounded-lg transition-all duration-300 flex items-center gap-1 text-sm ${
-                  activeTab === tab
-                    ? "bg-s2p-primary text-white shadow-lg"
-                    : "text-s2p-primary hover:bg-s2p-lavender/50"
-                }`}
-              >
-                {getTabIcon(tab)}
-                <span className="hidden sm:inline">{`Join as `}</span>
-                {tab}
-              </Button>
-            ))}
-          </div>
-        </div>
-
-        {/* Form */}
-        <div className="px-2">{renderForm()}</div>
-      </DialogContent>
-    </Dialog>
+    <>
+      {/* Show OTP dialog if needed, otherwise show JoinUs dialog */}
+      {showOtpDialog ? (
+        <>
+          {/* Hide JoinUs Dialog when OTP dialog is shown */}
+          <OtpDialog
+            email={activeTab === "Mentor" ? mentorForm.email : studentForm.email}
+            otpValue={otpValue}
+            otpError={otpError}
+            otpSuccess={otpSuccess}
+            otpLoading={otpLoading}
+            onOtpChange={e => setOtpValue(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            onOtpSubmit={async (e) => {
+              e.preventDefault();
+              setOtpError("");
+              setOtpSuccess("");
+              setOtpLoading(true);
+              try {
+                let endpoint = "";
+                let email = "";
+                let password = "";
+                let redirectPath = "";
+                if (activeTab === "Mentor") {
+                  endpoint = "/api/mentors/verify-otp";
+                  email = mentorForm.email;
+                  password = mentorForm.password;
+                  redirectPath = "/mentor";
+                } else {
+                  endpoint = "/api/students/verify-otp";
+                  email = studentForm.email;
+                  password = studentForm.password;
+                  redirectPath = "/student";
+                }
+                const res = await fetch(endpoint, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ email, otp: otpValue }),
+                });
+                const data = await res.json();
+                if (res.ok) {
+                  setOtpSuccess("verified");
+                  if (activeTab === "Student") {
+                    // Automatically log in the user after successful verification
+                    const loginPayload = { email, password };
+                    const loginRes = await fetch("/api/login", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify(loginPayload),
+                    });
+                    const loginData = await loginRes.json();
+                    if (loginRes.ok) {
+                      setUser(loginData.user || loginData);
+                      setShowOtpDialog(false);
+                      setStudentForm({
+                        fullName: "",
+                        email: "",
+                        phone: "",
+                        password: "",
+                        university: "",
+                        course: "",
+                        field: "",
+                        graduationYear: "",
+                        goals: "",
+                      });
+                      setOtpValue("");
+                      // Redirect to student dashboard/profile
+                      window.location.href = redirectPath;
+                    } else {
+                      setOtpError(loginData.error || "Login failed after registration. Please try logging in manually.");
+                    }
+                  } else {
+                    // Mentor: just close OTP dialog and show approval pending message
+                    setShowOtpDialog(false);
+                    setMentorSuccess("Email verification successful. Wait for the admin to approve your request to join the S2P community as a mentor. You will be notified.");
+                    setOtpValue("");
+                  }
+                } else {
+                  setOtpError(data.error || "Invalid OTP. Please try again.");
+                }
+              } catch (err) {
+                setOtpError("Network error. Please try again later.");
+              } finally {
+                setOtpLoading(false);
+              }
+            }}
+            onResend={async () => {
+              setOtpError("");
+              setOtpSuccess("");
+              setOtpLoading(true);
+              try {
+                let endpoint = "";
+                let email = "";
+                if (activeTab === "Mentor") {
+                  endpoint = "/api/mentors/resend-otp";
+                  email = mentorForm.email;
+                } else {
+                  endpoint = "/api/students/resend-otp";
+                  email = studentForm.email;
+                }
+                const res = await fetch(endpoint, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ email }),
+                });
+                const data = await res.json();
+                if (res.ok) {
+                  setOtpSuccess(data.message || "A new OTP has been sent to your email.");
+                } else {
+                  setOtpError(data.error || "Failed to resend OTP. Please try again.");
+                }
+              } catch (err) {
+                setOtpError("Network error. Please try again later.");
+              } finally {
+                setOtpLoading(false);
+              }
+            }}
+          />
+        </>
+      ) : (
+        <Dialog
+          open={open}
+          onOpenChange={(val) => {
+            if (!val) onClose();
+          }}
+        >
+          <DialogContent className="max-w-2xl w-[90vw] h-fit max-h-[95vh] bg-gradient-to-br from-s2p-pale to-white border-s2p-lavender/30 rounded-3xl p-4 md:p-6">
+            <DialogHeader className="text-center pb-4">
+              <DialogTitle className="text-2xl md:text-3xl font-bold text-s2p-dark-plum mb-1">
+                Join the S2P Community
+              </DialogTitle>
+              <p className="text-base text-gray-600">
+                Take the first step towards transforming your future
+              </p>
+            </DialogHeader>
+            {/* Tab Selection */}
+            <div className="flex justify-center mb-4">
+              <div className="bg-s2p-pale rounded-xl p-1 inline-flex shadow-inner">
+                {tabs.map((tab) => (
+                  <Button
+                    key={tab}
+                    variant={activeTab === tab ? "default" : "ghost"}
+                    onClick={() => setActiveTab(tab)}
+                    className={`px-3 md:px-4 py-2 rounded-lg transition-all duration-300 flex items-center gap-1 text-sm ${
+                      activeTab === tab
+                        ? "bg-s2p-primary text-white shadow-lg"
+                        : "text-s2p-primary hover:bg-s2p-lavender/50"
+                    }`}
+                  >
+                    {getTabIcon(tab)}
+                    <span className="hidden sm:inline">{`Join as `}</span>
+                    {tab}
+                  </Button>
+                ))}
+              </div>
+            </div>
+            {/* Form */}
+            <div className="px-2">{renderForm()}</div>
+          </DialogContent>
+        </Dialog>
+      )}
+    </>
   );
 };
 

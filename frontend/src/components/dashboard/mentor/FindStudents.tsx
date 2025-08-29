@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { useUser } from "@/context/UserContext";
 
 const FindStudents = () => {
+  const { showAlert } = useGlobalAlert();
   const [searchTerm, setSearchTerm] = useState("");
   const [students, setStudents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -74,7 +75,6 @@ const FindStudents = () => {
     const studentEmail = student.email;
     console.log("mentorId:", mentorId, "studentEmail:", studentEmail);
     if (!mentorId || !studentEmail) {
-      const { showAlert } = useGlobalAlert();
       showAlert(
         "Mentor or student email missing. Please wait for data to load."
       );

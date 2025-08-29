@@ -25,6 +25,7 @@ const ResumeSection: React.FC<ResumeSectionProps> = ({
   resumeData,
   onUpdateResume,
 }) => {
+  const { showAlert } = useGlobalAlert();
   // Local state for links
   const [uploadType, setUploadType] = useState<"file" | "link">("file");
   const [linkInput, setLinkInput] = useState("");
@@ -51,7 +52,6 @@ const ResumeSection: React.FC<ResumeSectionProps> = ({
     try {
       await onUpdateResume({ type: "remove" });
     } catch (err) {
-      const { showAlert } = useGlobalAlert();
       showAlert("Failed to remove resume.");
     }
   };
@@ -61,7 +61,6 @@ const ResumeSection: React.FC<ResumeSectionProps> = ({
     if (file && file.type === "application/pdf") {
       onUpdateResume({ type: "file", file: file, fileName: file.name });
     } else {
-      const { showAlert } = useGlobalAlert();
       showAlert("Please upload a valid PDF file.");
     }
   };
@@ -77,7 +76,6 @@ const ResumeSection: React.FC<ResumeSectionProps> = ({
       setLinks((prev) => ({ ...prev, linkedin: val }));
       onUpdateResume({ type: "link", content: val, linkType: "linkedin" });
     } else {
-      const { showAlert } = useGlobalAlert();
       showAlert("Only GitHub or LinkedIn links are allowed.");
       return;
     }

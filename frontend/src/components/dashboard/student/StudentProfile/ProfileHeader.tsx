@@ -40,6 +40,7 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   profileData,
   onUpdateProfile,
 }) => {
+  const { showAlert } = useGlobalAlert();
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState(profileData);
   const [newArea, setNewArea] = useState("");
@@ -89,12 +90,9 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
         });
         setIsEditing(false);
       } else {
-        // Optionally handle error
-        const { showAlert } = useGlobalAlert();
         showAlert("Failed to update profile");
       }
     } catch (err) {
-      const { showAlert } = useGlobalAlert();
       showAlert("Error updating profile");
     }
   };

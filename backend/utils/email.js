@@ -44,4 +44,26 @@ async function sendWelcomeEmail(userEmail, userName) {
   });
 }
 
-module.exports = { sendOtpEmail, sendWelcomeEmail };
+async function sendMentorVerificationEmail(userEmail, userName) {
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: process.env.EMAIL_USER,
+      pass: process.env.EMAIL_PASS,
+    },
+  });
+
+  await transporter.sendMail({
+    from: `S2P Community <${process.env.EMAIL_USER}>`,
+    to: userEmail,
+    subject: "S2P Mentor Email Verification Successful",
+    html: `
+      <h2>Welcome to the S2P Community, ${userName || "Mentor"}!</h2>
+      <p>Your email has been successfully verified.</p>
+      <p>Your application is now pending admin approval. You will be notified once your request to join as a mentor is approved.</p>
+      <p>Thank you for your interest in mentoring with S2P!</p>
+    `,
+  });
+}
+
+module.exports = { sendOtpEmail, sendWelcomeEmail, sendMentorVerificationEmail };

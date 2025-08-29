@@ -37,6 +37,7 @@ const ConfirmModal = ({
 };
 
 const MentorEvents = () => {
+  const { showAlert } = useGlobalAlert();
   const { user } = useUser();
   const [activeEvents, setActiveEvents] = useState([]);
   const [pendingEvents, setPendingEvents] = useState([]);
@@ -188,10 +189,7 @@ const MentorEvents = () => {
         );
         setConfirmModal({ open: false, type: null, event: null, error: "" });
       } catch {
-        setConfirmModal((prev) => ({
-          ...prev,
-          error: "Failed to delete event. Please try again.",
-        }));
+        showAlert("Failed to delete event. Please try again.");
       }
     } else if (confirmModal.type === "complete") {
       try {
@@ -216,10 +214,7 @@ const MentorEvents = () => {
         ]);
         setConfirmModal({ open: false, type: null, event: null, error: "" });
       } catch {
-        setConfirmModal((prev) => ({
-          ...prev,
-          error: "Failed to mark event as completed.",
-        }));
+        showAlert("Failed to mark event as completed.");
       }
     } else if (confirmModal.type === "cancel") {
       try {
@@ -244,10 +239,7 @@ const MentorEvents = () => {
         ]);
         setConfirmModal({ open: false, type: null, event: null, error: "" });
       } catch {
-        setConfirmModal((prev) => ({
-          ...prev,
-          error: "Failed to cancel event.",
-        }));
+        showAlert("Failed to cancel event.");
       }
     } else if (confirmModal.type === "reactivate") {
       try {
@@ -272,10 +264,7 @@ const MentorEvents = () => {
         ]);
         setConfirmModal({ open: false, type: null, event: null, error: "" });
       } catch {
-        setConfirmModal((prev) => ({
-          ...prev,
-          error: "Failed to reactivate event.",
-        }));
+        showAlert("Failed to reactivate event.");
       }
     }
   };
@@ -514,7 +503,6 @@ const MentorEvents = () => {
                   // eslint-disable-next-line no-console
                   console.error("Backend error:", errJson);
                 } catch {}
-                const { showAlert } = useGlobalAlert();
                 showAlert(msg);
                 return;
               }
@@ -538,7 +526,6 @@ const MentorEvents = () => {
                 mentorEvents.filter((ev) => ev.status === "rejected")
               );
             } catch (err) {
-              const { showAlert } = useGlobalAlert();
               showAlert("Failed to update event. Please try again.");
             } finally {
               setEditModalOpen(false);
@@ -930,7 +917,6 @@ const MentorEvents = () => {
                               { ...event, status: "pending approval" },
                             ]);
                           } catch {
-                            const { showAlert } = useGlobalAlert();
                             showAlert("Failed to resubmit event.");
                           }
                         }}

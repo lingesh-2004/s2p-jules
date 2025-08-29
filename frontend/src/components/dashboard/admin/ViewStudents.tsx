@@ -25,6 +25,7 @@ interface Student {
 }
 
 const ViewStudents = () => {
+  const { showAlert } = useGlobalAlert();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("Active"); // Default status filter
   const [students, setStudents] = useState<Student[]>([]);
@@ -283,7 +284,6 @@ const ViewStudents = () => {
                       );
                       setShowRemove(false);
                     } catch {
-                      const { showAlert } = useGlobalAlert();
                       showAlert("Failed to set user inactive.");
                     } finally {
                       setRemoving(false);

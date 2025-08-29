@@ -7,6 +7,7 @@ import EditEventModal from "./EditEventModal";
 import { UserContext } from "@/context/UserContext";
 
 const AllEvents = () => {
+  const { showAlert } = useGlobalAlert();
   const { user } = useContext(UserContext);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -106,7 +107,6 @@ const AllEvents = () => {
       setEditModalOpen(false);
       setSelectedEvent(null);
     } catch (err) {
-      const { showAlert } = useGlobalAlert();
       showAlert(err.message || "Error updating event");
     }
   };
@@ -125,7 +125,6 @@ const AllEvents = () => {
         )
       );
     } catch (err) {
-      const { showAlert } = useGlobalAlert();
       showAlert(err.message || "Error cancelling event");
     }
   };
@@ -144,7 +143,6 @@ const AllEvents = () => {
         )
       );
     } catch (err) {
-      const { showAlert } = useGlobalAlert();
       showAlert(err.message || "Error marking event as completed");
     }
   };
@@ -163,7 +161,6 @@ const AllEvents = () => {
         )
       );
     } catch (err) {
-      const { showAlert } = useGlobalAlert();
       showAlert(err.message || "Error activating event");
     }
   };
