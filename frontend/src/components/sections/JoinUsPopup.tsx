@@ -585,12 +585,12 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
               onChange={handleMentorChange}
             />
             {mentorError && (
-              <div className="text-red-600 font-medium text-center bg-red-50 p-3 rounded-lg">
+              <div className="w-full text-red-600 font-medium text-center bg-red-50 p-3 rounded-lg mx-auto">
                 {mentorError}
               </div>
             )}
             {mentorSuccess && (
-              <div className="text-green-600 font-medium text-center bg-green-50 p-3 rounded-lg">
+              <div className="w-full text-green-600 font-medium text-center bg-green-50 p-3 rounded-lg mx-auto">
                 {mentorSuccess}
               </div>
             )}
