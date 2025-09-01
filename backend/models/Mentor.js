@@ -44,26 +44,22 @@ const MentorSchema = new mongoose.Schema({
   highestEducation: { type: String },
   certificates: [
     {
-      id: String,
-      title: String,
-      issuer: String,
-      issueDate: String,
-      credentialId: String,
-      verificationUrl: String,
-      imageUrl: String,
-      type: String,
+      id: { type: String },
+      title: { type: String },
+      imageUrl: { type: String },
+      type: { type: String },
     },
   ],
   professionalHighlights: [
     {
-      id: String,
-      title: String,
-      description: String,
-      date: String,
-      type: String,
-      images: [String],
-      tags: [String],
-      link: String,
+      id: { type: String },
+      title: { type: String },
+      description: { type: String },
+      date: { type: String },
+      type: { type: String },
+      images: [{ type: String }],
+      tags: [{ type: String }],
+      link: { type: String },
     },
   ],
   linkedinUrl: { type: String },
@@ -83,5 +79,13 @@ const MentorSchema = new mongoose.Schema({
 
 // Keep name and fullName in sync
 
-
 module.exports = mongoose.model("Mentor", MentorSchema);
+MentorSchema.pre("save", function (next) {
+  if (this.fullName && !this.name) {
+    this.name = this.fullName;
+  }
+  if (this.name && !this.fullName) {
+    this.fullName = this.name;
+  }
+  next();
+});

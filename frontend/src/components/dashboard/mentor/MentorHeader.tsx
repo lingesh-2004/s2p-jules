@@ -120,12 +120,20 @@ const MentorHeader = () => {
                 title="Profile"
               >
                 <Avatar>
-                  <AvatarFallback className="bg-[#3B0060] text-white">
-                    {user?.name?.[0]?.toUpperCase() ||
-                      user?.email?.[0]?.toUpperCase() || (
-                        <User className="w-6 h-6" />
-                      )}
-                  </AvatarFallback>
+                  {user?.profileImage ? (
+                    <img
+                      src={user.profileImage}
+                      alt="Profile"
+                      className="w-10 h-10 rounded-full object-cover"
+                    />
+                  ) : (
+                    <AvatarFallback className="bg-[#3B0060] text-white">
+                      {user?.name?.[0]?.toUpperCase() ||
+                        user?.email?.[0]?.toUpperCase() || (
+                          <User className="w-6 h-6" />
+                        )}
+                    </AvatarFallback>
+                  )}
                 </Avatar>
               </button>
             </span>

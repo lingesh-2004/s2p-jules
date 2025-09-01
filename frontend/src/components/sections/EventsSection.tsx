@@ -1,5 +1,5 @@
-import { useEffect, useState, useContext } from "react";
 import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
+import { useEffect, useState, useContext } from "react";
 import { Calendar } from "lucide-react";
 import { useNavigate, useInRouterContext } from "react-router-dom";
 import { UserContext } from "@/context/UserContext";
@@ -55,12 +55,14 @@ const EventsSection = () => {
           : [];
         // Filter for upcoming events only
         const now = new Date();
-        const upcoming = mapped.filter(ev => {
+        const upcoming = mapped.filter((ev) => {
           const eventDate = new Date(ev.date);
           return eventDate >= now;
         });
         // Sort by date ascending
-  upcoming.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        upcoming.sort(
+          (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
+        );
         // Only keep the first 3
         setEvents(upcoming.slice(0, 3));
       })
@@ -73,7 +75,9 @@ const EventsSection = () => {
     console.log("[EventsSection] Register button clicked", user);
     // 1. Check if user is logged in
     if (!user || !user._id) {
-      showAlert("Please login to your s2p student account before registering for this event.");
+      showAlert(
+        "Please login to your s2p student account before registering for this event."
+      );
       return;
     }
     // 2. Check if user is a student
@@ -81,8 +85,14 @@ const EventsSection = () => {
       showAlert("Only students can register for events.");
       return;
     }
-    // If student, hard redirect to student explore-events page for registration
-    window.location.href = "/student/explore-events";
+    // Show confirmation modal before registration
+    showAlert("Do you want to register for this event?", {
+      onConfirm: () => {
+        window.location.href = "/student/explore-events";
+      },
+      confirmText: "Register",
+      cancelText: "Cancel",
+    });
   };
 
   const handleJoinClick = (e: React.MouseEvent) => {
@@ -175,7 +185,7 @@ const EventsSection = () => {
             </div>
           ))}
         </div>
-  {/* ...existing code... */}
+        {/* ...existing code... */}
       </div>
       {/* More arrow button to Events page (only if not logged in) */}
       {!user && (

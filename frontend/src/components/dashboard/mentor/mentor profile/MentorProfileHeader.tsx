@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { ProfessionalExperience } from "@/types/mentor";
 import {
   Camera,
   Edit3,
@@ -17,24 +18,283 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 // Removed profileBanner import
 import { MentorData, MentorshipArea } from "@/types/mentor";
+import { useUser } from "@/context/UserContext";
 
 interface MentorProfileHeaderProps {
   mentorData: MentorData;
   onUpdateMentor: (data: MentorData) => void;
+  viewOnly?: boolean;
 }
 
 const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
   mentorData,
   onUpdateMentor,
+  viewOnly = false,
 }) => {
+  const { setUser } = useUser();
+  // Save all profile edits
+  const handleSave = async () => {
+    if (editData.email) {
+      const backendData = {
+        fullName: editData.name,
+        email: editData.email,
+        phone: editData.phone,
+        designation: editData.designation,
+        institution: editData.institution,
+        yearsOfExperience: editData.yearsOfExperience,
+        bio: editData.bio,
+        expertise: editData.expertise,
+        mentorshipAreas: editData.mentorshipAreas,
+        linkedinUrl: editData.linkedinUrl,
+        calendlyUrl: editData.calendlyUrl,
+        hourlyRate: editData.hourlyRate,
+        currency: editData.currency,
+        languages: editData.languages,
+        location: editData.location,
+        timeZone: editData.timeZone,
+        profileImage: editData.profileImage,
+        bannerImage: editData.bannerImage,
+        professionalExperience: editData.professionalExperience,
+      };
+      await fetch(
+        `/api/mentors/by-email/${encodeURIComponent(editData.email)}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(backendData),
+        }
+      );
+      // Fetch latest data from backend and update parent state
+      const res = await fetch(
+        `/api/mentors/by-email/${encodeURIComponent(editData.email)}`
+      );
+      if (res.ok) {
+        const latest = await res.json();
+        onUpdateMentor({
+          name: latest.fullName || "",
+          email: latest.email || "",
+          phone: latest.phone || "",
+          designation: latest.designation || latest.jobTitle || "",
+          institution: latest.institution || latest.company || "",
+          yearsOfExperience: Number(latest.yearsOfExperience) || 0,
+          bio: latest.bio || latest.about || "",
+          expertise: Array.isArray(latest.expertise)
+            ? latest.expertise
+            : latest.expertise
+            ? [latest.expertise]
+            : [],
+          mentorshipAreas: Array.isArray(latest.mentorshipAreas)
+            ? latest.mentorshipAreas
+            : [],
+          linkedinUrl: latest.linkedinUrl || latest.linkedin || "",
+          calendlyUrl: latest.calendlyUrl || "",
+          hourlyRate: latest.hourlyRate || 0,
+          currency: latest.currency || "USD",
+          languages: latest.languages
+            ? Array.isArray(latest.languages)
+              ? latest.languages
+              : [latest.languages]
+            : [],
+          location: latest.location || "",
+          timeZone: latest.timeZone || "",
+          profileImage: latest.profileImage || "",
+          bannerImage: latest.bannerImage || "",
+          professionalExperience: Array.isArray(latest.professionalExperience)
+            ? latest.professionalExperience
+            : [],
+        });
+        // Also update user context so login avatar updates
+        setUser((prev) => {
+          console.log(
+            "MentorProfileHeader: setUser called with profileImage:",
+            latest.profileImage
+          );
+          return prev
+            ? { ...prev, profileImage: latest.profileImage || "" }
+            : prev;
+        });
+      }
+    }
+    setIsEditing(false);
+  };
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState(mentorData);
+  // Always sync local editData with parent mentorData when it changes
+  React.useEffect(() => {
+    setEditData(mentorData);
+  }, [mentorData]);
   const [newExpertise, setNewExpertise] = useState("");
   const [newMentorshipArea, setNewMentorshipArea] = useState("");
+  const [uploading, setUploading] = useState(false);
+  // Professional Experience state
+  const [expEditIndex, setExpEditIndex] = useState<number | null>(null);
+  const [expForm, setExpForm] = useState<ProfessionalExperience>({
+    id: "",
+    position: "",
+    company: "",
+    startDate: "",
+    endDate: "",
+    current: false,
+    responsibilities: [],
+    achievements: [],
+  });
 
-  const handleSave = () => {
-    onUpdateMentor(editData);
-    setIsEditing(false);
+  // Handle profile image upload
+  const handleProfileImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+      const imageData = reader.result as string;
+      setEditData((prev) => ({
+        ...prev,
+        profileImage: imageData,
+      }));
+      // Persist to backend
+      if (editData.email) {
+        await fetch(
+          `/api/mentors/by-email/${encodeURIComponent(editData.email)}`,
+          {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ profileImage: imageData }),
+          }
+        );
+        // Fetch latest data and update parent state
+        const res = await fetch(
+          `/api/mentors/by-email/${encodeURIComponent(editData.email)}`
+        );
+        if (res.ok) {
+          const latest = await res.json();
+          onUpdateMentor({
+            ...editData,
+            profileImage: latest.profileImage || imageData,
+          });
+        }
+      }
+      setUploading(false);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Always prefill expForm with latest mentorData when editing
+  React.useEffect(() => {
+    if (
+      expEditIndex !== null &&
+      mentorData.professionalExperience &&
+      mentorData.professionalExperience[expEditIndex]
+    ) {
+      const exp = mentorData.professionalExperience[expEditIndex];
+      setExpForm({
+        ...exp,
+        responsibilities: Array.isArray(exp.responsibilities)
+          ? exp.responsibilities
+          : typeof exp.responsibilities === "string"
+          ? (exp.responsibilities as string).split(",")
+          : [],
+        achievements: Array.isArray(exp.achievements)
+          ? exp.achievements
+          : typeof exp.achievements === "string"
+          ? (exp.achievements as string).split(",")
+          : [],
+      });
+    }
+  }, [expEditIndex, mentorData.professionalExperience]);
+
+  // Always prefill expForm when editing an experience
+  React.useEffect(() => {
+    if (
+      expEditIndex !== null &&
+      mentorData.professionalExperience &&
+      mentorData.professionalExperience[expEditIndex]
+    ) {
+      const exp = mentorData.professionalExperience[expEditIndex];
+      setExpForm({
+        ...exp,
+        responsibilities: Array.isArray(exp.responsibilities)
+          ? exp.responsibilities
+          : typeof exp.responsibilities === "string"
+          ? (exp.responsibilities as string).split(",")
+          : [],
+        achievements: Array.isArray(exp.achievements)
+          ? exp.achievements
+          : typeof exp.achievements === "string"
+          ? (exp.achievements as string).split(",")
+          : [],
+      });
+    }
+  }, [expEditIndex, mentorData.professionalExperience]);
+
+  // Add new experience
+  const handleAddExperience = async () => {
+    const newExp = { ...expForm, id: Date.now().toString() };
+    const updated = {
+      ...editData,
+      professionalExperience: [
+        ...(editData.professionalExperience || []),
+        newExp,
+      ],
+    };
+    setEditData(updated);
+    // Update backend
+    await fetch(`/api/mentors/by-email/${encodeURIComponent(editData.email)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        professionalExperience: updated.professionalExperience,
+      }),
+    });
+    // Reset form after backend update
+    setExpForm({
+      id: "",
+      position: "",
+      company: "",
+      startDate: "",
+      endDate: "",
+      current: false,
+      responsibilities: [],
+      achievements: [],
+    });
+    setExpEditIndex(null);
+  };
+
+  // Edit existing experience
+  const handleEditExperience = async () => {
+    if (expEditIndex === null) return;
+    const updatedList = [...(editData.professionalExperience || [])];
+    updatedList[expEditIndex] = { ...expForm };
+    const updated = {
+      ...editData,
+      professionalExperience: updatedList,
+    };
+    setEditData(updated);
+    // Update backend with the full updated professionalExperience array
+    await fetch(`/api/mentors/by-email/${encodeURIComponent(editData.email)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        professionalExperience: updated.professionalExperience,
+      }),
+    });
+    // Reset form after backend update
+    setExpEditIndex(null);
+    setExpForm({
+      id: "",
+      position: "",
+      company: "",
+      startDate: "",
+      endDate: "",
+      current: false,
+      responsibilities: [],
+      achievements: [],
+    });
+  };
+
+  // Prefill form for editing
+  const startEditExperience = (index: number) => {
+    setExpEditIndex(index);
+    setExpForm(editData.professionalExperience[index]);
   };
 
   const addExpertise = () => {
@@ -93,21 +353,33 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
         <div className="absolute -bottom-16 left-6">
           <div className="relative">
             <div className="w-32 h-32 rounded-full bg-background shadow-strong overflow-hidden border-4 border-background">
-              {mentorData.profileImage ? (
+              {editData.profileImage ? (
                 <img
-                  src={mentorData.profileImage}
+                  src={editData.profileImage}
                   alt="Profile"
                   className="w-full h-full object-cover"
                 />
               ) : (
                 <div className="w-full h-full gradient-secondary flex items-center justify-center text-2xl font-bold text-primary">
-                  {mentorData.name.charAt(0)}
+                  {editData.name.charAt(0)}
                 </div>
               )}
             </div>
-            <button className="absolute bottom-2 right-2 bg-primary text-primary-foreground rounded-full p-2 shadow-medium hover:bg-primary/90 transition-colors">
+            <label className="absolute bottom-2 right-2 bg-primary text-primary-foreground rounded-full p-2 shadow-medium hover:bg-primary/90 transition-colors cursor-pointer">
               <Camera className="w-4 h-4" />
-            </button>
+              <input
+                type="file"
+                accept="image/png, image/jpeg, image/jpg"
+                style={{ display: "none" }}
+                onChange={handleProfileImageChange}
+                disabled={uploading}
+              />
+            </label>
+            {uploading && (
+              <div className="absolute bottom-2 left-2 text-xs bg-background px-2 py-1 rounded shadow">
+                Uploading...
+              </div>
+            )}
           </div>
         </div>
 
@@ -115,9 +387,9 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
         <div className="absolute top-4 right-4 flex gap-2">
           <Badge
             variant="secondary"
-            className="bg-primary/10 text-primary border-primary/20"
+            className="bg-amber-100 text-amber-800 border-amber-200"
           >
-            <Award className="w-3 h-3 mr-1" />
+            <Award className="w-3 h-3 mr-1 text-amber-500" />
             Verified Mentor
           </Badge>
           {mentorData.yearsOfExperience >= 10 && (
@@ -131,20 +403,130 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
           )}
         </div>
 
-        <Button
-          onClick={() => setIsEditing(!isEditing)}
-          className="absolute bottom-4 right-4 bg-background/90 text-foreground hover:bg-background shadow-medium"
-          size="sm"
-        >
-          <Edit3 className="w-4 h-4 mr-2" />
-          {isEditing ? "Cancel" : "Edit Profile"}
-        </Button>
+        {!viewOnly && (
+          <Button
+            onClick={() => setIsEditing(!isEditing)}
+            className="absolute bottom-4 right-4 bg-background/90 text-foreground hover:bg-background shadow-medium"
+            size="sm"
+          >
+            <Edit3 className="w-4 h-4 mr-2" />
+            {isEditing ? "Cancel" : "Edit Profile"}
+          </Button>
+        )}
       </div>
 
       {/* Profile Content */}
       <div className="pt-20">
         {isEditing ? (
           <div className="space-y-6">
+            {/* Professional Experience Section */}
+            <div>
+              <h3 className="font-semibold text-foreground mb-2">
+                Professional Experience
+              </h3>
+              {(editData.professionalExperience || []).map((exp, idx) => (
+                <div key={exp.id} className="mb-2 p-2 border rounded">
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <span className="font-bold">{exp.position}</span> at{" "}
+                      <span>{exp.company}</span>
+                      <span className="ml-2 text-xs text-muted-foreground">
+                        {exp.startDate} -{" "}
+                        {exp.current ? "Present" : exp.endDate}
+                      </span>
+                    </div>
+                    <Button size="sm" onClick={() => startEditExperience(idx)}>
+                      Edit
+                    </Button>
+                  </div>
+                  <div className="text-sm">
+                    Responsibilities: {exp.responsibilities.join(", ")}
+                  </div>
+                  {exp.achievements?.length > 0 && (
+                    <div className="text-xs">
+                      Achievements: {exp.achievements.join(", ")}
+                    </div>
+                  )}
+                </div>
+              ))}
+              {/* Add/Edit Form */}
+              <div className="mt-4 p-2 border rounded">
+                <input
+                  className="profile-input mb-2"
+                  placeholder="Position"
+                  value={expForm.position}
+                  onChange={(e) =>
+                    setExpForm({ ...expForm, position: e.target.value })
+                  }
+                />
+                <input
+                  className="profile-input mb-2"
+                  placeholder="Company"
+                  value={expForm.company}
+                  onChange={(e) =>
+                    setExpForm({ ...expForm, company: e.target.value })
+                  }
+                />
+                <input
+                  className="profile-input mb-2"
+                  placeholder="Start Date"
+                  value={expForm.startDate}
+                  onChange={(e) =>
+                    setExpForm({ ...expForm, startDate: e.target.value })
+                  }
+                />
+                <input
+                  className="profile-input mb-2"
+                  placeholder="End Date"
+                  value={expForm.endDate}
+                  onChange={(e) =>
+                    setExpForm({ ...expForm, endDate: e.target.value })
+                  }
+                  disabled={expForm.current}
+                />
+                <label className="flex items-center mb-2">
+                  <input
+                    type="checkbox"
+                    checked={expForm.current}
+                    onChange={(e) =>
+                      setExpForm({ ...expForm, current: e.target.checked })
+                    }
+                  />
+                  <span className="ml-2">Current</span>
+                </label>
+                <input
+                  className="profile-input mb-2"
+                  placeholder="Responsibilities (comma separated)"
+                  value={expForm.responsibilities.join(", ")}
+                  onChange={(e) =>
+                    setExpForm({
+                      ...expForm,
+                      responsibilities: e.target.value.split(","),
+                    })
+                  }
+                />
+                <input
+                  className="profile-input mb-2"
+                  placeholder="Achievements (comma separated)"
+                  value={expForm.achievements?.join(", ") || ""}
+                  onChange={(e) =>
+                    setExpForm({
+                      ...expForm,
+                      achievements: e.target.value.split(","),
+                    })
+                  }
+                />
+                {expEditIndex === null ? (
+                  <Button onClick={handleAddExperience} className="mt-2">
+                    Add Experience
+                  </Button>
+                ) : (
+                  <Button onClick={handleEditExperience} className="mt-2">
+                    Save Edit
+                  </Button>
+                )}
+              </div>
+            </div>
             <input
               value={editData.name}
               onChange={(e) =>
@@ -305,43 +687,37 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
         ) : (
           <div>
             <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
-              <div>
+              <div className="w-full">
                 <h1 className="text-3xl font-bold text-foreground mb-2">
                   {mentorData.name}
                 </h1>
-                <p className="text-xl text-primary font-semibold">
-                  {mentorData.designation}
-                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2">
+                  <p className="text-xl text-primary font-semibold">
+                    {mentorData.designation}
+                  </p>
+                  <p className="text-base text-muted-foreground">
+                    {mentorData.institution}
+                  </p>
+                  <p className="text-base text-muted-foreground">
+                    {mentorData.yearsOfExperience}+ years experience
+                  </p>
+                  <p className="text-base text-muted-foreground">
+                    <Mail className="inline w-4 h-4 mr-1" />
+                    {mentorData.email}
+                  </p>
+                  {mentorData.phone && (
+                    <p className="text-base text-muted-foreground">
+                      <Phone className="inline w-4 h-4 mr-1" />
+                      {mentorData.phone}
+                    </p>
+                  )}
+                </div>
               </div>
               <div className="mt-4 md:mt-0 text-right">
                 <div className="text-2xl font-bold text-primary">
                   {mentorData.hourlyRate && `$${mentorData.hourlyRate}/hr`}
                 </div>
-                <div className="text-sm text-muted-foreground">
-                  {mentorData.yearsOfExperience}+ years experience
-                </div>
               </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-muted-foreground mb-6">
-              <div className="flex items-center gap-2">
-                <Building className="w-4 h-4" />
-                <span>{mentorData.institution}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4" />
-                <span>{mentorData.location}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4" />
-                <span>{mentorData.email}</span>
-              </div>
-              {mentorData.phone && (
-                <div className="flex items-center gap-2">
-                  <Phone className="w-4 h-4" />
-                  <span>{mentorData.phone}</span>
-                </div>
-              )}
             </div>
 
             {mentorData.expertise.length > 0 && (
@@ -384,14 +760,44 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
 
             {mentorData.bio && (
               <div className="mb-6">
-                <h3 className="font-semibold text-foreground mb-3">
-                  About & Mentoring Philosophy
-                </h3>
+                <h3 className="font-semibold text-foreground mb-3">About</h3>
                 <p className="text-muted-foreground leading-relaxed">
                   {mentorData.bio}
                 </p>
               </div>
             )}
+
+            {mentorData.professionalHighlights &&
+              mentorData.professionalHighlights.length > 0 && (
+                <div className="mb-6">
+                  <h3 className="font-semibold text-foreground mb-3">
+                    Professional Highlights
+                  </h3>
+                  <div className="space-y-2">
+                    {mentorData.professionalHighlights.map((highlight) => (
+                      <div
+                        key={highlight.id}
+                        className="flex flex-col md:flex-row md:items-center md:gap-4"
+                      >
+                        <span className="font-medium text-primary">
+                          {highlight.title}
+                        </span>
+                        <span className="text-muted-foreground">
+                          {highlight.description}
+                        </span>
+                        <span className="text-muted-foreground">
+                          {highlight.date}
+                        </span>
+                        {highlight.tags && highlight.tags.length > 0 && (
+                          <span className="text-muted-foreground">
+                            Tags: {highlight.tags.join(", ")}
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
             {(mentorData.linkedinUrl || mentorData.calendlyUrl) && (
               <div className="flex gap-4 pt-4 border-t">

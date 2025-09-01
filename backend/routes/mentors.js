@@ -46,6 +46,7 @@ router.get("/by-email/:email", async (req, res) => {
     if (!mentor) return res.status(404).json({ error: "Mentor not found" });
     res.json(mentor);
   } catch (error) {
+    console.error("GET /mentors/by-email/:email error:", error);
     res.status(500).json({ error: "Failed to fetch mentor" });
   }
 });
@@ -56,12 +57,13 @@ router.put("/by-email/:email", async (req, res) => {
     const update = req.body;
     const mentor = await Mentor.findOneAndUpdate(
       { email: req.params.email },
-      update,
+      { $set: update },
       { new: true, runValidators: true }
     );
     if (!mentor) return res.status(404).json({ error: "Mentor not found" });
     res.json(mentor);
   } catch (error) {
+    console.error("PUT /mentors/by-email/:email error:", error);
     res.status(500).json({ error: "Failed to update mentor" });
   }
 });
