@@ -5,24 +5,47 @@ import { Textarea } from "@/components/ui/textarea";
 
 const MentorEventEditModal = ({ event, open, onClose, onSave }) => {
   const [form, setForm] = useState({ ...event });
+  // Duration fields
+  const [durationMonths, setDurationMonths] = useState(event?.duration?.months || "");
+  const [durationWeeks, setDurationWeeks] = useState(event?.duration?.weeks || "");
+  const [durationHours, setDurationHours] = useState(event?.duration?.hours || "");
+  const [durationMinutes, setDurationMinutes] = useState(event?.duration?.minutes || "");
 
   useEffect(() => {
-    setForm({ ...event });
+  setForm({ ...event });
+  setDurationMonths(event?.duration?.months || "");
+  setDurationWeeks(event?.duration?.weeks || "");
+  setDurationHours(event?.duration?.hours || "");
+  setDurationMinutes(event?.duration?.minutes || "");
   }, [event]);
 
   if (!open) return null;
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setForm((prev) => ({
-      ...prev,
-      [name]: type === "checkbox" ? checked : value,
-    }));
+    if (name === "durationMonths") setDurationMonths(value);
+    else if (name === "durationWeeks") setDurationWeeks(value);
+    else if (name === "durationHours") setDurationHours(value);
+    else if (name === "durationMinutes") setDurationMinutes(value);
+    else {
+      setForm((prev) => ({
+        ...prev,
+        [name]: type === "checkbox" ? checked : value,
+      }));
+    }
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSave(form);
+    onSave({
+      ...form,
+      duration: {
+        months: durationMonths,
+        weeks: durationWeeks,
+        hours: durationHours,
+        minutes: durationMinutes,
+      },
+    });
   };
 
   return (
@@ -56,9 +79,49 @@ const MentorEventEditModal = ({ event, open, onClose, onSave }) => {
               <label className="block text-sm font-medium text-gray-700 mb-2">Start Time</label>
               <Input name="startTime" type="time" value={form.startTime || ""} onChange={handleChange} />
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Duration</label>
-              <Input name="duration" type="text" value={form.duration || ""} onChange={handleChange} required />
+          </div>
+          {/* Duration on its own line */}
+          <div className="mt-4">
+            <label className="block text-sm font-medium text-gray-700 mb-2">Duration</label>
+            <div className="flex gap-2 items-center">
+              <Input
+                name="durationMonths"
+                type="number"
+                min="0"
+                placeholder="Months"
+                className="rounded-xl w-20"
+                value={durationMonths}
+                onChange={handleChange}
+              />
+              <Input
+                name="durationWeeks"
+                type="number"
+                min="0"
+                placeholder="Weeks"
+                className="rounded-xl w-20"
+                value={durationWeeks}
+                onChange={handleChange}
+              />
+              <Input
+                name="durationHours"
+                type="number"
+                min="0"
+                placeholder="Hours"
+                className="rounded-xl w-20"
+                value={durationHours}
+                onChange={handleChange}
+              />
+              <Input
+                name="durationMinutes"
+                type="number"
+                min="0"
+                max="59"
+                placeholder="Minutes"
+                className="rounded-xl w-20"
+                value={durationMinutes}
+                onChange={handleChange}
+              />
+              
             </div>
           </div>
           {/* Capacity */}

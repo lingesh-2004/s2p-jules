@@ -180,18 +180,8 @@ const AllEvents = () => {
     (sum, ev) => sum + (Number(ev.registrations) || 0),
     0
   );
-  const avgAttendance =
-    events.length > 0
-      ? Math.round(
-          events.reduce(
-            (sum, ev) =>
-              sum +
-              (Number(ev.registrations) || 0) /
-                (Number(ev.maxParticipants) || 1),
-            0
-          ) / events.length
-        )
-      : 0;
+  // Removed avgAttendance, replaced with completedEvents
+  const completedEvents = events.filter(ev => ev.status === "completed").length;
 
   return (
     <div className="space-y-8">
@@ -235,7 +225,7 @@ const AllEvents = () => {
           ))}
         </div>
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
+          <table className="w-full table-fixed divide-y divide-gray-200 text-sm">
             <thead>
               <tr>
                 <th className="px-6 py-4 text-left text-base font-semibold text-gray-600">
@@ -254,7 +244,7 @@ const AllEvents = () => {
                   Duration
                 </th>
                 <th className="px-6 py-4 text-left text-base font-semibold text-gray-600">
-                  Registrations
+                  Reg
                 </th>
                 <th className="px-6 py-4 text-left text-base font-semibold text-gray-600">
                   Status
@@ -289,7 +279,16 @@ const AllEvents = () => {
                     {event.startTime}
                   </td>
                   <td className="px-6 py-4 text-gray-700 text-lg">
-                    {event.duration} hr
+                    {(() => {
+                      if (!event.duration) return "-";
+                      const d = event.duration;
+                      const parts = [];
+                      if (d.months && d.months !== "0" && d.months !== "") parts.push(`${d.months} mo`);
+                      if (d.weeks && d.weeks !== "0" && d.weeks !== "") parts.push(`${d.weeks} wk`);
+                      if (d.hours && d.hours !== "0" && d.hours !== "") parts.push(`${d.hours} hr`);
+                      if (d.minutes && d.minutes !== "0" && d.minutes !== "") parts.push(`${d.minutes} min`);
+                      return parts.length ? parts.join(" ") : "-";
+                    })()}
                   </td>
                   <td className="px-6 py-4 text-lg">
                     <div className="text-base">
@@ -399,11 +398,11 @@ const AllEvents = () => {
           </div>
         </div>
         <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
-          <div className="text-3xl font-bold text-orange-600">
-            {avgAttendance}%
+          <div className="text-3xl font-bold text-green-600">
+            {completedEvents}
           </div>
           <div className="text-lg font-semibold text-gray-700 mt-2">
-            Avg Attendance
+            Events Completed
           </div>
         </div>
       </div>

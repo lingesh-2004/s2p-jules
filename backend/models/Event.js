@@ -7,8 +7,10 @@ const EventSchema = new mongoose.Schema({
   startDate: { type: Date, required: true },
   startTime: { type: String, required: false },
   duration: {
-    type: String,
-    required: false,
+    months: { type: String, required: false },
+    weeks: { type: String, required: false },
+    hours: { type: String, required: false },
+    minutes: { type: String, required: false },
   },
   maxParticipants: { type: Number, required: true },
   description: { type: String, required: true },
