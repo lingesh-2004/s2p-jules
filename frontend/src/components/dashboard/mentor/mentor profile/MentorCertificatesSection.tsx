@@ -7,11 +7,13 @@ import { Certificate } from "@/types/mentor";
 interface MentorCertificatesSectionProps {
   certificates: Certificate[];
   onUpdateCertificates: (certificates: Certificate[]) => void;
+  viewOnly?: boolean;
 }
 
 const MentorCertificatesSection: React.FC<MentorCertificatesSectionProps> = ({
   certificates,
   onUpdateCertificates,
+  viewOnly = false,
 }) => {
   const [newCertTitle, setNewCertTitle] = useState("");
   const [pendingImage, setPendingImage] = useState<string | null>(null);

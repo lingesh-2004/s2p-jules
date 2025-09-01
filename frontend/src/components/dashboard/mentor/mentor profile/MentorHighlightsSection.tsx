@@ -19,11 +19,13 @@ import { MentorHighlight } from "@/types/mentor";
 interface MentorHighlightsSectionProps {
   highlights: MentorHighlight[];
   onUpdateHighlights: (highlights: MentorHighlight[]) => void;
+  viewOnly?: boolean;
 }
 
 const MentorHighlightsSection: React.FC<MentorHighlightsSectionProps> = ({
   highlights,
   onUpdateHighlights,
+  viewOnly = false,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState(highlights);

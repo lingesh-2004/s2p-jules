@@ -19,6 +19,7 @@ interface EducationCertificatesSectionProps {
   certificates: Certificate[];
   onUpdateEducation: (education: Education[]) => void;
   onUpdateCertificates: (certificates: Certificate[]) => void;
+  viewOnly?: boolean;
 }
 
 const EducationCertificatesSection: React.FC<
@@ -28,6 +29,7 @@ const EducationCertificatesSection: React.FC<
   certificates,
   onUpdateEducation,
   onUpdateCertificates,
+  viewOnly = false,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editEducation, setEditEducation] = useState(educationData);

@@ -23,11 +23,13 @@ import { useUser } from "@/context/UserContext";
 interface MentorProfileHeaderProps {
   mentorData: MentorData;
   onUpdateMentor: (data: MentorData) => void;
+  viewOnly?: boolean;
 }
 
 const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
   mentorData,
   onUpdateMentor,
+  viewOnly = false,
 }) => {
   const { setUser } = useUser();
   // Save all profile edits
@@ -401,14 +403,16 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
           )}
         </div>
 
-        <Button
-          onClick={() => setIsEditing(!isEditing)}
-          className="absolute bottom-4 right-4 bg-background/90 text-foreground hover:bg-background shadow-medium"
-          size="sm"
-        >
-          <Edit3 className="w-4 h-4 mr-2" />
-          {isEditing ? "Cancel" : "Edit Profile"}
-        </Button>
+        {!viewOnly && (
+          <Button
+            onClick={() => setIsEditing(!isEditing)}
+            className="absolute bottom-4 right-4 bg-background/90 text-foreground hover:bg-background shadow-medium"
+            size="sm"
+          >
+            <Edit3 className="w-4 h-4 mr-2" />
+            {isEditing ? "Cancel" : "Edit Profile"}
+          </Button>
+        )}
       </div>
 
       {/* Profile Content */}

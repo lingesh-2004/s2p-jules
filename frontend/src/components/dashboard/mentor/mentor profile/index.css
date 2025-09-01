@@ -173,6 +173,23 @@
     border-color: transparent;
   }
   .tag-style {
-    @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground transition-colors duration-200;
+    display: inline-flex;
+    align-items: center;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    background-color: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+    transition-property: background-color, color;
+    transition-duration: 0.2s;
+    cursor: pointer;
+  }
+  .tag-style:hover {
+    background-color: hsl(var(--accent));
+    color: hsl(var(--accent-foreground));
   }
 }

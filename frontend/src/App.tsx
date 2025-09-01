@@ -31,7 +31,6 @@ import MentorsPage from "@/pages/Mentors";
 import JoinUsPopup from "@/components/sections/JoinUsPopup";
 import { useEffect, useState } from "react";
 import { UserProvider } from "@/context/UserContext";
-// ...existing code...
 
 function GlobalJoinUsPopup() {
   const [open, setOpen] = useState(false);
@@ -113,6 +112,16 @@ const App = () => (
               />
               <Route
                 path="/admin/mentor-profile/:email"
+                element={
+                  <>
+                    <Header />
+                    <MentorProfileViewOnlyRoute />
+                    <Footer />
+                  </>
+                }
+              />
+              <Route
+                path="/admin/mentor-profile-view/:email"
                 element={
                   <>
                     <Header />

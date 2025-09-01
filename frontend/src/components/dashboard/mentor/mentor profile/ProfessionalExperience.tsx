@@ -8,11 +8,12 @@ import { ProfessionalExperience } from "@/types/mentor";
 interface ProfessionalExperienceSectionProps {
   experienceData: ProfessionalExperience[];
   onUpdateExperience: (experience: ProfessionalExperience[]) => void;
+  viewOnly?: boolean;
 }
 
 const ProfessionalExperienceSection: React.FC<
   ProfessionalExperienceSectionProps
-> = ({ experienceData, onUpdateExperience }) => {
+> = ({ experienceData, onUpdateExperience, viewOnly = false }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState(experienceData);
 
@@ -21,7 +22,9 @@ const ProfessionalExperienceSection: React.FC<
     setEditData(experienceData);
   }, [experienceData]);
 
+  // Hide add/edit logic if viewOnly
   const addExperience = () => {
+    if (viewOnly) return;
     const newExp: ProfessionalExperience = {
       id: Date.now().toString(),
       position: "",

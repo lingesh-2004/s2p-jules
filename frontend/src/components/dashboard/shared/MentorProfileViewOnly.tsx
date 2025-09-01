@@ -107,46 +107,32 @@ const MentorProfileViewOnly: React.FC<MentorProfileViewOnlyProps> = ({
             <MentorProfileHeader
               mentorData={mentorData}
               onUpdateMentor={() => {}}
+              viewOnly={true}
             />
             <ProfessionalExperience
               experienceData={experienceData}
               onUpdateExperience={() => {}}
+              viewOnly={true}
             />
             <EducationCertificatesSection
               educationData={educationData}
               certificates={certificates}
               onUpdateEducation={() => {}}
               onUpdateCertificates={() => {}}
+              viewOnly={true}
             />
             <MentorCertificatesSection
               certificates={certificates}
               onUpdateCertificates={() => {}}
+              viewOnly={true}
             />
             <MentorHighlightsSection
               highlights={highlights}
               onUpdateHighlights={() => {}}
+              viewOnly={true}
             />
           </div>
-          {/* Sidebar */}
-          <div className="lg:col-span-1">
-            <div className="sticky top-8 flex flex-col items-center">
-              {mentorData.profileImage && (
-                <div className="mb-6">
-                  <img
-                    src={mentorData.profileImage}
-                    alt="Profile"
-                    className="w-24 h-24 rounded-full object-cover border-4 border-primary shadow-lg"
-                  />
-                </div>
-              )}
-              <MentorProfileProgress
-                mentorData={mentorData}
-                experienceCount={experienceData.length}
-                certificatesCount={certificates.length}
-                highlightsCount={highlights.length}
-              />
-            </div>
-          </div>
+          {/* Sidebar removed for view-only mode */}
         </div>
       </div>
     </div>
