@@ -1,10 +1,43 @@
 const express = require("express");
+const router = express.Router();
 const bcryptjs = require("bcryptjs");
 const Otp = require("../models/Otp");
 const User = require("../models/User");
-const router = express.Router();
 const Mentor = require("../models/Mentor");
 const Student = require("../models/Student");
+
+// POST /api/mentors/resend-otp - Resend OTP to mentor email
+router.post("/resend-otp", async (req, res) => {
+  const { email } = req.body;
+  if (!email) {
+    return res.status(400).json({ error: "Email is required." });
+  }
+  try {
+    // Check if mentor exists
+    const mentor = await Mentor.findOne({ email });
+    if (!mentor) {
+      return res.status(404).json({ error: "Mentor not found." });
+    }
+    // Generate new OTP
+    const otp = Math.floor(1000 + Math.random() * 9000).toString();
+    const otpHash = await bcryptjs.hash(otp, 8);
+    await Otp.findOneAndUpdate(
+      { email },
+      { email, otpHash, createdAt: new Date() },
+      { upsert: true, new: true }
+    );
+    // Send OTP email
+    try {
+      const { sendOtpEmail } = require("../utils/email");
+      await sendOtpEmail(email, otp);
+    } catch (err) {
+      console.error("Failed to send mentor OTP email:", err);
+    }
+    res.json({ message: "A new OTP has been sent to your email." });
+  } catch (err) {
+    res.status(500).json({ error: err.message || "Server error." });
+  }
+});
 
 // GET /mentors/by-email/:email - Get mentor profile by email
 router.get("/by-email/:email", async (req, res) => {
@@ -143,7 +176,7 @@ router.post("/", async (req, res) => {
       company,
       jobTitle,
       yearsOfExperience,
-      education,
+      highestEducation,
       expertise,
       linkedin,
       about,
@@ -157,7 +190,7 @@ router.post("/", async (req, res) => {
       !company ||
       !jobTitle ||
       !yearsOfExperience ||
-      !education ||
+      !highestEducation ||
       !expertise ||
       !linkedin ||
       !about
@@ -183,7 +216,7 @@ router.post("/", async (req, res) => {
       company,
       jobTitle,
       yearsOfExperience,
-      education,
+      highestEducation,
       expertise,
       linkedin,
       about,

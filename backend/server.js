@@ -24,6 +24,7 @@ app.use(express.json({ limit: "12mb" }));
 
 // Serve uploads directory as static files
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+app.use("/api/uploads", express.static(path.join(__dirname, "uploads")));
 
 // Admin event requests route
 app.use("/api/admin", require("./routes/admin/eventRequests"));

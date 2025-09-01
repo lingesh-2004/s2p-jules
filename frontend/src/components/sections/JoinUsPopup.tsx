@@ -64,18 +64,17 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
 
   // Mentor form state
   const [mentorForm, setMentorForm] = useState({
-    fullName: "",
-    email: "",
-    password: "",
-    company: "",
-    jobTitle: "",
-    yearsOfExperience: "",
-    highestEducation: "",
-    education: [], // array of objects, not used in UI yet
-    expertise: "",
-    linkedin: "",
-    about: "",
-    phone: "",
+  fullName: "",
+  email: "",
+  password: "",
+  company: "",
+  jobTitle: "",
+  yearsOfExperience: "",
+  highestEducation: "",
+  expertise: "",
+  linkedin: "",
+  about: "",
+  phone: "",
   });
   const [mentorError, setMentorError] = useState("");
   const [mentorSuccess, setMentorSuccess] = useState("");
@@ -128,10 +127,7 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
     if (name === "yearsOfExperience") {
       value = value.replace(/\D/g, "");
     }
-    // Only update string fields, not education array
-    if (name !== "education") {
-      setMentorForm({ ...mentorForm, [name]: value });
-    }
+  setMentorForm({ ...mentorForm, [name]: value });
     setMentorError("");
     setMentorSuccess("");
   };
@@ -279,9 +275,11 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
     e.preventDefault();
     setMentorError("");
     setMentorSuccess("");
+    setOtpError("");
+    setOtpSuccess("");
     // Validation
     for (const key in mentorForm) {
-      if (key !== "education" && !mentorForm[key as keyof typeof mentorForm]) {
+      if (!mentorForm[key as keyof typeof mentorForm]) {
         setMentorError("Please fill in all fields.");
         return;
       }
@@ -309,7 +307,6 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
       // Prepare payload for backend
       const mentorPayload = {
         ...mentorForm,
-        education: mentorForm.education, // array of objects, currently empty
         highestEducation: mentorForm.highestEducation,
       };
       const res = await fetch("/api/mentors", {
@@ -325,25 +322,13 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
         data.error = await res.text();
       }
       if (res.ok) {
-        setMentorSuccess(
-          data.message || "Thank you! Your mentor application is under review."
-        );
-        setMentorForm({
-          fullName: "",
-          email: "",
-          password: "",
-          company: "",
-          jobTitle: "",
-          yearsOfExperience: "",
-          highestEducation: "",
-          education: [],
-          expertise: "",
-          linkedin: "",
-          about: "",
-          phone: "",
-        });
+        setMentorSuccess("");
+        setShowOtpDialog(true); // Show OTP dialog for mentor registration
+        // Do NOT clear password here; keep it for login after OTP verification
       } else {
+        // If email exists, check status before showing error
         if (
+          res.status === 409 ||
           (data.error &&
             data.error.toLowerCase().includes("email already exists")) ||
           (data.error && data.error.toLowerCase().includes("duplicate key"))
@@ -502,7 +487,7 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
         );
 
       case "Mentor":
-        return (
+        return showOtpDialog ? null : (
           <form className="space-y-4" onSubmit={handleMentorSubmit}>
             <div className="grid md:grid-cols-2 gap-4">
               <Input

@@ -41,6 +41,7 @@ const MentorSchema = new mongoose.Schema({
       highlights: String,
     },
   ],
+  highestEducation: { type: String },
   certificates: [
     {
       id: String,
