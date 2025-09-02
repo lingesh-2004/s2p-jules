@@ -12,7 +12,10 @@ const CreateEvent = () => {
   const [hostMentor, setHostMentor] = useState(user?.name || "");
   const [startDate, setStartDate] = useState("");
   const [startTime, setStartTime] = useState("");
-  const [duration, setDuration] = useState("");
+  const [durationMonths, setDurationMonths] = useState("");
+  const [durationWeeks, setDurationWeeks] = useState("");
+  const [durationHours, setDurationHours] = useState("");
+  const [durationMinutes, setDurationMinutes] = useState("");
   const [maxParticipants, setMaxParticipants] = useState("");
   const [description, setDescription] = useState("");
   const [targetAudience, setTargetAudience] = useState("");
@@ -41,7 +44,12 @@ const CreateEvent = () => {
           hostMentor,
           startDate,
           ...(startTime ? { startTime } : {}),
-          duration,
+          duration: {
+            months: durationMonths,
+            weeks: durationWeeks,
+            hours: durationHours,
+            minutes: durationMinutes,
+          },
           maxParticipants: Number(maxParticipants),
           description,
           targetAudience,
@@ -57,7 +65,10 @@ const CreateEvent = () => {
       setHostMentor(user?.name || "");
       setStartDate("");
       setStartTime("");
-      setDuration("");
+  setDurationMonths("");
+  setDurationWeeks("");
+  setDurationHours("");
+  setDurationMinutes("");
       setMaxParticipants("");
       setDescription("");
       setTargetAudience("");
@@ -151,14 +162,42 @@ const CreateEvent = () => {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Duration</label>
-              <Input
-                type="text"
-                placeholder="2"
-                className="rounded-xl"
-                value={duration}
-                onChange={(e) => setDuration(e.target.value)}
-                required
-              />
+              <div className="flex gap-2 items-center">
+                <Input
+                  type="number"
+                  min="0"
+                  placeholder="Months"
+                  className="rounded-xl w-24"
+                  value={durationMonths}
+                  onChange={e => setDurationMonths(e.target.value)}
+                />
+                <Input
+                  type="number"
+                  min="0"
+                  placeholder="Weeks"
+                  className="rounded-xl w-24"
+                  value={durationWeeks}
+                  onChange={e => setDurationWeeks(e.target.value)}
+                />
+                <Input
+                  type="number"
+                  min="0"
+                  placeholder="Hours"
+                  className="rounded-xl w-24"
+                  value={durationHours}
+                  onChange={e => setDurationHours(e.target.value)}
+                />
+                <Input
+                  type="number"
+                  min="0"
+                  max="59"
+                  placeholder="Minutes"
+                  className="rounded-xl w-24"
+                  value={durationMinutes}
+                  onChange={e => setDurationMinutes(e.target.value)}
+                />
+                
+              </div>
             </div>
           </div>
 

@@ -19,8 +19,16 @@ router.patch("/approve", async (req, res) => {
   try {
     const { mentorId } = req.body;
     if (!mentorId) return res.status(400).json({ error: "mentorId required" });
-    const mentor = await Mentor.findByIdAndUpdate(mentorId, { status: "active" }, { new: true });
+  const mentor = await Mentor.findByIdAndUpdate(mentorId, { status: "active" }, { new: true });
     if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+    // Send approval email
+    try {
+      const { sendWelcomeEmail } = require("../../utils/email");
+      await sendWelcomeEmail(mentor.email, mentor.fullName || mentor.name);
+    } catch (e) {
+      // Log but don't fail the request
+      console.error("Failed to send approval email to mentor:", e);
+    }
     // Create user record if not exists
     let user = await User.findOne({ email: mentor.email });
     if (!user) {
@@ -57,8 +65,34 @@ router.patch("/reject", async (req, res) => {
   try {
     const { mentorId } = req.body;
     if (!mentorId) return res.status(400).json({ error: "mentorId required" });
-    const mentor = await Mentor.findByIdAndUpdate(mentorId, { status: "rejected" }, { new: true });
+  const mentor = await Mentor.findByIdAndUpdate(mentorId, { status: "rejected" }, { new: true });
     if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+    // Send rejection email
+    try {
+      const nodemailer = require("nodemailer");
+      const transporter = nodemailer.createTransport({
+        service: "gmail",
+        auth: {
+          user: process.env.EMAIL_USER,
+          pass: process.env.EMAIL_PASS,
+        },
+      });
+      await transporter.sendMail({
+        from: `S2P Community <${process.env.EMAIL_USER}>`,
+        to: mentor.email,
+        subject: "S2P Mentor Application Update",
+        html: `
+          <h2>Mentor Application Update</h2>
+          <p>Dear ${mentor.fullName || mentor.name || "Mentor"},</p>
+          <p>We regret to inform you that your application to join the S2P Community as a mentor has not been approved at this time.</p>
+          <p>Thank you for your interest. You may reapply in the future or contact us for more information.</p>
+          <p>Best wishes,<br/>The S2P Team</p>
+        `,
+      });
+    } catch (e) {
+      // Log but don't fail the request
+      console.error("Failed to send rejection email to mentor:", e);
+    }
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: "Failed to reject mentor" });

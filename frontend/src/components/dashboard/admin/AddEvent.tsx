@@ -9,7 +9,10 @@ const AddEvent = () => {
   const [hostMentor, setHostMentor] = useState("");
   const [startDate, setStartDate] = useState("");
   const [startTime, setStartTime] = useState("");
-  const [duration, setDuration] = useState("");
+  const [durationMonths, setDurationMonths] = useState("");
+  const [durationWeeks, setDurationWeeks] = useState("");
+  const [durationHours, setDurationHours] = useState("");
+  const [durationMinutes, setDurationMinutes] = useState("");
   const [maxParticipants, setMaxParticipants] = useState("");
   const [description, setDescription] = useState("");
   const [targetAudience, setTargetAudience] = useState("");
@@ -44,7 +47,12 @@ const AddEvent = () => {
           hostMentor,
           startDate,
           ...(startTime ? { startTime } : {}),
-          duration, // keep as string for flexible units
+          duration: {
+            months: durationMonths,
+            weeks: durationWeeks,
+            hours: durationHours,
+            minutes: durationMinutes,
+          },
           maxParticipants: Number(maxParticipants),
           description,
           targetAudience,
@@ -60,7 +68,10 @@ const AddEvent = () => {
       setHostMentor("");
       setStartDate("");
       setStartTime("");
-      setDuration("");
+  setDurationMonths("");
+  setDurationWeeks("");
+  setDurationHours("");
+  setDurationMinutes("");
       setMaxParticipants("");
       setDescription("");
       setTargetAudience("");
@@ -168,16 +179,44 @@ const AddEvent = () => {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Duration (hours)
+                Duration
               </label>
-              <Input
-                type="text"
-                placeholder="3 hours, 2 days, etc."
-                className="rounded-xl"
-                value={duration}
-                onChange={(e) => setDuration(e.target.value)}
-                required
-              />
+              <div className="flex gap-2 flex-wrap">
+                <Input
+                  type="number"
+                  min="0"
+                  placeholder="Months"
+                  className="rounded-xl w-24"
+                  value={durationMonths}
+                  onChange={e => setDurationMonths(e.target.value)}
+                />
+                <Input
+                  type="number"
+                  min="0"
+                  placeholder="Weeks"
+                  className="rounded-xl w-24"
+                  value={durationWeeks}
+                  onChange={e => setDurationWeeks(e.target.value)}
+                />
+                <Input
+                  type="number"
+                  min="0"
+                  placeholder="Hours"
+                  className="rounded-xl w-24"
+                  value={durationHours}
+                  onChange={e => setDurationHours(e.target.value)}
+                />
+                <Input
+                  type="number"
+                  min="0"
+                  max="59"
+                  placeholder="Minutes"
+                  className="rounded-xl w-24"
+                  value={durationMinutes}
+                  onChange={e => setDurationMinutes(e.target.value)}
+                />
+                
+              </div>
             </div>
           </div>
 
@@ -215,47 +254,46 @@ const AddEvent = () => {
 
           {/* Target Audience and Requirements */}
           <div className="grid md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Target Audience
-              </label>
-              <Textarea
-                placeholder="Specify who this event is designed for..."
-                className="rounded-xl"
-                rows={4}
-                value={targetAudience}
-                onChange={(e) => setTargetAudience(e.target.value)}
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Requirements
-              </label>
-              <Textarea
-                placeholder="List any prerequisites or requirements..."
-                className="rounded-xl"
-                rows={4}
-                value={requirements}
-                onChange={(e) => setRequirements(e.target.value)}
-                required
-              />
-            </div>
-          </div>
-
-          {/* Event Link */}
-          <div className="grid md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Event Link
-              </label>
-              <Input
-                type="url"
-                placeholder="https://..."
-                className="rounded-xl"
-                value={eventLink}
-                onChange={(e) => setEventLink(e.target.value)}
-              />
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Duration
+                  </label>
+                  <div className="flex gap-2 items-center">
+                    <Input
+                      type="number"
+                      min="0"
+                      placeholder="Months"
+                      className="rounded-xl w-24"
+                      value={durationMonths}
+                      onChange={e => setDurationMonths(e.target.value)}
+                    />
+                    <Input
+                      type="number"
+                      min="0"
+                      placeholder="Weeks"
+                      className="rounded-xl w-24"
+                      value={durationWeeks}
+                      onChange={e => setDurationWeeks(e.target.value)}
+                    />
+                    <Input
+                      type="number"
+                      min="0"
+                      placeholder="Hours"
+                      className="rounded-xl w-24"
+                      value={durationHours}
+                      onChange={e => setDurationHours(e.target.value)}
+                    />
+                    <Input
+                      type="number"
+                      min="0"
+                      max="59"
+                      placeholder="Minutes"
+                      className="rounded-xl w-24"
+                      value={durationMinutes}
+                      onChange={e => setDurationMinutes(e.target.value)}
+                    />
+                    <span className="ml-2 text-xs text-muted-foreground">(months, weeks, hours, mins - any combination)</span>
+                  </div>
             </div>
           </div>
 

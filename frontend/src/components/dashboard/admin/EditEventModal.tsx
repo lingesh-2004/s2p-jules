@@ -4,10 +4,23 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 const EditEventModal = ({ event, open, onClose, onSave }) => {
-  const [form, setForm] = useState({ ...event });
+  const safeEvent = event || {};
+  const safeDuration = safeEvent.duration || {};
+  const [form, setForm] = useState({ ...safeEvent });
+  // Duration fields
+  const [durationMonths, setDurationMonths] = useState(safeDuration.months || "");
+  const [durationWeeks, setDurationWeeks] = useState(safeDuration.weeks || "");
+  const [durationHours, setDurationHours] = useState(safeDuration.hours || "");
+  const [durationMinutes, setDurationMinutes] = useState(safeDuration.minutes || "");
 
   useEffect(() => {
-    setForm({ ...event });
+  const safeEvent = event || {};
+  const safeDuration = safeEvent.duration || {};
+  setForm({ ...safeEvent });
+  setDurationMonths(safeDuration.months || "");
+  setDurationWeeks(safeDuration.weeks || "");
+  setDurationHours(safeDuration.hours || "");
+  setDurationMinutes(safeDuration.minutes || "");
   }, [event]);
 
   if (!open) return null;
@@ -22,7 +35,15 @@ const EditEventModal = ({ event, open, onClose, onSave }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSave(form);
+    onSave({
+      ...form,
+      duration: {
+        months: durationMonths,
+        weeks: durationWeeks,
+        hours: durationHours,
+        minutes: durationMinutes,
+      },
+    });
   };
 
   return (
@@ -35,9 +56,7 @@ const EditEventModal = ({ event, open, onClose, onSave }) => {
           <div className="grid md:grid-cols-2 gap-4">
             {/* Event Title & Host Mentor */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Event Title
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Event Title</label>
               <Input
                 name="eventTitle"
                 value={form.eventTitle || ""}
@@ -46,9 +65,7 @@ const EditEventModal = ({ event, open, onClose, onSave }) => {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Host Mentor
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Host Mentor</label>
               <Input
                 name="hostMentor"
                 value={form.hostMentor || ""}
@@ -56,45 +73,66 @@ const EditEventModal = ({ event, open, onClose, onSave }) => {
                 required
               />
             </div>
-          </div>
-          <div className="grid md:grid-cols-3 gap-4">
-            {/* Date, Time, Duration */}
+            {/* Date & Time */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Date
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
               <Input
                 name="startDate"
                 type="date"
                 value={form.startDate ? form.startDate.slice(0, 10) : ""}
                 onChange={handleChange}
                 required
+                className="rounded-xl w-full"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Time
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Time</label>
               <Input
                 name="startTime"
                 type="time"
                 value={form.startTime || ""}
                 onChange={handleChange}
                 required
+                className="rounded-xl w-full"
               />
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Duration (hours)
-              </label>
+          </div>
+          {/* Duration on next line, spanning both columns */}
+          <div className="col-span-2 mt-2">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Duration</label>
+            <div className="flex gap-2 flex-wrap">
               <Input
-                name="duration"
                 type="number"
-                min="0.5"
-                step="0.5"
-                value={form.duration || ""}
-                onChange={handleChange}
-                required
+                min="0"
+                placeholder="Months"
+                className="rounded-xl w-20"
+                value={durationMonths}
+                onChange={e => setDurationMonths(e.target.value)}
+              />
+              <Input
+                type="number"
+                min="0"
+                placeholder="Weeks"
+                className="rounded-xl w-20"
+                value={durationWeeks}
+                onChange={e => setDurationWeeks(e.target.value)}
+              />
+              <Input
+                type="number"
+                min="0"
+                placeholder="Hours"
+                className="rounded-xl w-20"
+                value={durationHours}
+                onChange={e => setDurationHours(e.target.value)}
+              />
+              <Input
+                type="number"
+                min="0"
+                max="59"
+                placeholder="Minutes"
+                className="rounded-xl w-20"
+                value={durationMinutes}
+                onChange={e => setDurationMinutes(e.target.value)}
               />
             </div>
           </div>

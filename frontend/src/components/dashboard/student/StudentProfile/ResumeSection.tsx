@@ -124,21 +124,16 @@ const ResumeSection: React.FC<ResumeSectionProps> = ({
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <a
-                    href={
-                      resumeData.content.startsWith("/")
-                        ? `${window.location.origin}${resumeData.content}`
-                        : resumeData.content
-                    }
-                    download={resumeData.fileName || "resume.pdf"}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Button variant="outline" size="sm">
-                      <Download className="w-4 h-4 mr-2" />
-                      Download
-                    </Button>
-                  </a>
+                    <a
+                      href={`/api${resumeData.content}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Button variant="outline" size="sm">
+                        <Eye className="w-4 h-4 mr-2" />
+                        View
+                      </Button>
+                    </a>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -280,3 +275,5 @@ const ResumeSection: React.FC<ResumeSectionProps> = ({
 };
 
 export default ResumeSection;
+
+
