@@ -211,6 +211,16 @@ const App = () => (
                 }
               />
               <Route
+                path="/mentor-profile-view/:email"
+                element={
+                  <>
+                    <Header />
+                    <MentorProfileViewOnlyRoute />
+                    <Footer />
+                  </>
+                }
+              />
+              <Route
                 path="/admin/mentor-profile/:email"
                 element={
                   <>

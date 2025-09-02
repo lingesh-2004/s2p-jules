@@ -3,12 +3,14 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useUser } from "@/context/UserContext";
+import { useNavigate } from "react-router-dom";
 
 const FindMentors = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [mentors, setMentors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   // Track mentor status by email: { [email]: 'pending' | 'active' }
+  const navigate = useNavigate();
   const [mentorStatuses, setMentorStatuses] = useState<
     Record<string, "pending" | "active">
   >({});
@@ -183,6 +185,17 @@ const FindMentors = () => {
                     Request Mentor
                   </Button>
                 )}
+                <Button
+                  className="flex-1 border-s2p-primary text-s2p-primary"
+                  variant="outline"
+                  onClick={() =>
+                    navigate(
+                      `/mentor-profile-view/${encodeURIComponent(mentor.email)}`
+                    )
+                  }
+                >
+                  View Profile
+                </Button>
               </div>
             </div>
           ))

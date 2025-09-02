@@ -3,6 +3,7 @@ import { UserContext } from "@/context/UserContext";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const MentorCarousel = () => {
+  const { user } = useContext(UserContext);
   const [mentors, setMentors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -15,8 +16,9 @@ const MentorCarousel = () => {
       .then((data) => {
         // Filter out inactive mentors
         const filtered = Array.isArray(data)
-          ? data.filter((mentor) =>
-              !mentor.status || mentor.status.toLowerCase() !== "inactive"
+          ? data.filter(
+              (mentor) =>
+                !mentor.status || mentor.status.toLowerCase() !== "inactive"
             )
           : [];
         setMentors(filtered);
@@ -67,8 +69,6 @@ const MentorCarousel = () => {
       </section>
     );
   }
-
-  const { user } = useContext(UserContext);
 
   return (
     <section

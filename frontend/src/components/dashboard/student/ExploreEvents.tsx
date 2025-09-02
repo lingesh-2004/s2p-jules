@@ -179,7 +179,32 @@ const ExploreEvents = () => {
                   </div>
                   <div>
                     <span className="text-gray-600">Duration:</span>
-                    <div className="font-medium">{event.duration} hours</div>
+                    <div className="font-medium">
+                      {typeof event.duration === "object" &&
+                      event.duration !== null
+                        ? [
+                            event.duration.months
+                              ? `${event.duration.months} mo`
+                              : null,
+                            event.duration.weeks
+                              ? `${event.duration.weeks} wk`
+                              : null,
+                            event.duration.days
+                              ? `${event.duration.days} d`
+                              : null,
+                            event.duration.hours
+                              ? `${event.duration.hours} hr`
+                              : null,
+                            event.duration.minutes
+                              ? `${event.duration.minutes} min`
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" ") || "-"
+                        : event.duration != null
+                        ? `${event.duration} hours`
+                        : "-"}
+                    </div>
                   </div>
                   <div>
                     <span className="text-gray-600">Time:</span>
