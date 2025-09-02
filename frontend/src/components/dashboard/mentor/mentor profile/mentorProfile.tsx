@@ -298,6 +298,7 @@ const MentorProfile: React.FC = () => {
               <MentorProfileProgress
                 mentorData={mentorData}
                 experienceCount={experienceData.length}
+                educationCount={educationData.length}
                 certificatesCount={certificates.length}
                 highlightsCount={highlights.length}
               />

@@ -156,36 +156,7 @@ const EducationCertificatesSection: React.FC<
                       className="profile-input"
                       placeholder="Graduation Year"
                     />
-                    <div className="flex gap-2">
-                      <input
-                        type="number"
-                        value={
-                          typeof edu.grade === "number"
-                            ? edu.grade
-                            : edu.grade || ""
-                        }
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          updateEducation(edu.id, "grade", val);
-                        }}
-                        className="profile-input flex-1"
-                        placeholder="CGPA"
-                        step="0.01"
-                        min="0"
-                        max="10"
-                      />
-                      <select
-                        value={edu.gradeType || "CGPA"}
-                        onChange={(e) =>
-                          updateEducation(edu.id, "gradeType", e.target.value)
-                        }
-                        className="profile-input"
-                      >
-                        <option value="CGPA">CGPA</option>
-                        <option value="GPA">GPA</option>
-                        <option value="Percentage">Percentage</option>
-                      </select>
-                    </div>
+                    {/* Removed CGPA/grade/gradeType UI */}
                     <textarea
                       value={edu.highlights || ""}
                       onChange={(e) =>
@@ -228,9 +199,7 @@ const EducationCertificatesSection: React.FC<
                         <div className="text-sm text-muted-foreground mb-1">
                           Year: {edu.year}
                         </div>
-                        <div className="text-sm text-muted-foreground mb-1">
-                          {edu.gradeType || "CGPA"}: {edu.grade || "-"}
-                        </div>
+                        {/* Removed CGPA/grade/gradeType display */}
                         {edu.highlights && (
                           <div className="text-sm mt-2">{edu.highlights}</div>
                         )}

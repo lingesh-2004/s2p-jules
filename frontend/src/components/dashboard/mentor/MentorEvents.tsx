@@ -351,7 +351,9 @@ const MentorEvents = () => {
                   <div>
                     <span className="text-gray-600 text-sm">Duration:</span>
                     <div className="font-medium">
-                      {event.duration ? `${event.duration} min` : "-"}
+                      {event.duration
+                        ? `${(event.duration / 60).toFixed(2)} hr`
+                        : "-"}
                     </div>
                   </div>
                   <div>
@@ -583,7 +585,9 @@ const MentorEvents = () => {
                   <div>
                     <span className="text-gray-600 text-sm">Duration:</span>
                     <div className="font-medium">
-                      {event.duration ? `${event.duration} min` : "-"}
+                      {event.duration
+                        ? `${(event.duration / 60).toFixed(2)} hr`
+                        : "-"}
                     </div>
                   </div>
                   <div>
@@ -803,7 +807,9 @@ const MentorEvents = () => {
                   <div>
                     <span className="text-gray-600 text-sm">Duration:</span>
                     <div className="font-medium">
-                      {event.duration ? `${event.duration} min` : "-"}
+                      {event.duration
+                        ? `${(event.duration / 60).toFixed(2)} hr`
+                        : "-"}
                     </div>
                   </div>
                   <div>
