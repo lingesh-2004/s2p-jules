@@ -139,34 +139,33 @@ const MentorHeader = () => {
             </span>
             {/* Mobile Navigation Sidebar */}
             {isOpen && (
-              <div className="fixed inset-0 z-50 flex lg:hidden">
-                {/* Overlay */}
-                <div
-                  className="fixed inset-0 bg-black bg-opacity-40"
-                  onClick={() => setIsOpen(false)}
-                ></div>
-                {/* Sidebar */}
-                <div className="relative w-64 max-w-full h-full bg-s2p-dark-plum shadow-xl flex flex-col justify-between">
-                  <nav className="flex flex-col pt-8 px-6 space-y-4">
-                    {mentorNavItems.map((item) => (
-                      <button
-                        key={item.path}
-                        onClick={() => {
-                          setIsOpen(false);
-                          navigate(item.path);
-                        }}
-                        className={`text-lg font-semibold transition-colors text-left hover:text-s2p-pale ${
-                          isActive(item.path)
-                            ? "text-s2p-pale border-b-2 border-s2p-pale pb-1"
-                            : "text-white/80"
-                        }`}
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                  </nav>
-                  {/* Avatar and Logout removed from sidebar for mobile */}
-                </div>
+              <div
+                className="lg:hidden absolute left-4 right-4 mt-2 rounded-xl shadow-xl z-50"
+                style={{ background: "rgba(91, 33, 182, 0.85)", top: '100%' }}
+              >
+                <nav className="flex flex-col divide-y divide-white/10">
+                  {mentorNavItems.map((item, idx) => (
+                    <button
+                      key={item.path}
+                      onClick={() => {
+                        setIsOpen(false);
+                        navigate(item.path);
+                      }}
+                      className={`text-left py-3 px-5 text-base font-semibold text-white hover:bg-white/10 transition-colors ${idx === 0 ? 'rounded-t-xl' : ''}`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                  <button
+                    onClick={() => {
+                      setIsOpen(false);
+                      logout();
+                    }}
+                    className="text-left py-3 px-5 text-base font-semibold text-white hover:bg-white/10 transition-colors rounded-b-xl"
+                  >
+                    Logout
+                  </button>
+                </nav>
               </div>
             )}
           </div>

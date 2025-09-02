@@ -133,41 +133,38 @@ const StudentHeader = () => {
           </div>
           {/* Mobile Navigation Sidebar */}
           {isOpen && (
-            <div className="fixed inset-0 z-50 flex lg:hidden">
-              {/* Overlay */}
-              <div
-                className="fixed inset-0 bg-black bg-opacity-40"
-                onClick={() => setIsOpen(false)}
-              ></div>
-              {/* Sidebar */}
-              <div className="relative w-64 max-w-full h-full bg-s2p-dark-plum shadow-xl flex flex-col justify-between">
-                <nav className="flex flex-col pt-8 px-6 space-y-4">
-                  {studentNav.map((item) => (
-                    <button
-                      key={item.id}
-                      onClick={() => {
-                        setIsOpen(false);
-                        navigate(item.path);
-                      }}
-                      className={`text-lg font-semibold transition-colors text-left hover:text-s2p-pale ${
-                        location.pathname === item.path
-                          ? "text-s2p-pale border-b-2 border-s2p-pale pb-1"
-                          : "text-white/80"
-                      }`}
-                    >
-                      {item.label}
-                      {item.id === "notifications" && unreadCount > 0 && (
-                        <span className="ml-2 bg-red-600 text-white text-xs font-bold rounded-full px-1.5 py-0.5 min-w-[20px] flex items-center justify-center shadow-lg">
-                          {unreadCount}
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                </nav>
-                <div className="px-6 pb-8 flex flex-col items-center space-y-4">
-                  <UserMenu />
-                </div>
-              </div>
+            <div
+              className="lg:hidden absolute left-4 right-4 mt-2 rounded-xl shadow-xl z-50"
+              style={{ background: "rgba(91, 33, 182, 0.85)", top: '100%' }}
+            >
+              <nav className="flex flex-col divide-y divide-white/10">
+                {studentNav.map((item, idx) => (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      setIsOpen(false);
+                      navigate(item.path);
+                    }}
+                    className={`text-left py-3 px-5 text-base font-semibold text-white hover:bg-white/10 transition-colors ${idx === 0 ? 'rounded-t-xl' : ''}`}
+                  >
+                    {item.label}
+                    {item.id === "notifications" && unreadCount > 0 && (
+                      <span className="ml-2 bg-red-600 text-white text-xs font-bold rounded-full px-1.5 py-0.5 min-w-[20px] flex items-center justify-center shadow-lg">
+                        {unreadCount}
+                      </span>
+                    )}
+                  </button>
+                ))}
+                <button
+                  onClick={() => {
+                    setIsOpen(false);
+                    logout();
+                  }}
+                  className="text-left py-3 px-5 text-base font-semibold text-white hover:bg-white/10 transition-colors rounded-b-xl"
+                >
+                  Logout
+                </button>
+              </nav>
             </div>
           )}
         </div>
