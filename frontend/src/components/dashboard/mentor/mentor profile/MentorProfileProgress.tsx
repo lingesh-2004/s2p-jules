@@ -15,6 +15,7 @@ import { MentorData } from "@/types/mentor";
 interface MentorProfileProgressProps {
   mentorData: MentorData;
   experienceCount: number;
+  educationCount: number;
   certificatesCount: number;
   highlightsCount: number;
   // ...existing code...
@@ -23,11 +24,18 @@ interface MentorProfileProgressProps {
 const MentorProfileProgress: React.FC<MentorProfileProgressProps> = ({
   mentorData,
   experienceCount,
+  educationCount,
   certificatesCount,
   highlightsCount,
   // ...existing code...
 }) => {
   const checklist = [
+    {
+      id: "education",
+      label: "Education",
+      completed: educationCount > 0,
+      points: 5,
+    },
     {
       id: "profile",
       label: "Profile Picture",
@@ -70,10 +78,7 @@ const MentorProfileProgress: React.FC<MentorProfileProgressProps> = ({
       completed: highlightsCount > 0,
       points: 10,
     },
-    {
-      // ...existing code...
-      points: 5,
-    },
+    // removed blank/placeholder checklist item
   ];
 
   const completedItems = checklist.filter((item) => item.completed);
@@ -130,16 +135,11 @@ const MentorProfileProgress: React.FC<MentorProfileProgressProps> = ({
   return (
     <div className="section-card">
       {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center">
-          <Users className="w-5 h-5 text-primary-foreground" />
-        </div>
-        <div>
-          <h2 className="text-xl font-bold text-foreground">Mentor Profile</h2>
-          <p className="text-sm text-muted-foreground">
-            {completionPercentage}% Complete
-          </p>
-        </div>
+      <div className="mb-6">
+        <h2 className="text-xl font-bold text-foreground">Mentor Profile</h2>
+        <p className="text-sm text-muted-foreground">
+          {completionPercentage}% Complete
+        </p>
       </div>
 
       {/* Trust Badge */}

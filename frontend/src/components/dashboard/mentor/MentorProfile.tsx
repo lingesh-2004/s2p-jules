@@ -5,8 +5,16 @@ import { Star } from "lucide-react";
 
 const MentorProfile = () => {
   const { user, setUser } = useUser();
-  const [mentor, setMentor] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [mentor, setMentor] = useState<any>(() => {
+    // Try to load cached mentor data from localStorage
+    try {
+      const cached = localStorage.getItem("mentorProfile");
+      return cached ? JSON.parse(cached) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [loading, setLoading] = useState(!mentor);
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
   const [imageInput, setImageInput] = useState("");
@@ -22,6 +30,10 @@ const MentorProfile = () => {
       .then((data) => {
         setMentor(data);
         setError("");
+        // Save to localStorage for future instant loads
+        try {
+          localStorage.setItem("mentorProfile", JSON.stringify(data));
+        } catch {}
       })
       .catch(() => setError("Failed to fetch mentor profile"))
       .finally(() => setLoading(false));
@@ -178,7 +190,44 @@ const MentorProfile = () => {
     }
   };
 
-  if (loading) return <div className="text-center py-12">Loading...</div>;
+  // Skeleton loader for MentorProfile
+  const MentorProfileSkeleton = () => (
+    <div className="space-y-8 animate-pulse">
+      <div className="bg-gradient-to-br from-s2p-pale to-white p-8 rounded-2xl shadow-lg border border-s2p-lavender/30">
+        <div className="flex justify-between items-center mb-6">
+          <div className="h-8 w-1/3 bg-gray-200 rounded" />
+          <div className="h-8 w-24 bg-gray-200 rounded" />
+        </div>
+        <div className="grid md:grid-cols-2 gap-8">
+          <div className="space-y-4">
+            <div className="h-6 w-1/2 bg-gray-200 rounded" />
+            <div className="h-4 w-1/3 bg-gray-200 rounded" />
+            <div className="h-4 w-1/4 bg-gray-200 rounded" />
+            <div className="h-4 w-1/4 bg-gray-200 rounded" />
+            <div className="h-4 w-2/3 bg-gray-200 rounded mt-6" />
+          </div>
+          <div className="space-y-4">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="h-4 w-2/3 bg-gray-200 rounded" />
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="grid md:grid-cols-4 gap-6">
+        {[...Array(4)].map((_, i) => (
+          <div
+            key={i}
+            className="bg-gradient-to-br from-s2p-pale to-s2p-lavender p-6 rounded-2xl flex flex-col items-start"
+          >
+            <div className="h-8 w-1/2 bg-gray-200 rounded mb-2" />
+            <div className="h-4 w-1/3 bg-gray-200 rounded" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  if (loading) return <MentorProfileSkeleton />;
   if (error)
     return <div className="text-center text-red-500 py-12">{error}</div>;
 
@@ -385,7 +434,7 @@ const MentorProfile = () => {
         </div>
       </div>
       {/* Mentor Stats */}
-      <div className="grid md:grid-cols-4 gap-6">
+      <div className="grid md:grid-cols-5 gap-6">
         <div className="bg-gradient-to-br from-s2p-pale to-s2p-lavender p-6 rounded-2xl">
           <div className="text-3xl text-s2p-primary mb-2">
             {mentor?.students ?? "-"}
@@ -411,6 +460,22 @@ const MentorProfile = () => {
             {mentor?.rating ?? "-"}
           </div>
           <div className="text-orange-800 font-semibold">Average Rating</div>
+        </div>
+        {/* Education Card styled as blank box */}
+        <div className="bg-white border border-s2p-lavender/40 p-6 rounded-2xl flex flex-col justify-center items-center min-h-[120px]">
+          <div className="text-s2p-dark-plum font-semibold mb-1">Education</div>
+          {mentor?.educationType ||
+          mentor?.educationValue ||
+          mentor?.education ? (
+            <div className="text-s2p-primary text-lg font-bold text-center">
+              {mentor?.educationType ? mentor.educationType + ": " : ""}
+              {mentor?.educationValue || mentor?.education || ""}
+            </div>
+          ) : (
+            <div className="text-gray-400 text-sm text-center">
+              No education info
+            </div>
+          )}
         </div>
       </div>
       {/* Recent Activity */}

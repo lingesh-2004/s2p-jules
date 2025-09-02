@@ -1,4 +1,5 @@
 import { Toaster } from "@/components/ui/toaster";
+import React, { useEffect, useState } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -13,14 +14,113 @@ import TermsOfService from "@/pages/TermsOfService";
 import CookiePolicy from "@/pages/CookiePolicy";
 import StudentProfileViewOnly from "@/components/dashboard/shared/StudentProfileViewOnly";
 import MentorProfileViewOnly from "@/components/dashboard/shared/MentorProfileViewOnly";
+import AdminHeader from "@/components/dashboard/admin/AdminHeader";
 import { useParams } from "react-router-dom";
 function StudentProfileViewOnlyRoute() {
   const { email } = useParams();
   return <StudentProfileViewOnly studentEmail={email} />;
 }
+
+function MentorProfileViewOnlySkeleton() {
+  return (
+    <div className="max-w-3xl mx-auto py-8 animate-pulse">
+      <div className="section-card mb-8 mt-7">
+        <div className="relative -mx-6 mb-6">
+          <div className="h-48 rounded-t-xl bg-gradient-to-r from-s2p-primary to-s2p-lavender" />
+          <div className="absolute -bottom-16 left-8">
+            <div className="w-32 h-32 rounded-full bg-gray-200 shadow-strong border-4 border-background" />
+          </div>
+        </div>
+        <div className="pt-16">
+          <div className="h-8 w-1/3 bg-gray-200 rounded mb-4" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div className="h-5 w-2/3 bg-gray-200 rounded" />
+            <div className="h-5 w-2/3 bg-gray-200 rounded" />
+            <div className="h-5 w-2/3 bg-gray-200 rounded" />
+            <div className="h-5 w-2/3 bg-gray-200 rounded" />
+          </div>
+          <div className="h-4 w-1/2 bg-gray-200 rounded mb-2" />
+          <div className="h-4 w-1/3 bg-gray-200 rounded mb-2" />
+        </div>
+      </div>
+      <div className="section-card mb-8">
+        <div className="h-6 w-1/4 bg-gray-200 rounded mb-4" />
+        <div className="space-y-4">
+          <div className="h-4 w-2/3 bg-gray-200 rounded" />
+          <div className="h-4 w-1/2 bg-gray-200 rounded" />
+        </div>
+      </div>
+      <div className="section-card mb-8">
+        <div className="h-6 w-1/4 bg-gray-200 rounded mb-4" />
+        <div className="space-y-4">
+          <div className="h-4 w-2/3 bg-gray-200 rounded" />
+          <div className="h-4 w-1/2 bg-gray-200 rounded" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function MentorProfileViewOnlyRoute() {
   const { email } = useParams();
-  return <MentorProfileViewOnly mentorEmail={email} />;
+  const [mentorData, setMentorData] = React.useState(null);
+  const [experienceData, setExperienceData] = React.useState([]);
+  const [educationData, setEducationData] = React.useState([]);
+  const [certificates, setCertificates] = React.useState([]);
+  const [highlights, setHighlights] = React.useState([]);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    if (!email) return;
+    setLoading(true);
+    fetch(`/api/mentors/by-email/${encodeURIComponent(email)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setMentorData({
+          name: data.fullName || data.name || "",
+          email: data.email || "",
+          phone: data.phone || "",
+          designation: data.designation || "",
+          institution: data.institution || "",
+          yearsOfExperience: data.yearsOfExperience || 0,
+          bio: data.bio || "",
+          expertise: data.expertise || [],
+          mentorshipAreas:
+            (data.mentorshipAreas || []).map((a) => a.name || a) || [],
+          linkedinUrl: data.linkedinUrl || "",
+          calendlyUrl: data.calendlyUrl || "",
+          hourlyRate: data.hourlyRate || 0,
+          currency: data.currency || "",
+          languages: data.languages || [],
+          location: data.location || "",
+          timeZone: data.timeZone || "",
+          profileImage: data.profileImage || "",
+          bannerImage: data.bannerImage || "",
+        });
+        setExperienceData(data.professionalExperience || []);
+        setEducationData(data.education || []);
+        setCertificates(data.certificates || []);
+        setHighlights(data.professionalHighlights || []);
+      })
+      .finally(() => setLoading(false));
+  }, [email]);
+
+  if (loading) return <MentorProfileViewOnlySkeleton />;
+  if (!mentorData)
+    return (
+      <div className="py-8 text-center text-gray-500">Profile not found.</div>
+    );
+
+  return (
+    <MentorProfileViewOnly
+      mentorData={mentorData}
+      experienceData={experienceData}
+      educationData={educationData}
+      certificates={certificates}
+      highlights={highlights}
+    />
+  );
 }
 import Header from "@/components/sections/Header";
 import Footer from "@/components/sections/Footer";
@@ -29,7 +129,7 @@ import EventsPage from "@/pages/Events";
 import MentorsPage from "@/pages/Mentors";
 
 import JoinUsPopup from "@/components/sections/JoinUsPopup";
-import { useEffect, useState } from "react";
+
 import { UserProvider } from "@/context/UserContext";
 
 function GlobalJoinUsPopup() {
@@ -124,7 +224,7 @@ const App = () => (
                 path="/admin/mentor-profile-view/:email"
                 element={
                   <>
-                    <Header />
+                    <AdminHeader />
                     <MentorProfileViewOnlyRoute />
                     <Footer />
                   </>
