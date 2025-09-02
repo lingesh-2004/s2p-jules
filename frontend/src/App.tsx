@@ -43,6 +43,7 @@ function GlobalJoinUsPopup() {
 }
 import { GlobalAlertProvider } from "@/components/ui/GlobalAlertDialog";
 const queryClient = new QueryClient();
+import ResetPassword from "@/components/auth/ResetPassword";
 
 const App = () => (
   <GlobalAlertProvider>
@@ -130,6 +131,7 @@ const App = () => (
                   </>
                 }
               />
+              <Route path="/reset-password/:token" element={<ResetPassword />} />
               <Route path="/admin/*" element={<AdminDashboard />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

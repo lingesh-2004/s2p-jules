@@ -1,3 +1,15 @@
+@media (max-width: 640px) {
+  .section-card {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-top: 0 !important;
+  }
+  .container, .mx-auto, .px-6 {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-top: 0 !important;
+  }
+}
 /* Force minor (non-heading) text to black for student profile page */
 .text-muted-foreground,
 .text-secondary-foreground {

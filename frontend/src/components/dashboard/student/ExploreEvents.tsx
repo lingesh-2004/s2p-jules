@@ -94,6 +94,18 @@ const ExploreEvents = () => {
     }
   };
 
+  // Helper to format duration object
+  const formatDuration = (duration) => {
+    if (!duration || typeof duration !== 'object') return '-';
+    const parts = [];
+    if (duration.months) parts.push(`${duration.months} month${duration.months > 1 ? 's' : ''}`);
+    if (duration.weeks) parts.push(`${duration.weeks} week${duration.weeks > 1 ? 's' : ''}`);
+    if (duration.days) parts.push(`${duration.days} day${duration.days > 1 ? 's' : ''}`);
+    if (duration.hours) parts.push(`${duration.hours} hour${duration.hours > 1 ? 's' : ''}`);
+    if (duration.minutes) parts.push(`${duration.minutes} min${duration.minutes > 1 ? 's' : ''}`);
+    return parts.length ? parts.join(', ') : '-';
+  };
+
   return (
     <div className="space-y-8">
       <div>
@@ -179,7 +191,7 @@ const ExploreEvents = () => {
                   </div>
                   <div>
                     <span className="text-gray-600">Duration:</span>
-                    <div className="font-medium">{event.duration} hours</div>
+                    <div className="font-medium">{formatDuration(event.duration)}</div>
                   </div>
                   <div>
                     <span className="text-gray-600">Time:</span>

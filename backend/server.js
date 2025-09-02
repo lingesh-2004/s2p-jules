@@ -11,7 +11,11 @@ const eventsRouter = require("./routes/events");
 const app = express();
 const path = require("path");
 const PORT = process.env.PORT || 5000;
+// Parse JSON bodies for all requests (must be first)
+app.use(express.json({ limit: "12mb" }));
 
+// Mount auth route after app is initialized
+app.use("/api/auth", require("./routes/auth"));
 // Allow CORS from frontend (must be before any routes)
 app.use(
   cors({
@@ -19,8 +23,6 @@ app.use(
     credentials: true,
   })
 );
-// Parse JSON bodies for all requests
-app.use(express.json({ limit: "12mb" }));
 
 // Serve uploads directory as static files
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
