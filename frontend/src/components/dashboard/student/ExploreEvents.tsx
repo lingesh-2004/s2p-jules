@@ -95,15 +95,44 @@ const ExploreEvents = () => {
   };
 
   // Helper to format duration object
-  const formatDuration = (duration) => {
-    if (!duration || typeof duration !== 'object') return '-';
-    const parts = [];
-    if (duration.months) parts.push(`${duration.months} month${duration.months > 1 ? 's' : ''}`);
-    if (duration.weeks) parts.push(`${duration.weeks} week${duration.weeks > 1 ? 's' : ''}`);
-    if (duration.days) parts.push(`${duration.days} day${duration.days > 1 ? 's' : ''}`);
-    if (duration.hours) parts.push(`${duration.hours} hour${duration.hours > 1 ? 's' : ''}`);
-    if (duration.minutes) parts.push(`${duration.minutes} min${duration.minutes > 1 ? 's' : ''}`);
-    return parts.length ? parts.join(', ') : '-';
+  // Helper to format legacy duration object
+  const formatLegacyDuration = (duration) => {
+  if (!duration || typeof duration !== 'object') return null;
+  const parts = [];
+  if (duration.months) parts.push(`${duration.months} month${duration.months > 1 ? 's' : ''}`);
+  if (duration.weeks) parts.push(`${duration.weeks} week${duration.weeks > 1 ? 's' : ''}`);
+  if (duration.days) parts.push(`${duration.days} day${duration.days > 1 ? 's' : ''}`);
+  if (duration.hours && Number(duration.hours) !== 0) parts.push(`${duration.hours} hour${duration.hours > 1 ? 's' : ''}`);
+  if (duration.minutes && Number(duration.minutes) !== 0) parts.push(`${duration.minutes} min${duration.minutes > 1 ? 's' : ''}`);
+  return parts.length ? parts.join(', ') : null;
+  };
+
+  // Helper to format duration from start/end time
+  const formatTimeDuration = (startTime, endTime) => {
+    if (!startTime || !endTime) return null;
+    // Parse times (assume 'HH:mm' format)
+    const [startH, startM] = startTime.split(':').map(Number);
+    const [endH, endM] = endTime.split(':').map(Number);
+    if (isNaN(startH) || isNaN(startM) || isNaN(endH) || isNaN(endM)) return null;
+    let start = startH * 60 + startM;
+    let end = endH * 60 + endM;
+    // Handle overnight events
+    if (end < start) end += 24 * 60;
+    const diff = end - start;
+  const hours = Math.floor(diff / 60);
+  const minutes = diff % 60;
+  const parts = [];
+  if (hours !== 0) parts.push(`${hours} hour${hours > 1 ? 's' : ''}`);
+  if (minutes !== 0) parts.push(`${minutes} min${minutes > 1 ? 's' : ''}`);
+  return parts.length ? parts.join(', ') : null;
+  };
+
+  // Unified duration display
+  const getEventDuration = (event) => {
+    const legacy = formatLegacyDuration(event.duration);
+    if (legacy) return legacy;
+    const timeBased = formatTimeDuration(event.startTime, event.endTime);
+    return timeBased || '-';
   };
 
   return (
@@ -191,11 +220,15 @@ const ExploreEvents = () => {
                   </div>
                   <div>
                     <span className="text-gray-600">Duration:</span>
-                    <div className="font-medium">{formatDuration(event.duration)}</div>
+                    <div className="font-medium">{getEventDuration(event)}</div>
                   </div>
                   <div>
                     <span className="text-gray-600">Time:</span>
-                    <div className="font-medium">{event.startTime}</div>
+                    <div className="font-medium">
+                      {event.startTime && event.endTime
+                        ? `${event.startTime} - ${event.endTime}`
+                        : "-"}
+                    </div>
                   </div>
                   <div>
                     <span className="text-gray-600">Mentor:</span>
@@ -269,6 +302,18 @@ const ExploreEvents = () => {
             <div className="mb-4">
               <span className="font-semibold text-gray-700">Description:</span>
               <div>{modalEvent.description}</div>
+            </div>
+            <div className="mb-4">
+              <span className="font-semibold text-gray-700">Duration:</span>
+              <div>{getEventDuration(modalEvent)}</div>
+            </div>
+            <div className="mb-4">
+              <span className="font-semibold text-gray-700">Time:</span>
+              <div>
+                {modalEvent.startTime && modalEvent.endTime
+                  ? `${modalEvent.startTime} - ${modalEvent.endTime}`
+                  : "-"}
+              </div>
             </div>
             <div className="mb-4">
               <span className="font-semibold text-gray-700">

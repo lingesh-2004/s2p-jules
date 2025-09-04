@@ -7,16 +7,21 @@ const EditEventModal = ({ event, open, onClose, onSave }) => {
   const safeEvent = event || {};
   const safeDuration = safeEvent.duration || {};
   const [form, setForm] = useState({ ...safeEvent });
+  // End time field
+  const [endTime, setEndTime] = useState(safeEvent.endTime || "");
   // Duration fields
   const [durationMonths, setDurationMonths] = useState(safeDuration.months || "");
   const [durationWeeks, setDurationWeeks] = useState(safeDuration.weeks || "");
   const [durationHours, setDurationHours] = useState(safeDuration.hours || "");
   const [durationMinutes, setDurationMinutes] = useState(safeDuration.minutes || "");
+  // Only show months/weeks for internships
+  const isInternship = (form.eventType || '').toLowerCase() === 'internship';
 
   useEffect(() => {
   const safeEvent = event || {};
   const safeDuration = safeEvent.duration || {};
   setForm({ ...safeEvent });
+  setEndTime(safeEvent.endTime || "");
   setDurationMonths(safeDuration.months || "");
   setDurationWeeks(safeDuration.weeks || "");
   setDurationHours(safeDuration.hours || "");
@@ -27,16 +32,21 @@ const EditEventModal = ({ event, open, onClose, onSave }) => {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setForm((prev) => ({
-      ...prev,
-      [name]: type === "checkbox" ? checked : value,
-    }));
+    if (name === "endTime") {
+      setEndTime(value);
+    } else {
+      setForm((prev) => ({
+        ...prev,
+        [name]: type === "checkbox" ? checked : value,
+      }));
+    }
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     onSave({
       ...form,
+      endTime,
       duration: {
         months: durationMonths,
         weeks: durationWeeks,
@@ -64,59 +74,55 @@ const EditEventModal = ({ event, open, onClose, onSave }) => {
                 required
               />
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Host Mentor</label>
-              <Input
-                name="hostMentor"
-                value={form.hostMentor || ""}
-                onChange={handleChange}
-                required
-              />
-            </div>
-            {/* Date & Time */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
-              <Input
-                name="startDate"
-                type="date"
-                value={form.startDate ? form.startDate.slice(0, 10) : ""}
-                onChange={handleChange}
-                required
-                className="rounded-xl w-full"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Time</label>
-              <Input
-                name="startTime"
-                type="time"
-                value={form.startTime || ""}
-                onChange={handleChange}
-                required
-                className="rounded-xl w-full"
-              />
+            <div className="flex gap-2">
+              <div className="flex-1">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Start Time</label>
+                <Input
+                  name="startTime"
+                  type="time"
+                  value={form.startTime || ""}
+                  onChange={handleChange}
+                  required
+                  className="rounded-xl w-full"
+                />
+              </div>
+              <div className="flex-1">
+                <label className="block text-sm font-medium text-gray-700 mb-1">End Time</label>
+                <Input
+                  name="endTime"
+                  type="time"
+                  value={endTime}
+                  onChange={handleChange}
+                  required
+                  className="rounded-xl w-full"
+                />
+              </div>
             </div>
           </div>
           {/* Duration on next line, spanning both columns */}
           <div className="col-span-2 mt-2">
             <label className="block text-sm font-medium text-gray-700 mb-1">Duration</label>
             <div className="flex gap-2 flex-wrap">
-              <Input
-                type="number"
-                min="0"
-                placeholder="Months"
-                className="rounded-xl w-20"
-                value={durationMonths}
-                onChange={e => setDurationMonths(e.target.value)}
-              />
-              <Input
-                type="number"
-                min="0"
-                placeholder="Weeks"
-                className="rounded-xl w-20"
-                value={durationWeeks}
-                onChange={e => setDurationWeeks(e.target.value)}
-              />
+              {isInternship && (
+                <>
+                  <Input
+                    type="number"
+                    min="0"
+                    placeholder="Months"
+                    className="rounded-xl w-20"
+                    value={durationMonths}
+                    onChange={e => setDurationMonths(e.target.value)}
+                  />
+                  <Input
+                    type="number"
+                    min="0"
+                    placeholder="Weeks"
+                    className="rounded-xl w-20"
+                    value={durationWeeks}
+                    onChange={e => setDurationWeeks(e.target.value)}
+                  />
+                </>
+              )}
               <Input
                 type="number"
                 min="0"

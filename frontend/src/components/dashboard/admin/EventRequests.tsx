@@ -4,6 +4,68 @@ import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 
 const EventRequests = () => {
+  // Helper to format legacy duration object
+  const formatLegacyDuration = (duration) => {
+    if (!duration || typeof duration !== 'object') return null;
+    const parts = [];
+    if (duration.months) parts.push(`${duration.months} month${duration.months > 1 ? 's' : ''}`);
+    if (duration.weeks) parts.push(`${duration.weeks} week${duration.weeks > 1 ? 's' : ''}`);
+    if (duration.days) parts.push(`${duration.days} day${duration.days > 1 ? 's' : ''}`);
+    if (duration.hours) parts.push(`${duration.hours} hour${duration.hours > 1 ? 's' : ''}`);
+    if (duration.minutes) parts.push(`${duration.minutes} min${duration.minutes > 1 ? 's' : ''}`);
+    return parts.length ? parts.join(', ') : null;
+  };
+
+  // Helper to format duration from start/end time
+  const formatTimeDuration = (startTime, endTime) => {
+    if (!startTime || !endTime) return null;
+    // Parse times (assume 'HH:mm' format)
+    const [startH, startM] = startTime.split(':').map(Number);
+    const [endH, endM] = endTime.split(':').map(Number);
+    if (isNaN(startH) || isNaN(startM) || isNaN(endH) || isNaN(endM)) return null;
+    let start = startH * 60 + startM;
+    let end = endH * 60 + endM;
+    // Handle overnight events
+    if (end < start) end += 24 * 60;
+    const diff = end - start;
+    const hours = Math.floor(diff / 60);
+    const minutes = diff % 60;
+    const parts = [];
+    if (hours) parts.push(`${hours} hour${hours > 1 ? 's' : ''}`);
+    if (minutes) parts.push(`${minutes} min${minutes > 1 ? 's' : ''}`);
+    return parts.length ? parts.join(', ') : null;
+  };
+
+  // Unified duration display
+  const getEventDuration = (request) => {
+    // Legacy object
+    const legacy = formatLegacyDuration(request.duration);
+    if (legacy) return legacy;
+    // If duration is a number (old format)
+    if (typeof request.duration === 'number' && !isNaN(request.duration)) {
+      const hours = Math.floor(request.duration / 60);
+      const minutes = request.duration % 60;
+      const parts = [];
+      if (hours) parts.push(`${hours} hour${hours > 1 ? 's' : ''}`);
+      if (minutes) parts.push(`${minutes} min${minutes > 1 ? 's' : ''}`);
+      return parts.length ? parts.join(', ') : null;
+    }
+    // If duration is a string and can be parsed as a number
+    if (typeof request.duration === 'string' && request.duration.trim() !== '') {
+      const num = Number(request.duration);
+      if (!isNaN(num)) {
+        const hours = Math.floor(num / 60);
+        const minutes = num % 60;
+        const parts = [];
+        if (hours) parts.push(`${hours} hour${hours > 1 ? 's' : ''}`);
+        if (minutes) parts.push(`${minutes} min${minutes > 1 ? 's' : ''}`);
+        return parts.length ? parts.join(', ') : null;
+      }
+    }
+    // New format: calculate from start/end time
+    const timeBased = formatTimeDuration(request.startTime, request.endTime);
+    return timeBased || '-';
+  };
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -143,16 +205,27 @@ const EventRequests = () => {
                       <div>
                         <span className="text-gray-600">Date:</span>{" "}
                         <span className="font-medium">
-                          {new Date(request.startDate).toLocaleDateString()}
+                          {request.startDate ? new Date(request.startDate).toLocaleDateString() : "-"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-gray-600">Start Time:</span>{" "}
+                        <span className="font-medium">
+                          {request.startTime && request.startTime.trim() !== "" ? request.startTime : "-"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-gray-600">End Time:</span>{" "}
+                        <span className="font-medium">
+                          {request.endTime && request.endTime.trim() !== "" ? request.endTime : "-"}
                         </span>
                       </div>
                       <div>
                         <span className="text-gray-600">Duration:</span>{" "}
-                        <span className="font-medium">{request.duration}</span>
+                        <span className="font-medium">{getEventDuration(request)}</span>
                       </div>
                       <div>
-                        <span className="text-gray-600">
-                          Expected Attendees:
+                        <span className="text-gray-600">Expected Attendees:
                         </span>{" "}
                         <span className="font-medium">
                           {request.maxParticipants}

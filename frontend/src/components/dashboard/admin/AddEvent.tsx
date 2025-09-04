@@ -9,6 +9,7 @@ const AddEvent = () => {
   const [hostMentor, setHostMentor] = useState("");
   const [startDate, setStartDate] = useState("");
   const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
   const [durationMonths, setDurationMonths] = useState("");
   const [durationWeeks, setDurationWeeks] = useState("");
   const [durationHours, setDurationHours] = useState("");
@@ -33,34 +34,91 @@ const AddEvent = () => {
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
+    if (!eventTitle || eventTitle.trim() === "") {
+      setError("Please fill in the event title.");
+      setLoading(false);
+      return;
+    }
+    if (!hostMentor || hostMentor.trim() === "") {
+      setError("Please fill in the host mentor name.");
+      setLoading(false);
+      return;
+    }
+    if (!startDate) {
+      setError("Please select a start date.");
+      setLoading(false);
+      return;
+    }
+    if (["Webinar", "Workshop", "Bootcamp", "Hackathon"].includes(eventType)) {
+      if (!startTime) {
+        setError("Please select a start time.");
+        setLoading(false);
+        return;
+      }
+      if (!endTime) {
+        setError("Please select an end time.");
+        setLoading(false);
+        return;
+      }
+    }
+    if (eventType === "Internship") {
+      if (!durationMonths && !durationWeeks) {
+        setError("Please enter duration in months or weeks.");
+        setLoading(false);
+        return;
+      }
+    }
+    if (!requirements || requirements.trim() === "") {
+      setError("Please fill in the requirements field.");
+      setLoading(false);
+      return;
+    }
     e.preventDefault();
     setLoading(true);
     setSuccess("");
     setError("");
     try {
+      // Build payload based on event type
+      let payload: any = {
+        eventType,
+        eventTitle,
+        hostMentor,
+        startDate,
+        maxParticipants: Number(maxParticipants),
+        description,
+        targetAudience,
+        requirements,
+        featured,
+        certificate,
+        eventLink,
+      };
+      if (["Webinar", "Workshop", "Bootcamp", "Hackathon"].includes(eventType)) {
+        payload.startTime = startTime;
+        payload.endTime = endTime;
+        // Calculate duration in minutes
+        let durationMinutesCalc = 0;
+        if (startTime && endTime) {
+          const [startH, startM] = startTime.split(":").map(Number);
+          const [endH, endM] = endTime.split(":").map(Number);
+          let startTotal = startH * 60 + startM;
+          let endTotal = endH * 60 + endM;
+          if (endTotal < startTotal) endTotal += 24 * 60;
+          durationMinutesCalc = endTotal - startTotal;
+        }
+        payload.duration = {
+          hours: Math.floor(durationMinutesCalc / 60),
+          minutes: durationMinutesCalc % 60,
+        };
+      } else if (["Internship"].includes(eventType)) {
+        payload.duration = {
+          months: durationMonths,
+          weeks: durationWeeks,
+        };
+      }
       const res = await fetch(`/api/admin/events`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          eventType,
-          eventTitle,
-          hostMentor,
-          startDate,
-          ...(startTime ? { startTime } : {}),
-          duration: {
-            months: durationMonths,
-            weeks: durationWeeks,
-            hours: durationHours,
-            minutes: durationMinutes,
-          },
-          maxParticipants: Number(maxParticipants),
-          description,
-          targetAudience,
-          requirements,
-          featured,
-          certificate,
-          eventLink,
-        }),
+        body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error("Failed to create event");
       setSuccess("Event created successfully!");
@@ -81,6 +139,8 @@ const AddEvent = () => {
       setEventLink("");
     } catch (err: any) {
       setError(err.message || "Error creating event");
+  // Only show generic error if not already set by validation
+  if (!error) setError(err.message || "Error creating event");
     } finally {
       setLoading(false);
     }
@@ -166,58 +226,64 @@ const AddEvent = () => {
                 required
               />
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Start Time
-              </label>
-              <Input
-                type="time"
-                className="rounded-xl"
-                value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Duration
-              </label>
-              <div className="flex gap-2 flex-wrap">
-                <Input
-                  type="number"
-                  min="0"
-                  placeholder="Months"
-                  className="rounded-xl w-24"
-                  value={durationMonths}
-                  onChange={e => setDurationMonths(e.target.value)}
-                />
-                <Input
-                  type="number"
-                  min="0"
-                  placeholder="Weeks"
-                  className="rounded-xl w-24"
-                  value={durationWeeks}
-                  onChange={e => setDurationWeeks(e.target.value)}
-                />
-                <Input
-                  type="number"
-                  min="0"
-                  placeholder="Hours"
-                  className="rounded-xl w-24"
-                  value={durationHours}
-                  onChange={e => setDurationHours(e.target.value)}
-                />
-                <Input
-                  type="number"
-                  min="0"
-                  max="59"
-                  placeholder="Minutes"
-                  className="rounded-xl w-24"
-                  value={durationMinutes}
-                  onChange={e => setDurationMinutes(e.target.value)}
-                />
-                
-              </div>
-            </div>
+            {/* For Webinar, Workshop, Bootcamp: show start/end time */}
+            {["Webinar", "Workshop", "Bootcamp", "Hackathon"].includes(eventType) && (
+              <>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Start Time
+                  </label>
+                  <Input
+                    type="time"
+                    className="rounded-xl"
+                    value={startTime}
+                    onChange={(e) => setStartTime(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    End Time
+                  </label>
+                  <Input
+                    type="time"
+                    className="rounded-xl"
+                    value={endTime}
+                    onChange={(e) => setEndTime(e.target.value)}
+                  />
+                </div>
+              </>
+            )}
+            {/* For Internship, Hackathon: show months/weeks */}
+            {eventType === "Internship" && (
+              <>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Months
+                  </label>
+                  <Input
+                    type="number"
+                    min="0"
+                    placeholder="Months"
+                    className="rounded-xl w-24"
+                    value={durationMonths}
+                    onChange={e => setDurationMonths(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Weeks
+                  </label>
+                  <Input
+                    type="number"
+                    min="0"
+                    placeholder="Weeks"
+                    className="rounded-xl w-24"
+                    value={durationWeeks}
+                    onChange={e => setDurationWeeks(e.target.value)}
+                  />
+                </div>
+              </>
+            )}
           </div>
 
           {/* Capacity and Settings */}
@@ -254,46 +320,27 @@ const AddEvent = () => {
 
           {/* Target Audience and Requirements */}
           <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Duration
-                  </label>
-                  <div className="flex gap-2 items-center">
-                    <Input
-                      type="number"
-                      min="0"
-                      placeholder="Months"
-                      className="rounded-xl w-24"
-                      value={durationMonths}
-                      onChange={e => setDurationMonths(e.target.value)}
-                    />
-                    <Input
-                      type="number"
-                      min="0"
-                      placeholder="Weeks"
-                      className="rounded-xl w-24"
-                      value={durationWeeks}
-                      onChange={e => setDurationWeeks(e.target.value)}
-                    />
-                    <Input
-                      type="number"
-                      min="0"
-                      placeholder="Hours"
-                      className="rounded-xl w-24"
-                      value={durationHours}
-                      onChange={e => setDurationHours(e.target.value)}
-                    />
-                    <Input
-                      type="number"
-                      min="0"
-                      max="59"
-                      placeholder="Minutes"
-                      className="rounded-xl w-24"
-                      value={durationMinutes}
-                      onChange={e => setDurationMinutes(e.target.value)}
-                    />
-                    <span className="ml-2 text-xs text-muted-foreground">(months, weeks, hours, mins - any combination)</span>
-                  </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Target Audience</label>
+              <Textarea
+                placeholder="Who is this event for?"
+                className="rounded-xl"
+                rows={4}
+                value={targetAudience}
+                onChange={(e) => setTargetAudience(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Requirements</label>
+              <Textarea
+                placeholder="List requirements for participants..."
+                className="rounded-xl"
+                rows={4}
+                value={requirements}
+                onChange={(e) => setRequirements(e.target.value)}
+                required
+              />
             </div>
           </div>
 

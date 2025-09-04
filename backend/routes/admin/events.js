@@ -13,6 +13,7 @@ router.post("/", async (req, res) => {
       hostMentor: req.body.hostMentor,
       startDate,
       startTime: req.body.startTime,
+      endTime: req.body.endTime,
       duration: req.body.duration,
       maxParticipants: req.body.maxParticipants,
       description: req.body.description,

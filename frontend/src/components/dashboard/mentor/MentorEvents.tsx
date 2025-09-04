@@ -37,6 +37,62 @@ const ConfirmModal = ({
 };
 
 const MentorEvents = () => {
+  // Helper to format legacy duration object
+  const formatLegacyDuration = (duration) => {
+    if (!duration || typeof duration !== 'object') return null;
+    const parts = [];
+    if (duration.months) parts.push(`${duration.months} month${duration.months > 1 ? 's' : ''}`);
+    if (duration.weeks) parts.push(`${duration.weeks} week${duration.weeks > 1 ? 's' : ''}`);
+    if (duration.days) parts.push(`${duration.days} day${duration.days > 1 ? 's' : ''}`);
+    if (duration.hours) parts.push(`${duration.hours} hour${duration.hours > 1 ? 's' : ''}`);
+    if (duration.minutes) parts.push(`${duration.minutes} min${duration.minutes > 1 ? 's' : ''}`);
+    return parts.length ? parts.join(', ') : null;
+  };
+
+  // Helper to format duration from start/end time
+  const formatTimeDuration = (startTime, endTime) => {
+    if (!startTime || !endTime) return null;
+    const [startH, startM] = startTime.split(':').map(Number);
+    const [endH, endM] = endTime.split(':').map(Number);
+    if (isNaN(startH) || isNaN(startM) || isNaN(endH) || isNaN(endM)) return null;
+    let start = startH * 60 + startM;
+    let end = endH * 60 + endM;
+    if (end < start) end += 24 * 60;
+    const diff = end - start;
+    const hours = Math.floor(diff / 60);
+    const minutes = diff % 60;
+    const parts = [];
+    if (hours) parts.push(`${hours} hour${hours > 1 ? 's' : ''}`);
+    if (minutes) parts.push(`${minutes} min${minutes > 1 ? 's' : ''}`);
+    return parts.length ? parts.join(', ') : null;
+  };
+
+  // Unified duration display
+  const getEventDuration = (event) => {
+    const legacy = formatLegacyDuration(event.duration);
+    if (legacy) return legacy;
+    if (typeof event.duration === 'number' && !isNaN(event.duration)) {
+      const hours = Math.floor(event.duration / 60);
+      const minutes = event.duration % 60;
+      const parts = [];
+      if (hours) parts.push(`${hours} hour${hours > 1 ? 's' : ''}`);
+      if (minutes) parts.push(`${minutes} min${minutes > 1 ? 's' : ''}`);
+      return parts.length ? parts.join(', ') : null;
+    }
+    if (typeof event.duration === 'string' && event.duration.trim() !== '') {
+      const num = Number(event.duration);
+      if (!isNaN(num)) {
+        const hours = Math.floor(num / 60);
+        const minutes = num % 60;
+        const parts = [];
+        if (hours) parts.push(`${hours} hour${hours > 1 ? 's' : ''}`);
+        if (minutes) parts.push(`${minutes} min${minutes > 1 ? 's' : ''}`);
+        return parts.length ? parts.join(', ') : null;
+      }
+    }
+    const timeBased = formatTimeDuration(event.startTime, event.endTime);
+    return timeBased || '-';
+  };
   const { showAlert } = useGlobalAlert();
   const { user } = useUser();
   const [activeEvents, setActiveEvents] = useState([]);
@@ -346,14 +402,14 @@ const MentorEvents = () => {
                   </div>
                   <div>
                     <span className="text-gray-600 text-sm">Time:</span>
-                    <div className="font-medium">{event.startTime}</div>
+                    <div className="font-medium">
+                      {event.startTime || "-"} - {event.endTime || "-"}
+                    </div>
                   </div>
                   <div>
                     <span className="text-gray-600 text-sm">Duration:</span>
                     <div className="font-medium">
-                      {event.duration
-                        ? `${(event.duration / 60).toFixed(2)} hr`
-                        : "-"}
+                      {getEventDuration(event)}
                     </div>
                   </div>
                   <div>
@@ -580,13 +636,15 @@ const MentorEvents = () => {
                   </div>
                   <div>
                     <span className="text-gray-600 text-sm">Time:</span>
-                    <div className="font-medium">{event.startTime}</div>
+                    <div className="font-medium">
+                      {event.startTime || "-"} - {event.endTime || "-"}
+                    </div>
                   </div>
                   <div>
                     <span className="text-gray-600 text-sm">Duration:</span>
                     <div className="font-medium">
-                      {event.duration
-                        ? `${(event.duration / 60).toFixed(2)} hr`
+                      {event.duration !== undefined && event.duration !== null
+                        ? `${Math.floor(event.duration / 60)}h ${event.duration % 60}m`
                         : "-"}
                     </div>
                   </div>
@@ -802,13 +860,15 @@ const MentorEvents = () => {
                   </div>
                   <div>
                     <span className="text-gray-600 text-sm">Time:</span>
-                    <div className="font-medium">{event.startTime}</div>
+                    <div className="font-medium">
+                      {event.startTime || "-"} - {event.endTime || "-"}
+                    </div>
                   </div>
                   <div>
                     <span className="text-gray-600 text-sm">Duration:</span>
                     <div className="font-medium">
-                      {event.duration
-                        ? `${(event.duration / 60).toFixed(2)} hr`
+                      {event.duration !== undefined && event.duration !== null
+                        ? `${Math.floor(event.duration / 60)}h ${event.duration % 60}m`
                         : "-"}
                     </div>
                   </div>

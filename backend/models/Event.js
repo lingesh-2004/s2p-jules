@@ -6,6 +6,7 @@ const EventSchema = new mongoose.Schema({
   hostMentor: { type: String, required: true },
   startDate: { type: Date, required: true },
   startTime: { type: String, required: false },
+  endTime: { type: String, required: false },
   duration: {
     months: { type: String, required: false },
     weeks: { type: String, required: false },

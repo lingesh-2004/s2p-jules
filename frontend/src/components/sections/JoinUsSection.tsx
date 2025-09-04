@@ -181,6 +181,7 @@ const JoinUsSection = () => {
     }
   };
 
+  // --- Student Registration Logic Update ---
   const handleStudentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStudentError("");
@@ -231,28 +232,34 @@ const JoinUsSection = () => {
             data.error.toLowerCase().includes("email already exists")) ||
           (data.error && data.error.toLowerCase().includes("duplicate key"))
         ) {
-          // Check status of user with this email
           try {
-            // Try backend endpoint for user status, fallback to student status if needed
-            let userStatus = null;
             let userRes = await fetch(`/api/users/by-email/${encodeURIComponent(studentForm.email)}`);
             if (userRes.ok) {
               const userData = await userRes.json();
-              userStatus = userData.status;
+              // --- Updated logic ---
+              if (userData.status === "active" && userData.verification === true) {
+                setStudentError("A student with this email already exists.");
+              } else if (userData.status === "inactive" && userData.verification === false) {
+                setStudentSuccess("");
+                setShowOtpDialog(true);
+              } else if (userData.status === "inactive" && userData.verification === true) {
+                // Set verification to false in backend on re-registration (handled by backend)
+                setStudentSuccess("");
+                setShowOtpDialog(true);
+              } else {
+                setStudentError("A student with this email already exists.");
+              }
             } else {
               // Fallback: try student status from /api/students/by-email
               let studentRes = await fetch(`/api/students/by-email/${encodeURIComponent(studentForm.email)}`);
               if (studentRes.ok) {
                 const studentData = await studentRes.json();
-                userStatus = studentData.status;
+                // If you add status/verification to Student model, update logic here
+                setStudentSuccess("");
+                setShowOtpDialog(true);
+              } else {
+                setStudentError("A student with this email already exists.");
               }
-            }
-            if (userStatus && userStatus.toLowerCase() === "active") {
-              setStudentError("A student with this email already exists.");
-            } else {
-              // Allow re-registration for inactive/unverified users
-              setStudentSuccess("");
-              setShowOtpDialog(true);
             }
           } catch {
             setStudentError("A student with this email already exists.");
@@ -409,26 +416,33 @@ const JoinUsSection = () => {
           (data.error && data.error.toLowerCase().includes("duplicate key"))
         ) {
           try {
-            // Try backend endpoint for user status, fallback to mentor status if needed
-            let userStatus = null;
             let userRes = await fetch(`/api/users/by-email/${encodeURIComponent(mentorForm.email)}`);
             if (userRes.ok) {
               const userData = await userRes.json();
-              userStatus = userData.status;
+              // --- Updated logic ---
+              if (userData.status === "active" && userData.verification === true) {
+                setMentorError("A mentor with this email already exists.");
+              } else if (userData.status === "inactive" && userData.verification === false) {
+                setMentorSuccess("");
+                setShowOtpDialog(true);
+              } else if (userData.status === "inactive" && userData.verification === true) {
+                // Set verification to false in backend on re-registration (handled by backend)
+                setMentorSuccess("");
+                setShowOtpDialog(true);
+              } else {
+                setMentorError("A mentor with this email already exists.");
+              }
             } else {
               // Fallback: try mentor status from /api/mentors/by-email
               let mentorRes = await fetch(`/api/mentors/by-email/${encodeURIComponent(mentorForm.email)}`);
               if (mentorRes.ok) {
                 const mentorData = await mentorRes.json();
-                userStatus = mentorData.status;
+                // If you add status/verification to Mentor model, update logic here
+                setMentorSuccess("");
+                setShowOtpDialog(true);
+              } else {
+                setMentorError("A mentor with this email already exists.");
               }
-            }
-            if (userStatus && userStatus.toLowerCase() === "active") {
-              setMentorError("A mentor with this email already exists.");
-            } else {
-              // Allow re-registration for approval pending/unverified mentors
-              setMentorSuccess("");
-              setShowOtpDialog(true);
             }
           } catch {
             setMentorError("A mentor with this email already exists.");
