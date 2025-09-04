@@ -14,9 +14,13 @@ interface FindMentorsSectionProps {
     availability: string;
     bio: string;
   }>;
+  hideViewProfileButton?: boolean;
 }
 
-const FindMentorsSection = ({ mentors }: FindMentorsSectionProps) => {
+const FindMentorsSection = ({
+  mentors,
+  hideViewProfileButton,
+}: FindMentorsSectionProps) => {
   const expertiseAreas = [
     "All",
     "Web Development",
@@ -120,12 +124,14 @@ const FindMentorsSection = ({ mentors }: FindMentorsSectionProps) => {
               >
                 Connect
               </Button>
-              <Button
-                variant="outline"
-                className="flex-1 border-s2p-primary text-s2p-primary"
-              >
-                View Profile
-              </Button>
+              {!hideViewProfileButton && (
+                <Button
+                  variant="outline"
+                  className="flex-1 border-s2p-primary text-s2p-primary"
+                >
+                  View Profile
+                </Button>
+              )}
             </div>
           </div>
         ))}
