@@ -1,7 +1,8 @@
 import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 
 import { useUser } from "@/context/UserContext";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import MentorEventEditModal from "./MentorEventEditModal";
 
@@ -95,54 +96,50 @@ const MentorEvents = () => {
   };
   const { showAlert } = useGlobalAlert();
   const { user } = useUser();
-  const [activeEvents, setActiveEvents] = useState([]);
-  const [pendingEvents, setPendingEvents] = useState([]);
-  const [pastEvents, setPastEvents] = useState([]);
-  const [allMentorEvents, setAllMentorEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
-  const [rejectedEvents, setRejectedEvents] = useState([]);
-  const [cancelledEvents, setCancelledEvents] = useState([]);
 
-  useEffect(() => {
-    if (!user?.email) return;
-    setLoading(true);
-    fetch(`/api/mentors/by-email/${user.email}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then(async (mentor) => {
-        if (!mentor || !mentor.myevents) {
-          setActiveEvents([]);
-          setPendingEvents([]);
-          setPastEvents([]);
-          setAllMentorEvents([]);
-          setRejectedEvents([]);
-          setCancelledEvents([]);
-          return;
-        }
-        const eventRes = await fetch(`/api/admin/events`);
-        let allEvents = eventRes.ok ? await eventRes.json() : [];
-        if (allEvents && Array.isArray(allEvents.events)) {
-          allEvents = allEvents.events;
-        }
-        const mentorEvents = Array.isArray(allEvents)
-          ? allEvents.filter((ev) => mentor.myevents.includes(ev._id))
-          : [];
-        setAllMentorEvents(mentorEvents);
-        setActiveEvents(mentorEvents.filter((ev) => ev.status === "active"));
-        setPendingEvents(
-          mentorEvents.filter((ev) => ev.status === "pending approval")
-        );
-        setPastEvents(mentorEvents.filter((ev) => ev.status === "completed"));
-        setRejectedEvents(
-          mentorEvents.filter((ev) => ev.status === "rejected")
-        );
-        setCancelledEvents(
-          mentorEvents.filter((ev) => ev.status === "cancelled")
-        );
-      })
-      .finally(() => setLoading(false));
-  }, [user]);
+  // Fetch all mentor events using React Query
+  const {
+    data: allMentorEvents = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<any[]>({
+    queryKey: ["mentor-events", user?.email],
+    queryFn: async () => {
+      if (!user?.email) return [];
+      // 1. Get mentor by email to get myevents (array of event IDs)
+      const mentorRes = await fetch(`/api/mentors/by-email/${user.email}`);
+      if (!mentorRes.ok) return [];
+      const mentor = await mentorRes.json();
+      if (!mentor.myevents || mentor.myevents.length === 0) {
+        return [];
+      }
+      // 2. Fetch all events
+      const eventRes = await fetch(`/api/admin/events`);
+      let allEvents = eventRes.ok ? await eventRes.json() : [];
+      if (allEvents && Array.isArray(allEvents.events)) {
+        allEvents = allEvents.events;
+      }
+      // 3. Filter mentor's events
+      const mentorEvents = Array.isArray(allEvents)
+        ? allEvents.filter((ev) => mentor.myevents.includes(ev._id))
+        : [];
+      return mentorEvents;
+    },
+    enabled: !!user?.email,
+    refetchOnWindowFocus: false,
+  });
+
+  // Categorize events
+  const activeEvents = allMentorEvents.filter((ev) => ev.status === "active");
+  const pendingEvents = allMentorEvents.filter((ev) => ev.status === "pending approval");
+  const pastEvents = allMentorEvents.filter((ev) => ev.status === "completed");
+  const rejectedEvents = allMentorEvents.filter((ev) => ev.status === "rejected");
+  const cancelledEvents = allMentorEvents.filter((ev) => ev.status === "cancelled");
+
+  // ...existing code...
 
   // Calculate statistics
   const totalEvents = allMentorEvents.length;
@@ -240,12 +237,7 @@ const MentorEvents = () => {
           }));
           return;
         }
-        setRejectedEvents((prev) =>
-          prev.filter((ev) => ev._id !== confirmModal.event._id)
-        );
-        setAllMentorEvents((prev) =>
-          prev.filter((ev) => ev._id !== confirmModal.event._id)
-        );
+  await refetch();
         setConfirmModal({ open: false, type: null, event: null, error: "" });
       } catch {
         showAlert("Failed to delete event. Please try again.");
@@ -264,13 +256,7 @@ const MentorEvents = () => {
           }));
           return;
         }
-        setActiveEvents((prev) =>
-          prev.filter((ev) => ev._id !== confirmModal.event._id)
-        );
-        setPastEvents((prev) => [
-          ...prev,
-          { ...confirmModal.event, status: "completed" },
-        ]);
+  await refetch();
         setConfirmModal({ open: false, type: null, event: null, error: "" });
       } catch {
         showAlert("Failed to mark event as completed.");
@@ -289,13 +275,7 @@ const MentorEvents = () => {
           }));
           return;
         }
-        setActiveEvents((prev) =>
-          prev.filter((ev) => ev._id !== confirmModal.event._id)
-        );
-        setCancelledEvents((prev) => [
-          ...prev,
-          { ...confirmModal.event, status: "cancelled" },
-        ]);
+  await refetch();
         setConfirmModal({ open: false, type: null, event: null, error: "" });
       } catch {
         showAlert("Failed to cancel event.");
@@ -314,13 +294,7 @@ const MentorEvents = () => {
           }));
           return;
         }
-        setCancelledEvents((prev) =>
-          prev.filter((ev) => ev._id !== confirmModal.event._id)
-        );
-        setActiveEvents((prev) => [
-          ...prev,
-          { ...confirmModal.event, status: "active" },
-        ]);
+  await refetch();
         setConfirmModal({ open: false, type: null, event: null, error: "" });
       } catch {
         showAlert("Failed to reactivate event.");
@@ -365,9 +339,13 @@ const MentorEvents = () => {
         <h3 className="text-2xl font-bold text-s2p-dark-plum mb-6">
           Active Events
         </h3>
-        {loading ? (
+        {isLoading ? (
           <div className="text-center text-lg text-gray-500">
             Loading events...
+          </div>
+        ) : isError ? (
+          <div className="text-center text-lg text-red-500">
+            Failed to load events.
           </div>
         ) : activeEvents.length === 0 ? (
           <div className="text-center text-lg text-gray-500">
@@ -568,24 +546,7 @@ const MentorEvents = () => {
                 return;
               }
               // Refetch all events to ensure UI is in sync with backend
-              const eventRes = await fetch(`/api/admin/events`);
-              const allEvents = eventRes.ok ? await eventRes.json() : [];
-              const mentorEvents = allEvents.filter(
-                (ev) => user && ev.hostMentor === user.name
-              );
-              setAllMentorEvents(mentorEvents);
-              setActiveEvents(
-                mentorEvents.filter((ev) => ev.status === "active")
-              );
-              setPendingEvents(
-                mentorEvents.filter((ev) => ev.status === "pending approval")
-              );
-              setPastEvents(
-                mentorEvents.filter((ev) => ev.status === "completed")
-              );
-              setRejectedEvents(
-                mentorEvents.filter((ev) => ev.status === "rejected")
-              );
+              refetch();
             } catch (err) {
               showAlert("Failed to update event. Please try again.");
             } finally {
@@ -599,9 +560,13 @@ const MentorEvents = () => {
         <h3 className="text-2xl font-bold text-s2p-dark-plum mb-6">
           Pending Events
         </h3>
-        {loading ? (
+        {isLoading ? (
           <div className="text-center text-lg text-gray-500">
             Loading events...
+          </div>
+        ) : isError ? (
+          <div className="text-center text-lg text-red-500">
+            Failed to load events.
           </div>
         ) : pendingEvents.length === 0 ? (
           <div className="text-center text-lg text-gray-500">
@@ -748,9 +713,13 @@ const MentorEvents = () => {
         <h3 className="text-2xl font-bold text-s2p-dark-plum mb-6">
           Past Events
         </h3>
-        {loading ? (
+        {isLoading ? (
           <div className="text-center text-lg text-gray-500">
             Loading events...
+          </div>
+        ) : isError ? (
+          <div className="text-center text-lg text-red-500">
+            Failed to load events.
           </div>
         ) : pastEvents.length === 0 ? (
           <div className="text-center text-lg text-gray-500">
@@ -817,9 +786,13 @@ const MentorEvents = () => {
         <h3 className="text-2xl font-bold text-red-700 mb-6">
           Inactive Events
         </h3>
-        {loading ? (
+        {isLoading ? (
           <div className="text-center text-lg text-gray-500">
             Loading events...
+          </div>
+        ) : isError ? (
+          <div className="text-center text-lg text-red-500">
+            Failed to load events.
           </div>
         ) : rejectedEvents.length + cancelledEvents.length === 0 ? (
           <div className="text-center text-lg text-gray-500">
@@ -978,13 +951,7 @@ const MentorEvents = () => {
                               showAlert("Failed to resubmit event.");
                               return;
                             }
-                            setRejectedEvents((prev) =>
-                              prev.filter((ev) => ev._id !== event._id)
-                            );
-                            setPendingEvents((prev) => [
-                              ...prev,
-                              { ...event, status: "pending approval" },
-                            ]);
+                            await refetch();
                           } catch {
                             showAlert("Failed to resubmit event.");
                           }

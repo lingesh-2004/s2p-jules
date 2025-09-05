@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { ChatDialog } from "./ChatDialog";
 import { useNavigate } from "react-router-dom";
 import { Input } from "@/components/ui/input";
@@ -29,8 +30,6 @@ const getProgressColor = (progress: number) => {
 
 const MyStudents = () => {
   const { user } = useUser();
-  const [students, setStudents] = useState<Student[]>([]);
-  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const [activeStudent, setActiveStudent] = useState<Student | null>(null);
@@ -42,18 +41,21 @@ const MyStudents = () => {
     { sender: "mentor", text: "Sure, ask away!" },
   ]);
 
-  useEffect(() => {
-    const fetchMyStudents = async () => {
-      if (!user?.email) return;
-      setLoading(true);
+  const {
+    data: students,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<Student[]>({
+    queryKey: ["mentor-students", user?.email],
+    queryFn: async () => {
+      if (!user?.email) return [];
       // 1. Get mentor by email to get mystudents (array of student IDs)
       const mentorRes = await fetch(`/api/mentors/by-email/${user.email}`);
-      if (!mentorRes.ok) return setLoading(false);
+      if (!mentorRes.ok) return [];
       const mentor = await mentorRes.json();
       if (!mentor.mystudents || mentor.mystudents.length === 0) {
-        setStudents([]);
-        setLoading(false);
-        return;
+        return [];
       }
       // 2. Fetch all student data by IDs
       const studentsRes = await fetch(`/api/students/by-ids`, {
@@ -61,19 +63,18 @@ const MyStudents = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ids: mentor.mystudents }),
       });
-      if (!studentsRes.ok) return setLoading(false);
+      if (!studentsRes.ok) return [];
       const studentsData = await studentsRes.json();
-      // Backend now returns status for each student
-      setStudents(studentsData);
-      setLoading(false);
-    };
-    fetchMyStudents();
-  }, [user?.email]);
+      return studentsData;
+    },
+    enabled: !!user?.email,
+    refetchOnWindowFocus: false,
+  });
 
   // Filter out inactive students, then filter by search term (name, field, university)
   // Only filter out students with status === 'inactive', show all others
   // Filter out students whose status contains 'inactive' (case-insensitive)
-  const filteredStudents = students.filter((student) => {
+  const filteredStudents = (students || []).filter((student) => {
     // Filter out inactive students (assume active if status missing)
     if (student.status && student.status !== "active") return false;
     const term = searchTerm.toLowerCase();
@@ -105,8 +106,10 @@ const MyStudents = () => {
         </div>
         {/* Students Grid */}
         <div className="grid md:grid-cols-3 gap-6">
-          {loading ? (
+          {isLoading ? (
             <div>Loading...</div>
+          ) : isError ? (
+            <div className="text-red-500 col-span-3">Failed to load students.</div>
           ) : filteredStudents.length === 0 ? (
             <div className="text-gray-500 col-span-3">No students yet.</div>
           ) : (

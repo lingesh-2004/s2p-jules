@@ -1,5 +1,6 @@
 import './index.css';
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useContext } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { UserContext } from '@/context/UserContext';
 import ProfileHeader from './ProfileHeader.tsx';
 import ProfileProgress from './ProfileProgress';
@@ -11,96 +12,41 @@ import { Education, Achievement, ProfileData, ResumeData, Certificate } from '@/
 
 const StudentProfile: React.FC = () => {
   const { user } = useContext(UserContext);
-  const [profileData, setProfileData] = useState<ProfileData>({
-    name: '',
-    institution: '',
-    course: '',
-    email: '',
-    phone: '',
-    goals: '',
-    about: '',
-    profileImage: '',
-    areasOfInterest: [],
-    extracurriculars: [],
+  // Use React Query to fetch all profile data at once
+  const {
+    data: studentData,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["studentProfile", user?.email],
+    queryFn: async () => {
+      if (!user?.email) return null;
+      const res = await fetch(`/api/students/by-email/${encodeURIComponent(user.email)}`);
+      if (!res.ok) return null;
+      return res.json();
+    },
+    enabled: !!user?.email,
   });
 
-  useEffect(() => {
-    if (!user?.email) return;
-    fetch(`/api/students/by-email/${encodeURIComponent(user.email)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!data) return;
-        setProfileData((prev) => ({
-          ...prev,
-          name: data.fullName || '',
-          email: data.email || '',
-          phone: data.phone || '',
-          institution: data.university || '',
-          course: data.field || '',
-          goals: data.goals || '',
-          profileImage: data.profileImage || '',
-          about: data.about || '',
-          areasOfInterest: data.areasOfInterest || [],
-          extracurriculars: data.extracurriculars || [],
-        }));
-      });
-  }, [user]);
+  // Extract and fallback for each section
+  const profileData: ProfileData = {
+    name: studentData?.fullName || '',
+    institution: studentData?.university || '',
+    course: studentData?.field || '',
+    email: studentData?.email || '',
+    phone: studentData?.phone || '',
+    goals: studentData?.goals || '',
+    about: studentData?.about || '',
+    profileImage: studentData?.profileImage || '',
+    areasOfInterest: studentData?.areasOfInterest || [],
+    extracurriculars: studentData?.extracurriculars || [],
+  };
 
-  const [resumeData, setResumeData] = useState<ResumeData>({
-    type: null,
-    content: '',
-    fileName: ''
-  });
-
-  // Fetch resumeData from backend on mount
-  useEffect(() => {
-    if (!user?.email) return;
-    fetch(`/api/students/by-email/${encodeURIComponent(user.email)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!data) return;
-        setResumeData(data.resumeData || { type: null, content: '', fileName: '' });
-      });
-  }, [user]);
-
-  const [educationData, setEducationData] = useState<Education[]>([]);
-
-  // Fetch educationData from backend on mount
-  useEffect(() => {
-    if (!user?.email) return;
-    fetch(`/api/students/by-email/${encodeURIComponent(user.email)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!data) return;
-        setEducationData(data.educationData || []);
-      });
-  }, [user]);
-
-  const [achievementsData, setAchievementsData] = useState<Achievement[]>([]);
-
-  // Fetch achievementsData from backend on mount
-  useEffect(() => {
-    if (!user?.email) return;
-    fetch(`/api/students/by-email/${encodeURIComponent(user.email)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!data) return;
-        setAchievementsData(data.achievementsData || []);
-      });
-  }, [user]);
-
-  const [certificates, setCertificates] = useState<Certificate[]>([]);
-
-  // Fetch certificates from backend on mount
-  useEffect(() => {
-    if (!user?.email) return;
-    fetch(`/api/students/by-email/${encodeURIComponent(user.email)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!data) return;
-        setCertificates(data.certificates || []);
-      });
-  }, [user]);
+  const resumeData: ResumeData = studentData?.resumeData || { type: null, content: '', fileName: '' };
+  const educationData: Education[] = studentData?.educationData || [];
+  const achievementsData: Achievement[] = studentData?.achievementsData || [];
+  const certificates: Certificate[] = studentData?.certificates || [];
   
   const resumeUploaded = resumeData.type !== null;
 
@@ -112,7 +58,9 @@ const StudentProfile: React.FC = () => {
           <div className="lg:col-span-2 space-y-8">
             <ProfileHeader 
               profileData={profileData}
-              onUpdateProfile={setProfileData}
+              onUpdateProfile={async () => {
+                await refetch();
+              }}
             />
             <AchievementsSection 
               achievementsData={achievementsData}
@@ -136,12 +84,7 @@ const StudentProfile: React.FC = () => {
                   }
                 );
                 if (res.ok) {
-                  // Re-fetch from backend to ensure state matches DB
-                  const refreshed = await fetch(`/api/students/by-email/${encodeURIComponent(user.email)}`);
-                  if (refreshed.ok) {
-                    const backendData = await refreshed.json();
-                    setAchievementsData(backendData.achievementsData || []);
-                  }
+                  await refetch();
                 } else {
                   // Optionally show error to user
                 }
@@ -170,12 +113,7 @@ const StudentProfile: React.FC = () => {
                   }
                 );
                 if (res.ok) {
-                  // Re-fetch from backend to ensure state matches DB
-                  const refreshed = await fetch(`/api/students/by-email/${encodeURIComponent(user.email)}`);
-                  if (refreshed.ok) {
-                    const backendData = await refreshed.json();
-                    setEducationData(backendData.educationData || []);
-                  }
+                  await refetch();
                 } else {
                   // Optionally show error to user
                 }
@@ -200,12 +138,7 @@ const StudentProfile: React.FC = () => {
                   }
                 );
                 if (res.ok) {
-                  // Re-fetch from backend to ensure state matches DB
-                  const refreshed = await fetch(`/api/students/by-email/${encodeURIComponent(user.email)}`);
-                  if (refreshed.ok) {
-                    const backendData = await refreshed.json();
-                    setCertificates(backendData.certificates || []);
-                  }
+                  await refetch();
                 } else {
                   // Optionally show error to user
                 }
@@ -227,12 +160,7 @@ const StudentProfile: React.FC = () => {
                     }
                   );
                   if (res.ok) {
-                    // Re-fetch from backend to get file URL
-                    const refreshed = await fetch(`/api/students/by-email/${encodeURIComponent(user.email)}`);
-                    if (refreshed.ok) {
-                      const backendData = await refreshed.json();
-                      setResumeData(backendData.resumeData || { type: null, content: '', fileName: '' });
-                    }
+                    await refetch();
                   } else {
                     // Optionally show error to user
                   }
@@ -246,12 +174,7 @@ const StudentProfile: React.FC = () => {
                     }
                   );
                   if (res.ok) {
-                    // Re-fetch from backend
-                    const refreshed = await fetch(`/api/students/by-email/${encodeURIComponent(user.email)}`);
-                    if (refreshed.ok) {
-                      const backendData = await refreshed.json();
-                      setResumeData(backendData.resumeData || { type: null, content: '', fileName: '' });
-                    }
+                    await refetch();
                   } else {
                     // Optionally show error to user
                   }
@@ -263,7 +186,7 @@ const StudentProfile: React.FC = () => {
                     }
                   );
                   if (res.ok) {
-                    setResumeData({ type: null, content: '', fileName: '' });
+                    await refetch();
                   } else {
                     // Optionally show error to user
                   }

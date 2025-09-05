@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 interface Partner {
   _id: string;
@@ -15,24 +15,19 @@ interface Partner {
 }
 
 const PartnerRequests = () => {
-  const [partners, setPartners] = useState<Partner[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setLoading(true);
-    fetch(`/api/admin/partners`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch partners");
-        return res.json();
-      })
-      .then((data) => {
-        setPartners(data);
-        setError(null);
-      })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, []);
+  const {
+    data: partners,
+    isLoading,
+    isError,
+    error,
+  } = useQuery<Partner[], Error>({
+    queryKey: ["admin-partners"],
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/partners`);
+      if (!res.ok) throw new Error("Failed to fetch partners");
+      return res.json();
+    },
+  });
 
   return (
     <div className="space-y-8">
@@ -42,18 +37,18 @@ const PartnerRequests = () => {
           <p className="text-gray-600 mt-2">All partnership applications</p>
         </div>
         <div className="text-right">
-          <div className="text-2xl font-bold text-red-500">{partners.length}</div>
+    <div className="text-2xl font-bold text-red-500">{partners?.length || 0}</div>
           <div className="text-sm text-gray-600">Total Requests</div>
         </div>
       </div>
       
       {/* Partner Requests */}
       <div className="space-y-6">
-        {loading ? (
+        {isLoading ? (
           <div className="text-center text-gray-500">Loading...</div>
-        ) : error ? (
-          <div className="text-center text-red-500">{error}</div>
-        ) : partners.length === 0 ? (
+        ) : isError ? (
+          <div className="text-center text-red-500">{(error as Error).message}</div>
+        ) : !partners || partners.length === 0 ? (
           <div className="text-center text-gray-500">No partner requests found.</div>
         ) : partners.map((partner) => (
           <div key={partner._id} className="bg-white rounded-2xl p-8 shadow-lg max-w-5xl mx-auto">

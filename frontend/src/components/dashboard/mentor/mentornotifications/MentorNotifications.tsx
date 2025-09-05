@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   UserCheck,
   UserX,
@@ -51,30 +52,34 @@ const getNotificationBg = (type: string) => {
 
 const MentorNotifications = () => {
   const { user } = useUser();
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [loading, setLoading] = useState(true);
-  // Remove modal state, use navigation instead
   const [successMessage, setSuccessMessage] = useState("");
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const limit = 10; // Set a limit for notifications per page
 
-  useEffect(() => {
-    if (!user?.email) return;
-    setLoading(true);
-    fetch(`/api/notifications/to/${user.email}?page=${page}&limit=${limit}`)
-      .then((res) => (res.ok ? res.json() : { notifications: [], totalPages: 1 }))
-      .then((data) => {
-        const notifs = Array.isArray(data.notifications) ? data.notifications : data;
-        setNotifications(notifs.filter((n) => !n.response));
-        setTotalPages(data.totalPages || 1);
-      })
-      .finally(() => setLoading(false));
-    // Mark all notifications as read when opening the page
-    fetch(`/api/notifications/mark-read/${user.email}`, {
-      method: "PATCH",
-    });
-  }, [user?.email, page, limit]);
+  // React Query for notifications
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<{ notifications: Notification[]; totalPages: number } | undefined>({
+    queryKey: ["mentor-notifications", user?.email, page, limit],
+    queryFn: async () => {
+      if (!user?.email) return { notifications: [], totalPages: 1 };
+      const res = await fetch(`/api/notifications/to/${user.email}?page=${page}&limit=${limit}`);
+      if (!res.ok) return { notifications: [], totalPages: 1 };
+      const data = await res.json();
+      // Mark all notifications as read when opening the page
+      fetch(`/api/notifications/mark-read/${user.email}`, { method: "PATCH" });
+      return data;
+    },
+    enabled: !!user?.email,
+    refetchOnWindowFocus: false,
+  });
+
+  const notifications = (data?.notifications || []).filter((n) => !n.response);
+  const totalPages = data?.totalPages || 1;
+
 
   const handleAccept = async (id: string, studentEmail: string) => {
     // Mark mentor's notification as responded (do not change type)
@@ -83,7 +88,7 @@ const MentorNotifications = () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ response: true }),
     });
-    setNotifications((prev) => prev.filter((n) => n._id !== id));
+    await refetch();
 
     // Create a new notification for the student
     await fetch(`/api/notifications`, {
@@ -111,6 +116,7 @@ const MentorNotifications = () => {
 
     setSuccessMessage("You have a new student!");
     setTimeout(() => setSuccessMessage(""), 3000);
+    await refetch();
   };
 
   const handleRefuse = async (id: string, studentEmail: string) => {
@@ -120,7 +126,7 @@ const MentorNotifications = () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ response: true }),
     });
-    setNotifications((prev) => prev.filter((n) => n._id !== id));
+    await refetch();
 
     // Create a new notification for the student (mentor request refused)
     await fetch(`/api/notifications`, {
@@ -138,6 +144,7 @@ const MentorNotifications = () => {
         },
       }),
     });
+    await refetch();
   };
 
   // Use React Router navigation
@@ -154,8 +161,10 @@ const MentorNotifications = () => {
         <h2 className="text-3xl font-bold text-s2p-dark-plum">Notifications</h2>
       </div>
       <div className="space-y-4">
-        {loading ? (
+        {isLoading ? (
           <div>Loading notifications...</div>
+        ) : isError ? (
+          <div className="text-red-500">Failed to load notifications.</div>
         ) : notifications.length === 0 ? (
           <div className="text-gray-500">No notifications.</div>
         ) : (

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from '@tanstack/react-query';
 import ChatDialog from "./ChatDialog";
 import { Input } from "@/components/ui/input";
 import { useUser } from "@/context/UserContext";
@@ -27,8 +28,7 @@ interface Mentor {
 
 const MyMentors = () => {
   const { user } = useUser();
-  const [mentors, setMentors] = useState<Mentor[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [mentors, setMentors] = useState<Mentor[]>([]); // for local updates only
   const [searchTerm, setSearchTerm] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const [activeMentor, setActiveMentor] = useState<Mentor | null>(null);
@@ -47,17 +47,28 @@ const MyMentors = () => {
     },
   ]);
 
-  useEffect(() => {
-    if (!user?.email) return;
-    setLoading(true);
-    fetch(`/api/mymentors/${user.email}`)
-      .then((res) => (res.ok ? res.json() : []))
-      .then((mentors) => setMentors(Array.isArray(mentors) ? mentors : []))
-      .finally(() => setLoading(false));
-  }, [user?.email]);
+  // React Query for mentors
+  const {
+    data: mentorsData,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["myMentors", user?.email],
+    queryFn: async () => {
+      if (!user?.email) return [];
+      const res = await fetch(`/api/mymentors/${user.email}`);
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data) ? data : [];
+    },
+    enabled: !!user?.email,
+  });
+
+  const mentorsList = mentors.length > 0 ? mentors : (mentorsData || []);
 
   // Filter mentors by search term (name, expertise, company)
-  const filteredMentors = mentors
+  const filteredMentors = mentorsList
     .filter((mentor) => mentor.mentorStatus !== "pending")
     .filter((mentor) => mentor.status !== "inactive")
     .filter((mentor) => {
@@ -89,8 +100,10 @@ const MyMentors = () => {
         </div>
       </div>
 
-      {loading ? (
+      {isLoading ? (
         <div>Loading mentors...</div>
+      ) : isError ? (
+        <div className="text-red-500">Error loading mentors.</div>
       ) : filteredMentors.length === 0 ? (
         <div className="text-gray-500">No mentors found.</div>
       ) : (

@@ -1,5 +1,6 @@
 import React from "react";
 import { GraduationCap, Briefcase, Star, FileBadge } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 
 // --- MentorProfileHeader (view-only, inlined) ---
 function MentorProfileHeader({ mentorData }) {
@@ -374,26 +375,123 @@ type MentorHighlight = {
   tags: string[];
 };
 
-const MentorProfileViewOnly = ({
-  mentorData,
-  experienceData,
-  educationData,
-  certificates,
-  highlights,
-}: {
-  mentorData: MentorData;
-  experienceData: ProfessionalExperienceType[];
-  educationData: Education[];
-  certificates: Certificate[];
-  highlights: MentorHighlight[];
-}) => {
+
+type MentorProfileViewOnlyProps = {
+  mentorId: string;
+};
+
+const MentorProfileViewOnly = ({ mentorId }: MentorProfileViewOnlyProps) => {
+  // Fetch mentor profile
+  const {
+    data: mentorData,
+    isLoading: isMentorLoading,
+    isError: isMentorError,
+    error: mentorError,
+  } = useQuery<MentorData, Error>({
+    queryKey: ["mentor-profile", mentorId],
+    queryFn: async () => {
+      const res = await fetch(`/api/mentors/${mentorId}`);
+      if (!res.ok) throw new Error("Failed to fetch mentor profile");
+      return res.json();
+    },
+    enabled: !!mentorId,
+  });
+
+  // Fetch experience
+  const {
+    data: experienceData,
+    isLoading: isExpLoading,
+    isError: isExpError,
+    error: expError,
+  } = useQuery<ProfessionalExperienceType[], Error>({
+    queryKey: ["mentor-experience", mentorId],
+    queryFn: async () => {
+      const res = await fetch(`/api/mentors/${mentorId}/experience`);
+      if (!res.ok) throw new Error("Failed to fetch experience");
+      return res.json();
+    },
+    enabled: !!mentorId,
+  });
+
+  // Fetch education
+  const {
+    data: educationData,
+    isLoading: isEduLoading,
+    isError: isEduError,
+    error: eduError,
+  } = useQuery<Education[], Error>({
+    queryKey: ["mentor-education", mentorId],
+    queryFn: async () => {
+      const res = await fetch(`/api/mentors/${mentorId}/education`);
+      if (!res.ok) throw new Error("Failed to fetch education");
+      return res.json();
+    },
+    enabled: !!mentorId,
+  });
+
+  // Fetch certificates
+  const {
+    data: certificates,
+    isLoading: isCertLoading,
+    isError: isCertError,
+    error: certError,
+  } = useQuery<Certificate[], Error>({
+    queryKey: ["mentor-certificates", mentorId],
+    queryFn: async () => {
+      const res = await fetch(`/api/mentors/${mentorId}/certificates`);
+      if (!res.ok) throw new Error("Failed to fetch certificates");
+      return res.json();
+    },
+    enabled: !!mentorId,
+  });
+
+  // Fetch highlights
+  const {
+    data: highlights,
+    isLoading: isHighlightsLoading,
+    isError: isHighlightsError,
+    error: highlightsError,
+  } = useQuery<MentorHighlight[], Error>({
+    queryKey: ["mentor-highlights", mentorId],
+    queryFn: async () => {
+      const res = await fetch(`/api/mentors/${mentorId}/highlights`);
+      if (!res.ok) throw new Error("Failed to fetch highlights");
+      return res.json();
+    },
+    enabled: !!mentorId,
+  });
+
+  // Loading and error states
+  if (
+    isMentorLoading ||
+    isExpLoading ||
+    isEduLoading ||
+    isCertLoading ||
+    isHighlightsLoading
+  ) {
+    return <div className="text-center py-12 text-muted-foreground">Loading...</div>;
+  }
+  if (
+    isMentorError ||
+    isExpError ||
+    isEduError ||
+    isCertError ||
+    isHighlightsError
+  ) {
+    return (
+      <div className="text-center py-12 text-red-500">
+        {mentorError?.message || expError?.message || eduError?.message || certError?.message || highlightsError?.message}
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-3xl mx-auto py-8">
-      <MentorProfileHeader mentorData={mentorData} />
-      <ProfessionalExperience experienceData={experienceData} />
-      <EducationSection educationData={educationData} />
-      <MentorCertificatesSection certificates={certificates} />
-      <MentorHighlightsSection highlights={highlights} />
+      {mentorData && <MentorProfileHeader mentorData={mentorData} />}
+      {experienceData && <ProfessionalExperience experienceData={experienceData} />}
+      {educationData && <EducationSection educationData={educationData} />}
+      {certificates && <MentorCertificatesSection certificates={certificates} />}
+      {highlights && <MentorHighlightsSection highlights={highlights} />}
     </div>
   );
 };

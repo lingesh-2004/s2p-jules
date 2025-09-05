@@ -1,5 +1,6 @@
 import { Laptop, Microscope, Trophy, Medal } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import React from "react";
+import { useQuery } from "@tanstack/react-query";
 // import { useParams } from "react-router-dom";
 import {
   Award,
@@ -578,55 +579,46 @@ interface StudentProfileViewOnlyProps {
   onClose?: () => void;
 }
 
-const StudentProfileViewOnly: React.FC<StudentProfileViewOnlyProps> = ({
-  studentEmail,
-}) => {
-  const [profileData, setProfileData] = useState<any>(null);
-  const [achievementsData, setAchievementsData] = useState<any[]>([]);
-  const [educationData, setEducationData] = useState<any[]>([]);
-  const [certificates, setCertificates] = useState<any[]>([]);
-  const [resumeData, setResumeData] = useState<any>({
-    type: null,
-    content: "",
-    fileName: "",
+const StudentProfileViewOnly: React.FC<StudentProfileViewOnlyProps> = ({ studentEmail }) => {
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+  } = useQuery<any, Error>({
+    queryKey: ["student-profile", studentEmail],
+    queryFn: async () => {
+      if (!studentEmail) throw new Error("No student email provided");
+      const res = await fetch(`/api/students/by-email/${encodeURIComponent(studentEmail)}`);
+      if (!res.ok) throw new Error("Profile not found");
+      return res.json();
+    },
+    enabled: !!studentEmail,
   });
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (!studentEmail) return;
-    setLoading(true);
-    fetch(`/api/students/by-email/${encodeURIComponent(studentEmail)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!data) return;
-        setProfileData({
-          name: data.fullName || "",
-          institution: data.university || "",
-          course: data.field || "",
-          email: data.email || "",
-          phone: data.phone || "",
-          goals: data.goals || "",
-          about: data.about || "",
-          profileImage: data.profileImage || "",
-          areasOfInterest: data.areasOfInterest || [],
-          extracurriculars: data.extracurriculars || [],
-        });
-        setAchievementsData(data.achievementsData || []);
-        setEducationData(data.educationData || []);
-        setCertificates(data.certificates || []);
-        setResumeData(
-          data.resumeData || { type: null, content: "", fileName: "" }
-        );
-      })
-      .finally(() => setLoading(false));
-  }, [studentEmail]);
-
-  if (loading)
+  if (isLoading) {
     return <div className="py-8 text-center text-gray-500">Loading...</div>;
-  if (!profileData)
-    return (
-      <div className="py-8 text-center text-gray-500">Profile not found.</div>
-    );
+  }
+  if (isError || !data) {
+    return <div className="py-8 text-center text-gray-500">{error?.message || "Profile not found."}</div>;
+  }
+
+  const profileData = {
+    name: data.fullName || "",
+    institution: data.university || "",
+    course: data.field || "",
+    email: data.email || "",
+    phone: data.phone || "",
+    goals: data.goals || "",
+    about: data.about || "",
+    profileImage: data.profileImage || "",
+    areasOfInterest: data.areasOfInterest || [],
+    extracurriculars: data.extracurriculars || [],
+  };
+  const achievementsData = data.achievementsData || [];
+  const educationData = data.educationData || [];
+  const certificates = data.certificates || [];
+  const resumeData = data.resumeData || { type: null, content: "", fileName: "" };
 
   return (
     <div>

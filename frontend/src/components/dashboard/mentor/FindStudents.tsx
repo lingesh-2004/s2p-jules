@@ -1,5 +1,6 @@
 import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,8 +9,7 @@ import { useUser } from "@/context/UserContext";
 const FindStudents = () => {
   const { showAlert } = useGlobalAlert();
   const [searchTerm, setSearchTerm] = useState("");
-  const [students, setStudents] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [students, setStudents] = useState<any[]>([]); // for local updates only
   const [pendingOffers, setPendingOffers] = useState<string[]>([]);
   const [mentorId, setMentorId] = useState<string>("");
   const [myStudents, setMyStudents] = useState<string[]>([]);
@@ -18,41 +18,31 @@ const FindStudents = () => {
   // Pagination state
   const [page, setPage] = useState(1);
   const [limit] = useState(10); // students per page
-  const [totalPages, setTotalPages] = useState(1);
+  // totalPages will come from React Query data
 
-  useEffect(() => {
-    setLoading(true);
-    let url = `/api/mentor/students?page=${page}&limit=${limit}`;
-    if (searchTerm.trim()) {
-      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
-    }
-    fetch(url)
-      .then((res) => (res.ok ? res.json() : { students: [], totalPages: 1 }))
-      .then((data) => {
-        if (data && Array.isArray(data.students)) {
-          setStudents(data.students);
-          setTotalPages(data.totalPages || 1);
-        } else if (Array.isArray(data)) {
-          setStudents(data);
-          setTotalPages(1);
-        } else {
-          setStudents([]);
-          setTotalPages(1);
-        }
-      })
-      .finally(() => setLoading(false));
-  }, [page, limit, searchTerm]);
+  // React Query for students
+  const {
+    data: studentsData,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["mentorStudents", page, limit, searchTerm],
+    queryFn: async () => {
+      let url = `/api/mentor/students?page=${page}&limit=${limit}`;
+      if (searchTerm.trim()) {
+        url += `&search=${encodeURIComponent(searchTerm.trim())}`;
+      }
+      const res = await fetch(url);
+      if (!res.ok) return { students: [], totalPages: 1 };
+      return res.json();
+    },
+  });
 
-  useEffect(() => {
-    setLoading(true);
-    fetch("/api/mentor/students")
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => {
-        console.log("Fetched students:", data);
-        setStudents(data);
-      })
-      .finally(() => setLoading(false));
-  }, []);
+  const studentsList = students.length > 0 ? students : (studentsData?.students || []);
+  const totalPages = studentsData?.totalPages || 1;
+
+  // Removed unused initial fetch and setLoading
 
   // Fetch mentorId and pendingOffers
   useEffect(() => {
@@ -78,7 +68,7 @@ const FindStudents = () => {
   }, [user?.email]);
 
   // Defensive: always use array for students
-  const safeStudents = Array.isArray(students) ? students : [];
+  const safeStudents = Array.isArray(studentsList) ? studentsList : [];
   const filteredStudents = safeStudents.filter((student) => {
     // Exclude students already in myStudents by ID or email
     const studentId =
@@ -172,8 +162,10 @@ const FindStudents = () => {
       </div>
       {/* Students Grid */}
       <div className="grid md:grid-cols-3 gap-6 items-stretch">
-        {loading ? (
+        {isLoading ? (
           <div className="col-span-3 text-center text-gray-500">Loading...</div>
+        ) : isError ? (
+          <div className="col-span-3 text-center text-red-500">Error loading students.</div>
         ) : filteredStudents.length === 0 ? (
           <div className="col-span-3 text-center text-gray-500">
             No students found.

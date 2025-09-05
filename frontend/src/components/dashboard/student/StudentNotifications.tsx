@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from '@tanstack/react-query';
 import {
   Bell,
   UserCheck,
@@ -56,13 +57,12 @@ const getNotificationBg = (type: string) => {
 
 const StudentNotifications = () => {
   const { user } = useUser();
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [notifications, setNotifications] = useState<Notification[]>([]); // for local updates only
 
   // Pagination state
   const [page, setPage] = useState(1);
   const [limit] = useState(10); // notifications per page
-  const [totalPages, setTotalPages] = useState(1);
+  // totalPages now comes from React Query data
 
   // Helper to normalize notifications: ensure payload, mentorName, studentName always exist
   const normalizeNotification = (n: Notification): Notification => {
@@ -129,17 +129,25 @@ const StudentNotifications = () => {
     setNotifications((prev) => prev.filter((n) => n._id !== notification._id));
   };
 
-  useEffect(() => {
-    if (!user?.email) return;
-    setLoading(true);
-    fetch(`/api/notifications?to=${user.email}&page=${page}&limit=${limit}`)
-      .then((res) => res.ok ? res.json() : { notifications: [], totalPages: 1 })
-      .then((data) => {
-        setNotifications(Array.isArray(data.notifications) ? data.notifications : []);
-        setTotalPages(data.totalPages || 1);
-      })
-      .finally(() => setLoading(false));
-  }, [user?.email, page, limit]);
+  // React Query for notifications
+  const {
+    data: notificationsData,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["studentNotifications", user?.email, page, limit],
+    queryFn: async () => {
+      if (!user?.email) return { notifications: [], totalPages: 1 };
+      const res = await fetch(`/api/notifications?to=${user.email}&page=${page}&limit=${limit}`);
+      if (!res.ok) return { notifications: [], totalPages: 1 };
+      return res.json();
+    },
+    enabled: !!user?.email,
+  });
+
+  const notificationsList = notifications.length > 0 ? notifications : (notificationsData?.notifications || []);
+  const totalPages = notificationsData?.totalPages || 1;
 
   return (
     <div className="space-y-8">
@@ -147,13 +155,15 @@ const StudentNotifications = () => {
         <h2 className="text-3xl font-bold text-s2p-dark-plum">Notifications</h2>
       </div>
       <div className="space-y-4">
-        {loading ? (
+        {isLoading ? (
           <div>Loading notifications...</div>
-        ) : notifications.length === 0 ? (
+        ) : isError ? (
+          <div className="text-red-500">Error loading notifications.</div>
+        ) : notificationsList.length === 0 ? (
           <div className="text-gray-500">No notifications.</div>
         ) : (
           <>
-            {notifications.map((notification) => (
+            {notificationsList.map((notification) => (
               <div
                 key={notification._id}
                 className={`p-6 rounded-2xl border transition-all duration-200 hover:shadow-lg !border-2 ${

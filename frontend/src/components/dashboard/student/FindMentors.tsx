@@ -1,5 +1,6 @@
 import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
+import { useQuery } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useUser } from "@/context/UserContext";
@@ -7,8 +8,7 @@ import { useNavigate } from "react-router-dom";
 
 const FindMentors = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [mentors, setMentors] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [mentors, setMentors] = useState<any[]>([]); // for local updates only
   // Track mentor status by email: { [email]: 'pending' | 'active' }
   const navigate = useNavigate();
   const [mentorStatuses, setMentorStatuses] = useState<
@@ -20,21 +20,30 @@ const FindMentors = () => {
   // Pagination state
   const [page, setPage] = useState(1);
   const [limit] = useState(6); // mentors per page
-  const [totalPages, setTotalPages] = useState(1);
+  // totalPages will come from query data
 
-  useEffect(() => {
-    setLoading(true);
-    fetch(`/api/student/mentors?page=${page}&limit=${limit}`)
-      .then((res) => res.ok ? res.json() : { mentors: [], totalPages: 1 })
-      .then((data) => {
-        setMentors(Array.isArray(data.mentors) ? data.mentors : []);
-        setTotalPages(data.totalPages || 1);
-      })
-      .finally(() => setLoading(false));
-  }, [page, limit]);
+  // React Query for mentors
+  const {
+    data: mentorsData,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["mentors", page, limit],
+    queryFn: async () => {
+      const res = await fetch(`/api/student/mentors?page=${page}&limit=${limit}`);
+      if (!res.ok) return { mentors: [], totalPages: 1 };
+      return res.json();
+    }
+  });
+
+  // Use mentors from query, fallback to local for instant updates
+  const typedMentorsData = mentorsData as { mentors: any[]; totalPages: number } | undefined;
+  const mentorsList = mentors.length > 0 ? mentors : (typedMentorsData?.mentors || []);
+  const totalPages = typedMentorsData?.totalPages || 1;
 
   // Only hide mentors with 'active' status, show 'pending' and new mentors
-  const filteredMentors = mentors
+  const filteredMentors = mentorsList
     // Exclude inactive mentors
     .filter(
       (mentor) => !mentor.status || mentor.status.toLowerCase() !== "inactive"
@@ -110,8 +119,10 @@ const FindMentors = () => {
       </div>
       {/* Mentors Grid */}
       <div className="grid md:grid-cols-3 gap-6">
-        {loading ? (
+        {isLoading ? (
           <div className="col-span-3 text-center text-gray-500">Loading...</div>
+        ) : isError ? (
+          <div className="col-span-3 text-center text-red-500">Error loading mentors.</div>
         ) : filteredMentors.length === 0 ? (
           <div className="col-span-3 text-center text-gray-500">
             No mentors found.

@@ -1,17 +1,15 @@
 import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
+import { useQuery } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { UserContext } from "@/context/UserContext";
 
 const ExploreEvents = () => {
-  useEffect(() => {
-    console.log("[ExploreEvents] mounted");
-  }, []);
+  // Removed unused useEffect
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedType, setSelectedType] = useState("All");
-  const [events, setEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [events, setEvents] = useState([]); // for local updates only
   const [modalOpen, setModalOpen] = useState(false);
   const [modalEvent, setModalEvent] = useState(null);
   const { user } = useContext(UserContext);
@@ -20,7 +18,7 @@ const ExploreEvents = () => {
   // Pagination state
   const [page, setPage] = useState(1);
   const [limit] = useState(6); // events per page
-  const [totalPages, setTotalPages] = useState(1);
+  // totalPages will come from query data
 
   const eventTypes = [
     "All",
@@ -31,18 +29,27 @@ const ExploreEvents = () => {
     "Internship",
   ];
 
-  useEffect(() => {
-    setLoading(true);
-    fetch(`/api/admin/events?page=${page}&limit=${limit}`)
-      .then((res) => res.ok ? res.json() : { events: [], totalPages: 1 })
-      .then((data) => {
-        setEvents(Array.isArray(data.events) ? data.events : []);
-        setTotalPages(data.totalPages || 1);
-      })
-      .finally(() => setLoading(false));
-  }, [page, limit]);
+  // React Query for events
+  const {
+    data: eventsData,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["events", page, limit],
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/events?page=${page}&limit=${limit}`);
+      if (!res.ok) return { events: [], totalPages: 1 };
+      return res.json();
+    }
+  });
 
-  const filteredEvents = events.filter((event) => {
+  // Use events from query, fallback to local for instant updates
+  const typedEventsData = eventsData as { events: any[]; totalPages: number } | undefined;
+  const eventsList = events.length > 0 ? events : (typedEventsData?.events || []);
+  const totalPages = typedEventsData?.totalPages || 1;
+
+  const filteredEvents = eventsList.filter((event) => {
     // Only show events with status 'active'
     if (
       event.status !== "active" ||
@@ -96,7 +103,8 @@ const ExploreEvents = () => {
             : ev
         )
       );
-      // No alert, just update button state
+  // Optionally refetch events from server
+  refetch();
     } catch (err) {
       showAlert(err.message || "Error registering for event");
     }
@@ -184,11 +192,15 @@ const ExploreEvents = () => {
       </div>
       {/* Events Grid */}
       <div className="grid md:grid-cols-2 gap-6">
-      {loading ? (
+      {isLoading ? (
           <div className="col-span-2 text-center text-lg text-gray-500">
             Loading events...
           </div>
-      ) : filteredEvents.length === 0 ? (
+      ) : isError ? (
+          <div className="col-span-2 text-center text-lg text-red-500">
+            Error loading events.
+          </div>
+        ) : filteredEvents.length === 0 ? (
           <div className="col-span-2 text-center text-lg text-gray-500">
             No events found.
           </div>

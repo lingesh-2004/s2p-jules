@@ -1,46 +1,92 @@
 import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 import { AlertTriangle } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+type PendingMentor = {
+  _id: string;
+  fullName?: string;
+  name?: string;
+  jobTitle?: string;
+  position?: string;
+  company?: string;
+  createdAt?: string;
+  status: string;
+  email?: string;
+  linkedin?: string;
+  yearsOfExperience?: number;
+  experience?: string;
+  expertise?: string[] | string;
+};
+
+type PendingMentorsResponse = {
+  mentors: PendingMentor[];
+  totalPages: number;
+};
 
 const PendingMentors = () => {
   const { showAlert } = useGlobalAlert();
-  const [pendingMentors, setPendingMentors] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [actionMentor, setActionMentor] = useState<any | null>(null);
-  const [actionType, setActionType] = useState<"approve" | "reject" | null>(
-    null
-  );
+  const [actionType, setActionType] = useState<"approve" | "reject" | null>(null);
   const [processing, setProcessing] = useState(false);
-
   // Pagination state
   const [page, setPage] = useState(1);
-  const [limit] = useState(10); // mentors per page
-  const [totalPages, setTotalPages] = useState(1);
+  const limit = 10;
 
-  useEffect(() => {
-    setLoading(true);
-    fetch(`/api/admin/pending-mentors?page=${page}&limit=${limit}`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch mentors");
-        return res.json();
-      })
-      .then((data) => {
-        if (data && Array.isArray(data.mentors)) {
-          setPendingMentors(data.mentors);
-          setTotalPages(data.totalPages || 1);
-        } else if (Array.isArray(data)) {
-          setPendingMentors(data);
-          setTotalPages(1);
-        } else {
-          setPendingMentors([]);
-          setTotalPages(1);
-        }
-        setError(null);
-      })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, [page, limit]);
+  const queryClient = useQueryClient();
+
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery<PendingMentorsResponse, Error>({
+    queryKey: ["pending-mentors", page, limit],
+    queryFn: async (): Promise<PendingMentorsResponse> => {
+      const res = await fetch(`/api/admin/pending-mentors?page=${page}&limit=${limit}`);
+      if (!res.ok) throw new Error("Failed to fetch mentors");
+      return res.json();
+    },
+  });
+
+  const pendingMentors = (data as PendingMentorsResponse | undefined)?.mentors || [];
+  const totalPages = (data as PendingMentorsResponse | undefined)?.totalPages || 1;
+
+  const approveMutation = useMutation<unknown, Error, string>({
+    mutationFn: async (mentorId: string) => {
+      const res = await fetch(`/api/admin/pending-mentors/approve`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mentorId }),
+      });
+      if (!res.ok) throw new Error("Failed to approve mentor");
+      return res.json();
+    },
+    onSuccess: () => {
+      refetch();
+    },
+    onError: () => {
+      showAlert("Failed to update mentor status.");
+    },
+  });
+
+  const rejectMutation = useMutation<unknown, Error, string>({
+    mutationFn: async (mentorId: string) => {
+      const res = await fetch(`/api/admin/pending-mentors/reject`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mentorId }),
+      });
+      if (!res.ok) throw new Error("Failed to reject mentor");
+      return res.json();
+    },
+    onSuccess: () => {
+      refetch();
+    },
+    onError: () => {
+      showAlert("Failed to update mentor status.");
+    },
+  });
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -71,10 +117,10 @@ const PendingMentors = () => {
       </div>
       {/* Applications */}
       <div className="space-y-6">
-        {loading ? (
+        {isLoading ? (
           <div className="text-center text-gray-500">Loading...</div>
-        ) : error ? (
-          <div className="text-center text-red-500">{error}</div>
+        ) : isError ? (
+          <div className="text-center text-red-500">{(error as Error)?.message}</div>
         ) : pendingMentors.length === 0 ? (
           <div className="text-center text-gray-500">
             No pending mentor applications found.
@@ -217,7 +263,7 @@ const PendingMentors = () => {
         <button
           className="border rounded px-3 py-1 text-sm"
           onClick={() => setPage((p) => Math.max(1, p - 1))}
-          disabled={page === 1}
+          disabled={page === 1 || isLoading}
         >
           Prev
         </button>
@@ -230,7 +276,7 @@ const PendingMentors = () => {
                 : "bg-white"
             }`}
             onClick={() => setPage(i + 1)}
-            disabled={page === i + 1}
+            disabled={page === i + 1 || isLoading}
           >
             {i + 1}
           </button>
@@ -238,7 +284,7 @@ const PendingMentors = () => {
         <button
           className="border rounded px-3 py-1 text-sm"
           onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-          disabled={page === totalPages}
+          disabled={page === totalPages || isLoading}
         >
           Next
         </button>
@@ -277,37 +323,21 @@ const PendingMentors = () => {
                       ? "bg-green-600 text-white"
                       : "bg-red-500 text-white"
                   }`}
-                  disabled={processing}
+                  disabled={
+                    processing || approveMutation.isPending || rejectMutation.isPending
+                  }
                   onClick={async () => {
                     setProcessing(true);
                     try {
                       if (actionType === "approve") {
-                        await fetch(`/api/admin/pending-mentors/approve`, {
-                          method: "PATCH",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({
-                            mentorId: actionMentor._id,
-                          }),
-                        });
-                        setPendingMentors((prev) =>
-                          prev.filter((m) => m._id !== actionMentor._id)
-                        );
+                        await approveMutation.mutateAsync(actionMentor._id);
                       } else {
-                        await fetch(`/api/admin/pending-mentors/reject`, {
-                          method: "PATCH",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({
-                            mentorId: actionMentor._id,
-                          }),
-                        });
-                        setPendingMentors((prev) =>
-                          prev.filter((m) => m._id !== actionMentor._id)
-                        );
+                        await rejectMutation.mutateAsync(actionMentor._id);
                       }
                       setActionMentor(null);
                       setActionType(null);
                     } catch {
-                      showAlert("Failed to update mentor status.");
+                      // error handled in mutation
                     } finally {
                       setProcessing(false);
                     }
@@ -321,7 +351,9 @@ const PendingMentors = () => {
                     setActionMentor(null);
                     setActionType(null);
                   }}
-                  disabled={processing}
+                  disabled={
+                    processing || approveMutation.isPending || rejectMutation.isPending
+                  }
                 >
                   No
                 </button>
