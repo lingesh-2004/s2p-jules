@@ -301,11 +301,11 @@ const MentorProfile = () => {
                   </select>
                   <input
                     name="educationValue"
-                    type="text"
+                    type="number"
                     value={editData.educationValue || ""}
                     onChange={handleEditChange}
                     className="border rounded px-2 py-1 w-24"
-                    placeholder="Enter value"
+                    placeholder="Enter year"
                   />
                   <span className="ml-2 text-s2p-primary text-sm">
                     {editData.educationValue

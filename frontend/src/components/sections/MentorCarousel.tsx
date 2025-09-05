@@ -1,9 +1,11 @@
 import React, { useEffect, useState, useContext } from "react";
 import { UserContext } from "@/context/UserContext";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 
 const MentorCarousel = () => {
   const { user } = useContext(UserContext);
+  const { showAlert } = useGlobalAlert();
   const [mentors, setMentors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -139,6 +141,23 @@ const MentorCarousel = () => {
                   <div className="text-xs text-gray-500">
                     {mentor.yearsOfExperience || "-"} yrs exp
                   </div>
+                </div>
+                <div className="flex justify-end mt-4">
+                  <button
+                    className="px-4 py-2 rounded border border-s2p-primary text-s2p-primary bg-white hover:bg-s2p-pale transition-colors text-sm font-semibold"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!user) {
+                        showAlert(
+                          "Please login to your s2p student account before viewing a mentor profile."
+                        );
+                        return;
+                      }
+                      // TODO: Add navigation to mentor profile if logged in
+                    }}
+                  >
+                    View Profile
+                  </button>
                 </div>
               </div>
             ))}

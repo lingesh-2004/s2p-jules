@@ -121,6 +121,11 @@ const FindMentorsSection = ({
               <Button
                 className="flex-1 bg-s2p-primary hover:bg-s2p-medium"
                 disabled={mentor.availability === "Busy"}
+                onClick={() =>
+                  alert(
+                    "You must be logged in as a student to request a mentor."
+                  )
+                }
               >
                 Connect
               </Button>
@@ -128,6 +133,12 @@ const FindMentorsSection = ({
                 <Button
                   variant="outline"
                   className="flex-1 border-s2p-primary text-s2p-primary"
+                  onClick={() => {
+                    console.log("View Profile button clicked");
+                    alert(
+                      "You must be logged in as a student to view a mentor."
+                    );
+                  }}
                 >
                   View Profile
                 </Button>

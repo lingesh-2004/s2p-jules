@@ -39,7 +39,9 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
         fullName: editData.name,
         email: editData.email,
         phone: editData.phone,
+        jobTitle: editData.designation,
         designation: editData.designation,
+        company: editData.institution,
         institution: editData.institution,
         yearsOfExperience: editData.yearsOfExperience,
         bio: editData.bio,
@@ -419,114 +421,7 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
       <div className="pt-20">
         {isEditing ? (
           <div className="space-y-6">
-            {/* Professional Experience Section */}
-            <div>
-              <h3 className="font-semibold text-foreground mb-2">
-                Professional Experience
-              </h3>
-              {(editData.professionalExperience || []).map((exp, idx) => (
-                <div key={exp.id} className="mb-2 p-2 border rounded">
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <span className="font-bold">{exp.position}</span> at{" "}
-                      <span>{exp.company}</span>
-                      <span className="ml-2 text-xs text-muted-foreground">
-                        {exp.startDate} -{" "}
-                        {exp.current ? "Present" : exp.endDate}
-                      </span>
-                    </div>
-                    <Button size="sm" onClick={() => startEditExperience(idx)}>
-                      Edit
-                    </Button>
-                  </div>
-                  <div className="text-sm">
-                    Responsibilities: {exp.responsibilities.join(", ")}
-                  </div>
-                  {exp.achievements?.length > 0 && (
-                    <div className="text-xs">
-                      Achievements: {exp.achievements.join(", ")}
-                    </div>
-                  )}
-                </div>
-              ))}
-              {/* Add/Edit Form */}
-              <div className="mt-4 p-2 border rounded">
-                <input
-                  className="profile-input mb-2"
-                  placeholder="Position"
-                  value={expForm.position}
-                  onChange={(e) =>
-                    setExpForm({ ...expForm, position: e.target.value })
-                  }
-                />
-                <input
-                  className="profile-input mb-2"
-                  placeholder="Company"
-                  value={expForm.company}
-                  onChange={(e) =>
-                    setExpForm({ ...expForm, company: e.target.value })
-                  }
-                />
-                <input
-                  className="profile-input mb-2"
-                  placeholder="Start Date"
-                  value={expForm.startDate}
-                  onChange={(e) =>
-                    setExpForm({ ...expForm, startDate: e.target.value })
-                  }
-                />
-                <input
-                  className="profile-input mb-2"
-                  placeholder="End Date"
-                  value={expForm.endDate}
-                  onChange={(e) =>
-                    setExpForm({ ...expForm, endDate: e.target.value })
-                  }
-                  disabled={expForm.current}
-                />
-                <label className="flex items-center mb-2">
-                  <input
-                    type="checkbox"
-                    checked={expForm.current}
-                    onChange={(e) =>
-                      setExpForm({ ...expForm, current: e.target.checked })
-                    }
-                  />
-                  <span className="ml-2">Current</span>
-                </label>
-                <input
-                  className="profile-input mb-2"
-                  placeholder="Responsibilities (comma separated)"
-                  value={expForm.responsibilities.join(", ")}
-                  onChange={(e) =>
-                    setExpForm({
-                      ...expForm,
-                      responsibilities: e.target.value.split(","),
-                    })
-                  }
-                />
-                <input
-                  className="profile-input mb-2"
-                  placeholder="Achievements (comma separated)"
-                  value={expForm.achievements?.join(", ") || ""}
-                  onChange={(e) =>
-                    setExpForm({
-                      ...expForm,
-                      achievements: e.target.value.split(","),
-                    })
-                  }
-                />
-                {expEditIndex === null ? (
-                  <Button onClick={handleAddExperience} className="mt-2">
-                    Add Experience
-                  </Button>
-                ) : (
-                  <Button onClick={handleEditExperience} className="mt-2">
-                    Save Edit
-                  </Button>
-                )}
-              </div>
-            </div>
+            {/* Professional Experience Section fully removed as requested */}
             <input
               value={editData.name}
               onChange={(e) =>
@@ -688,18 +583,20 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
           <div>
             <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
               <div className="w-full">
-                <h1 className="text-3xl font-bold text-foreground mb-2">
-                  {mentorData.name}
-                </h1>
+                <div className="flex items-center justify-between mb-2">
+                  <h1 className="text-3xl font-bold text-foreground">
+                    {mentorData.name}
+                  </h1>
+                  <div className="text-2xl font-bold text-primary ml-4">
+                    {mentorData.yearsOfExperience ?? 0}+ yrs Exp
+                  </div>
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2">
                   <p className="text-xl text-primary font-semibold">
                     {mentorData.designation}
                   </p>
                   <p className="text-base text-muted-foreground">
                     {mentorData.institution}
-                  </p>
-                  <p className="text-base text-muted-foreground">
-                    {mentorData.yearsOfExperience}+ years experience
                   </p>
                   <p className="text-base text-muted-foreground">
                     <Mail className="inline w-4 h-4 mr-1" />
@@ -713,11 +610,7 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
                   )}
                 </div>
               </div>
-              <div className="mt-4 md:mt-0 text-right">
-                <div className="text-2xl font-bold text-primary">
-                  {mentorData.hourlyRate && `$${mentorData.hourlyRate}/hr`}
-                </div>
-              </div>
+              {/* Removed hourly rate display as requested */}
             </div>
 
             {mentorData.expertise.length > 0 && (
@@ -768,7 +661,8 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
             )}
 
             {mentorData.professionalHighlights &&
-              mentorData.professionalHighlights.length > 0 && (
+              (Array.isArray(mentorData.professionalHighlights) &&
+              mentorData.professionalHighlights.length > 0 ? (
                 <div className="mb-6">
                   <h3 className="font-semibold text-foreground mb-3">
                     Professional Highlights
@@ -797,7 +691,16 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
                     ))}
                   </div>
                 </div>
-              )}
+              ) : (
+                <div className="mb-6">
+                  <h3 className="font-semibold text-foreground mb-3">
+                    Professional Highlights
+                  </h3>
+                  <div className="text-muted-foreground">
+                    No highlights found.
+                  </div>
+                </div>
+              ))}
 
             {(mentorData.linkedinUrl || mentorData.calendlyUrl) && (
               <div className="flex gap-4 pt-4 border-t">
