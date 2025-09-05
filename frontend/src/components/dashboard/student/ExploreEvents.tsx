@@ -1,21 +1,24 @@
 import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
+import { useQuery } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { UserContext } from "@/context/UserContext";
 
 const ExploreEvents = () => {
-  useEffect(() => {
-    console.log("[ExploreEvents] mounted");
-  }, []);
+  // Removed unused useEffect
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedType, setSelectedType] = useState("All");
-  const [events, setEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [events, setEvents] = useState([]); // for local updates only
   const [modalOpen, setModalOpen] = useState(false);
   const [modalEvent, setModalEvent] = useState(null);
   const { user } = useContext(UserContext);
   const { showAlert } = useGlobalAlert();
+
+  // Pagination state
+  const [page, setPage] = useState(1);
+  const [limit] = useState(6); // events per page
+  // totalPages will come from query data
 
   const eventTypes = [
     "All",
@@ -26,15 +29,27 @@ const ExploreEvents = () => {
     "Internship",
   ];
 
-  useEffect(() => {
-    setLoading(true);
-    fetch(`/api/admin/events`)
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setEvents(Array.isArray(data) ? data : []))
-      .finally(() => setLoading(false));
-  }, []);
+  // React Query for events
+  const {
+    data: eventsData,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["events", page, limit],
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/events?page=${page}&limit=${limit}`);
+      if (!res.ok) return { events: [], totalPages: 1 };
+      return res.json();
+    }
+  });
 
-  const filteredEvents = events.filter((event) => {
+  // Use events from query, fallback to local for instant updates
+  const typedEventsData = eventsData as { events: any[]; totalPages: number } | undefined;
+  const eventsList = events.length > 0 ? events : (typedEventsData?.events || []);
+  const totalPages = typedEventsData?.totalPages || 1;
+
+  const filteredEvents = eventsList.filter((event) => {
     // Only show events with status 'active'
     if (
       event.status !== "active" ||
@@ -88,28 +103,57 @@ const ExploreEvents = () => {
             : ev
         )
       );
-      // No alert, just update button state
+  // Optionally refetch events from server
+  refetch();
     } catch (err) {
       showAlert(err.message || "Error registering for event");
     }
   };
 
   // Helper to format duration object
-  const formatDuration = (duration) => {
-    if (!duration || typeof duration !== "object") return "-";
-    const parts = [];
-    if (duration.months)
-      parts.push(`${duration.months} month${duration.months > 1 ? "s" : ""}`);
-    if (duration.weeks)
-      parts.push(`${duration.weeks} week${duration.weeks > 1 ? "s" : ""}`);
-    if (duration.days)
-      parts.push(`${duration.days} day${duration.days > 1 ? "s" : ""}`);
-    if (duration.hours)
-      parts.push(`${duration.hours} hour${duration.hours > 1 ? "s" : ""}`);
-    if (duration.minutes)
-      parts.push(`${duration.minutes} min${duration.minutes > 1 ? "s" : ""}`);
-    return parts.length ? parts.join(", ") : "-";
+  // Helper to format legacy duration object
+  const formatLegacyDuration = (duration) => {
+  if (!duration || typeof duration !== 'object') return null;
+  const parts = [];
+  if (duration.months) parts.push(`${duration.months} month${duration.months > 1 ? 's' : ''}`);
+  if (duration.weeks) parts.push(`${duration.weeks} week${duration.weeks > 1 ? 's' : ''}`);
+  if (duration.days) parts.push(`${duration.days} day${duration.days > 1 ? 's' : ''}`);
+  if (duration.hours && Number(duration.hours) !== 0) parts.push(`${duration.hours} hour${duration.hours > 1 ? 's' : ''}`);
+  if (duration.minutes && Number(duration.minutes) !== 0) parts.push(`${duration.minutes} min${duration.minutes > 1 ? 's' : ''}`);
+  return parts.length ? parts.join(', ') : null;
   };
+
+  // Helper to format duration from start/end time
+  const formatTimeDuration = (startTime, endTime) => {
+    if (!startTime || !endTime) return null;
+    // Parse times (assume 'HH:mm' format)
+    const [startH, startM] = startTime.split(':').map(Number);
+    const [endH, endM] = endTime.split(':').map(Number);
+    if (isNaN(startH) || isNaN(startM) || isNaN(endH) || isNaN(endM)) return null;
+    let start = startH * 60 + startM;
+    let end = endH * 60 + endM;
+    // Handle overnight events
+    if (end < start) end += 24 * 60;
+    const diff = end - start;
+  const hours = Math.floor(diff / 60);
+  const minutes = diff % 60;
+  const parts = [];
+  if (hours !== 0) parts.push(`${hours} hour${hours > 1 ? 's' : ''}`);
+  if (minutes !== 0) parts.push(`${minutes} min${minutes > 1 ? 's' : ''}`);
+  return parts.length ? parts.join(', ') : null;
+  };
+
+  // Unified duration display
+  const getEventDuration = (event) => {
+    const legacy = formatLegacyDuration(event.duration);
+    if (legacy) return legacy;
+    const timeBased = formatTimeDuration(event.startTime, event.endTime);
+    return timeBased || '-';
+  };
+
+  // Pagination controls
+  const handlePrevPage = () => setPage((p) => Math.max(1, p - 1));
+  const handleNextPage = () => setPage((p) => Math.min(totalPages, p + 1));
 
   return (
     <div className="space-y-8">
@@ -120,12 +164,12 @@ const ExploreEvents = () => {
         {/* Search and Filters */}
         <div className="bg-white rounded-2xl p-6 shadow-lg mb-8">
           <div className="mb-4">
-            <Input
-              placeholder="Search events..."
-              value={searchTerm}
+        <Input
+          placeholder="Search events..."
+          value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="rounded-xl"
-            />
+        />
           </div>
           <div className="flex flex-wrap gap-2">
             {eventTypes.map((type) => (
@@ -142,15 +186,19 @@ const ExploreEvents = () => {
               >
                 {type}
               </Button>
-            ))}
+          ))}
           </div>
         </div>
       </div>
       {/* Events Grid */}
       <div className="grid md:grid-cols-2 gap-6">
-        {loading ? (
+      {isLoading ? (
           <div className="col-span-2 text-center text-lg text-gray-500">
             Loading events...
+          </div>
+      ) : isError ? (
+          <div className="col-span-2 text-center text-lg text-red-500">
+            Error loading events.
           </div>
         ) : filteredEvents.length === 0 ? (
           <div className="col-span-2 text-center text-lg text-gray-500">
@@ -196,11 +244,15 @@ const ExploreEvents = () => {
                   </div>
                   <div>
                     <span className="text-gray-600">Duration:</span>
-                    <div className="font-medium">{event.duration} hours</div>
+                    <div className="font-medium">{getEventDuration(event)}</div>
                   </div>
                   <div>
                     <span className="text-gray-600">Time:</span>
-                    <div className="font-medium">{event.startTime}</div>
+                    <div className="font-medium">
+                {event.startTime && event.endTime
+                  ? `${event.startTime} - ${event.endTime}`
+                        : "-"}
+                    </div>
                   </div>
                   <div>
                     <span className="text-gray-600">Mentor:</span>
@@ -260,6 +312,35 @@ const ExploreEvents = () => {
           ))
         )}
       </div>
+      {/* Pagination Controls */}
+      <div className="flex justify-center items-center gap-2 mt-8">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handlePrevPage}
+          disabled={page === 1}
+        >
+          Prev
+        </Button>
+        {Array.from({ length: totalPages }, (_, i) => (
+          <Button
+            key={i + 1}
+            variant={page === i + 1 ? "default" : "outline"}
+            size="sm"
+            onClick={() => setPage(i + 1)}
+          >
+            {i + 1}
+          </Button>
+        ))}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleNextPage}
+          disabled={page === totalPages}
+        >
+          Next
+        </Button>
+      </div>
       {/* Modal for event details */}
       {modalOpen && modalEvent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
@@ -274,6 +355,18 @@ const ExploreEvents = () => {
             <div className="mb-4">
               <span className="font-semibold text-gray-700">Description:</span>
               <div>{modalEvent.description}</div>
+            </div>
+            <div className="mb-4">
+              <span className="font-semibold text-gray-700">Duration:</span>
+              <div>{getEventDuration(modalEvent)}</div>
+            </div>
+            <div className="mb-4">
+              <span className="font-semibold text-gray-700">Time:</span>
+              <div>
+                {modalEvent.startTime && modalEvent.endTime
+                  ? `${modalEvent.startTime} - ${modalEvent.endTime}`
+                  : "-"}
+              </div>
             </div>
             <div className="mb-4">
               <span className="font-semibold text-gray-700">

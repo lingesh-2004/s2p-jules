@@ -5,28 +5,21 @@ import { Textarea } from "@/components/ui/textarea";
 
 const MentorEventEditModal = ({ event, open, onClose, onSave }) => {
   const [form, setForm] = useState({ ...event });
-  // Duration fields
-  const [durationMonths, setDurationMonths] = useState(event?.duration?.months || "");
-  const [durationWeeks, setDurationWeeks] = useState(event?.duration?.weeks || "");
-  const [durationHours, setDurationHours] = useState(event?.duration?.hours || "");
-  const [durationMinutes, setDurationMinutes] = useState(event?.duration?.minutes || "");
+  const [startTime, setStartTime] = useState(event?.startTime || "");
+  const [endTime, setEndTime] = useState(event?.endTime || "");
 
   useEffect(() => {
-  setForm({ ...event });
-  setDurationMonths(event?.duration?.months || "");
-  setDurationWeeks(event?.duration?.weeks || "");
-  setDurationHours(event?.duration?.hours || "");
-  setDurationMinutes(event?.duration?.minutes || "");
+    setForm({ ...event });
+    setStartTime(event?.startTime || "");
+    setEndTime(event?.endTime || "");
   }, [event]);
 
   if (!open) return null;
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    if (name === "durationMonths") setDurationMonths(value);
-    else if (name === "durationWeeks") setDurationWeeks(value);
-    else if (name === "durationHours") setDurationHours(value);
-    else if (name === "durationMinutes") setDurationMinutes(value);
+    if (name === "startTime") setStartTime(value);
+    else if (name === "endTime") setEndTime(value);
     else {
       setForm((prev) => ({
         ...prev,
@@ -37,14 +30,19 @@ const MentorEventEditModal = ({ event, open, onClose, onSave }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    // Calculate duration in minutes
+    const [startHour, startMinute] = startTime.split(":").map(Number);
+    const [endHour, endMinute] = endTime.split(":").map(Number);
+    const duration = (endHour * 60 + endMinute) - (startHour * 60 + startMinute);
+    if (duration <= 0) {
+      alert("End time must be after start time.");
+      return;
+    }
     onSave({
       ...form,
-      duration: {
-        months: durationMonths,
-        weeks: durationWeeks,
-        hours: durationHours,
-        minutes: durationMinutes,
-      },
+      startTime,
+      endTime,
+      duration,
     });
   };
 
@@ -77,51 +75,11 @@ const MentorEventEditModal = ({ event, open, onClose, onSave }) => {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Start Time</label>
-              <Input name="startTime" type="time" value={form.startTime || ""} onChange={handleChange} />
+              <Input name="startTime" type="time" value={startTime} onChange={handleChange} required />
             </div>
-          </div>
-          {/* Duration on its own line */}
-          <div className="mt-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Duration</label>
-            <div className="flex gap-2 items-center">
-              <Input
-                name="durationMonths"
-                type="number"
-                min="0"
-                placeholder="Months"
-                className="rounded-xl w-20"
-                value={durationMonths}
-                onChange={handleChange}
-              />
-              <Input
-                name="durationWeeks"
-                type="number"
-                min="0"
-                placeholder="Weeks"
-                className="rounded-xl w-20"
-                value={durationWeeks}
-                onChange={handleChange}
-              />
-              <Input
-                name="durationHours"
-                type="number"
-                min="0"
-                placeholder="Hours"
-                className="rounded-xl w-20"
-                value={durationHours}
-                onChange={handleChange}
-              />
-              <Input
-                name="durationMinutes"
-                type="number"
-                min="0"
-                max="59"
-                placeholder="Minutes"
-                className="rounded-xl w-20"
-                value={durationMinutes}
-                onChange={handleChange}
-              />
-              
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">End Time</label>
+              <Input name="endTime" type="time" value={endTime} onChange={handleChange} required />
             </div>
           </div>
           {/* Capacity */}

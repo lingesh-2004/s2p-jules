@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useUser } from "@/context/UserContext";
 import { Button } from "@/components/ui/button";
@@ -12,10 +11,7 @@ const CreateEvent = () => {
   const [hostMentor, setHostMentor] = useState(user?.name || "");
   const [startDate, setStartDate] = useState("");
   const [startTime, setStartTime] = useState("");
-  const [durationMonths, setDurationMonths] = useState("");
-  const [durationWeeks, setDurationWeeks] = useState("");
-  const [durationHours, setDurationHours] = useState("");
-  const [durationMinutes, setDurationMinutes] = useState("");
+  const [endTime, setEndTime] = useState("");
   const [maxParticipants, setMaxParticipants] = useState("");
   const [description, setDescription] = useState("");
   const [targetAudience, setTargetAudience] = useState("");
@@ -43,13 +39,8 @@ const CreateEvent = () => {
           eventTitle,
           hostMentor,
           startDate,
-          ...(startTime ? { startTime } : {}),
-          duration: {
-            months: durationMonths,
-            weeks: durationWeeks,
-            hours: durationHours,
-            minutes: durationMinutes,
-          },
+          startTime,
+          endTime,
           maxParticipants: Number(maxParticipants),
           description,
           targetAudience,
@@ -65,10 +56,7 @@ const CreateEvent = () => {
       setHostMentor(user?.name || "");
       setStartDate("");
       setStartTime("");
-  setDurationMonths("");
-  setDurationWeeks("");
-  setDurationHours("");
-  setDurationMinutes("");
+      setEndTime("");
       setMaxParticipants("");
       setDescription("");
       setTargetAudience("");
@@ -138,7 +126,6 @@ const CreateEvent = () => {
             </div>
           </div>
 
-
           {/* Date and Time */}
           <div className="grid md:grid-cols-3 gap-6">
             <div>
@@ -157,49 +144,25 @@ const CreateEvent = () => {
                 type="time"
                 className="rounded-xl"
                 value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
+                onChange={e => setStartTime(e.target.value)}
+                required
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Duration</label>
-              <div className="flex gap-2 items-center">
-                <Input
-                  type="number"
-                  min="0"
-                  placeholder="Months"
-                  className="rounded-xl w-24"
-                  value={durationMonths}
-                  onChange={e => setDurationMonths(e.target.value)}
-                />
-                <Input
-                  type="number"
-                  min="0"
-                  placeholder="Weeks"
-                  className="rounded-xl w-24"
-                  value={durationWeeks}
-                  onChange={e => setDurationWeeks(e.target.value)}
-                />
-                <Input
-                  type="number"
-                  min="0"
-                  placeholder="Hours"
-                  className="rounded-xl w-24"
-                  value={durationHours}
-                  onChange={e => setDurationHours(e.target.value)}
-                />
-                <Input
-                  type="number"
-                  min="0"
-                  max="59"
-                  placeholder="Minutes"
-                  className="rounded-xl w-24"
-                  value={durationMinutes}
-                  onChange={e => setDurationMinutes(e.target.value)}
-                />
-                
-              </div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">End Time</label>
+              <Input
+                type="time"
+                className="rounded-xl"
+                value={endTime}
+                onChange={e => setEndTime(e.target.value)}
+                required
+              />
             </div>
           </div>
+          {/* Validation error for time */}
+          {(startTime && endTime && (endTime <= startTime)) && (
+            <div className="text-red-600 font-semibold mt-2">End time must be after start time.</div>
+          )}
 
           {/* Capacity */}
           <div className="grid md:grid-cols-2 gap-6">

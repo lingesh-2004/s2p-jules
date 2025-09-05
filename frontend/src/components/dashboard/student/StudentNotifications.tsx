@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from '@tanstack/react-query';
 import {
   Bell,
   UserCheck,
@@ -10,6 +11,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { useUser } from "@/context/UserContext";
+import { Button } from "@/components/ui/button";
 
 interface Notification {
   _id: string;
@@ -55,8 +57,12 @@ const getNotificationBg = (type: string) => {
 
 const StudentNotifications = () => {
   const { user } = useUser();
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [notifications, setNotifications] = useState<Notification[]>([]); // for local updates only
+
+  // Pagination state
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10); // notifications per page
+  // totalPages now comes from React Query data
 
   // Helper to normalize notifications: ensure payload, mentorName, studentName always exist
   const normalizeNotification = (n: Notification): Notification => {
@@ -123,18 +129,25 @@ const StudentNotifications = () => {
     setNotifications((prev) => prev.filter((n) => n._id !== notification._id));
   };
 
-  useEffect(() => {
-    if (!user?.email) return;
-    setLoading(true);
-    // Mark all notifications as read for this student
-    fetch(`/api/notifications/mark-read/${user.email}`, {
-      method: "PATCH",
-    })
-      .then(() => fetch(`/api/notifications/to/${user.email}`))
-      .then((res) => (res && res.ok ? res.json() : []))
-      .then((data) => setNotifications(data.map(normalizeNotification)))
-      .finally(() => setLoading(false));
-  }, [user?.email]);
+  // React Query for notifications
+  const {
+    data: notificationsData,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["studentNotifications", user?.email, page, limit],
+    queryFn: async () => {
+      if (!user?.email) return { notifications: [], totalPages: 1 };
+      const res = await fetch(`/api/notifications?to=${user.email}&page=${page}&limit=${limit}`);
+      if (!res.ok) return { notifications: [], totalPages: 1 };
+      return res.json();
+    },
+    enabled: !!user?.email,
+  });
+
+  const notificationsList = notifications.length > 0 ? notifications : (notificationsData?.notifications || []);
+  const totalPages = notificationsData?.totalPages || 1;
 
   return (
     <div className="space-y-8">
@@ -142,13 +155,15 @@ const StudentNotifications = () => {
         <h2 className="text-3xl font-bold text-s2p-dark-plum">Notifications</h2>
       </div>
       <div className="space-y-4">
-        {loading ? (
+        {isLoading ? (
           <div>Loading notifications...</div>
-        ) : notifications.length === 0 ? (
+        ) : isError ? (
+          <div className="text-red-500">Error loading notifications.</div>
+        ) : notificationsList.length === 0 ? (
           <div className="text-gray-500">No notifications.</div>
         ) : (
           <>
-            {notifications.map((notification) => (
+            {notificationsList.map((notification) => (
               <div
                 key={notification._id}
                 className={`p-6 rounded-2xl border transition-all duration-200 hover:shadow-lg !border-2 ${
@@ -321,6 +336,36 @@ const StudentNotifications = () => {
             ))}
           </>
         )}
+      </div>
+      {/* Pagination Controls (ExploreEvents style with numbered buttons) */}
+      <div className="flex justify-center items-center gap-2 mt-8">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setPage((p) => Math.max(1, p - 1))}
+          disabled={page === 1}
+        >
+          Prev
+        </Button>
+        {Array.from({ length: totalPages }, (_, i) => (
+          <Button
+            key={i}
+            variant={page === i + 1 ? "default" : "outline"}
+            size="sm"
+            onClick={() => setPage(i + 1)}
+            className={page === i + 1 ? "font-bold" : ""}
+          >
+            {i + 1}
+          </Button>
+        ))}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          disabled={page === totalPages}
+        >
+          Next
+        </Button>
       </div>
     </div>
   );

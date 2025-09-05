@@ -87,6 +87,7 @@ export default {
           light: "#A78BFA",
           lavender: "#C4B5FD",
           pale: "#EDE9FE",
+          orange: "#FF9800", // Vibrant orange for accent
         },
       },
       borderRadius: {

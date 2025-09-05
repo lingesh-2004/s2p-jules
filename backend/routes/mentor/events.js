@@ -44,6 +44,7 @@ router.post('/', async (req, res) => {
       hostMentor,
       startDate,
       startTime: startTime || '',
+      endTime: req.body.endTime || '',
       duration: duration || '',
       maxParticipants,
       description,

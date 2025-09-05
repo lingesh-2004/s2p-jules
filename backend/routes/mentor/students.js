@@ -6,16 +6,22 @@ const User = require('../../models/User');
 // GET /mentor/students - get all active students for mentor dashboard
 router.get('/', async (req, res) => {
   try {
-    const { search } = req.query;
-    // Find all students (search if provided)
+    const { search, page = 1, limit = 10 } = req.query;
+    const skip = (parseInt(page) - 1) * parseInt(limit);
+    // Build MongoDB query
     let studentQuery = {};
     if (search && search.trim() !== '') {
+      const s = search.trim();
       studentQuery.$or = [
-        { fullName: { $regex: search, $options: 'i' } },
-        { field: { $regex: search, $options: 'i' } }
+        { fullName: { $regex: s, $options: 'i' } },
+        { field: { $regex: s, $options: 'i' } },
+        { university: { $regex: s, $options: 'i' } },
       ];
     }
-    const students = await Student.find(studentQuery);
+    const students = await Student.find(studentQuery)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(parseInt(limit));
     // Get emails of all students
     const studentEmails = students.map(s => s.email);
     // Find active users with role student
@@ -34,7 +40,12 @@ router.get('/', async (req, res) => {
       phone: s.phone,
       profileImage: s.profileImage || '',
     }));
-    res.json(result);
+    // Pagination: count total active students after filtering
+    const allStudentEmails = (await Student.find(studentQuery)).map(s => s.email);
+    const allActiveUsers = await User.find({ email: { $in: allStudentEmails }, role: 'student', status: 'active' });
+    const total = allActiveUsers.length;
+    const totalPages = Math.ceil(total / parseInt(limit)) || 1;
+    res.json({ students: result, totalPages });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

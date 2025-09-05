@@ -1,5 +1,6 @@
 import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import AddEvent from "./AddEvent";
@@ -11,20 +12,35 @@ const AllEvents = () => {
   const { user } = useContext(UserContext);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
-  const [events, setEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
+
+  // Pagination state (must be before React Query hook)
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10); // events per page
+
+  // React Query for events
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<{ events: any[]; totalPages: number } | undefined>({
+    queryKey: ["admin-events", page, limit],
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/events?page=${page}&limit=${limit}`);
+      if (!res.ok) return { events: [], totalPages: 1 };
+      return res.json();
+    },
+    refetchOnWindowFocus: false,
+  });
+
+  const events = data?.events || [];
+  const totalPagesValue = data?.totalPages || 1;
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
+  // (Removed duplicate state declarations for page, limit, totalPages)
   const statusOptions = ["All", "active", "completed", "cancelled"];
 
-  useEffect(() => {
-    setLoading(true);
-    fetch(`/api/admin/events`)
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setEvents(Array.isArray(data) ? data : []))
-      .finally(() => setLoading(false));
-  }, []);
 
   const filteredEvents = events.filter((event) => {
     const matchesSearch =
@@ -49,17 +65,16 @@ const AllEvents = () => {
   };
 
   const sortEvents = () => {
-    setEvents((prevEvents) =>
-      [...prevEvents].sort((a, b) => {
-        const dateA = new Date(a.startDate).getTime();
-        const dateB = new Date(b.startDate).getTime();
-        if (sortOrder === "asc") {
-          return dateA - dateB;
-        } else {
-          return dateB - dateA;
-        }
-      })
-    );
+    // Sorting is only for UI, so sort a copy and display
+    events.sort((a, b) => {
+      const dateA = new Date(a.startDate).getTime();
+      const dateB = new Date(b.startDate).getTime();
+      if (sortOrder === "asc") {
+        return dateA - dateB;
+      } else {
+        return dateB - dateA;
+      }
+    });
     setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
   };
 
@@ -98,12 +113,7 @@ const AllEvents = () => {
         body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error("Failed to update event");
-      // Update events list
-      setEvents((prev) =>
-        prev.map((ev) =>
-          ev._id === updatedEvent._id ? { ...ev, ...payload } : ev
-        )
-      );
+      await refetch();
       setEditModalOpen(false);
       setSelectedEvent(null);
     } catch (err) {
@@ -119,11 +129,7 @@ const AllEvents = () => {
         body: JSON.stringify({ status: "cancelled" }),
       });
       if (!res.ok) throw new Error("Failed to cancel event");
-      setEvents((prev) =>
-        prev.map((ev) =>
-          ev._id === event._id ? { ...ev, status: "cancelled" } : ev
-        )
-      );
+      await refetch();
     } catch (err) {
       showAlert(err.message || "Error cancelling event");
     }
@@ -137,11 +143,7 @@ const AllEvents = () => {
         body: JSON.stringify({ status: "completed" }),
       });
       if (!res.ok) throw new Error("Failed to complete event");
-      setEvents((prev) =>
-        prev.map((ev) =>
-          ev._id === event._id ? { ...ev, status: "completed" } : ev
-        )
-      );
+      await refetch();
     } catch (err) {
       showAlert(err.message || "Error marking event as completed");
     }
@@ -155,11 +157,7 @@ const AllEvents = () => {
         body: JSON.stringify({ status: "active" }),
       });
       if (!res.ok) throw new Error("Failed to activate event");
-      setEvents((prev) =>
-        prev.map((ev) =>
-          ev._id === event._id ? { ...ev, status: "active" } : ev
-        )
-      );
+      await refetch();
     } catch (err) {
       showAlert(err.message || "Error activating event");
     }
@@ -255,7 +253,13 @@ const AllEvents = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {filteredEvents.map((event) => (
+              {isLoading ? (
+                <tr><td colSpan={8} className="text-center py-8 text-gray-500">Loading events...</td></tr>
+              ) : isError ? (
+                <tr><td colSpan={8} className="text-center py-8 text-red-500">Failed to load events.</td></tr>
+              ) : filteredEvents.length === 0 ? (
+                <tr><td colSpan={8} className="text-center py-8 text-gray-500">No events found.</td></tr>
+              ) : filteredEvents.map((event) => (
                 <tr key={event._id} className="hover:bg-gray-50">
                   <td className="px-6 py-4">
                     <div>
@@ -405,6 +409,36 @@ const AllEvents = () => {
             Events Completed
           </div>
         </div>
+      </div>
+      {/* Pagination Controls (ExploreEvents style with numbered buttons) */}
+      <div className="flex justify-center items-center gap-2 mt-8">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setPage((p) => Math.max(1, p - 1))}
+          disabled={page === 1}
+        >
+          Prev
+        </Button>
+        {Array.from({ length: totalPagesValue }, (_, i) => (
+          <Button
+            key={i}
+            variant={page === i + 1 ? "default" : "outline"}
+            size="sm"
+            onClick={() => setPage(i + 1)}
+            className={page === i + 1 ? "font-bold" : ""}
+          >
+            {i + 1}
+          </Button>
+        ))}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setPage((p) => Math.min(totalPagesValue, p + 1))}
+          disabled={page === totalPagesValue}
+        >
+          Next
+        </Button>
       </div>
     </div>
   );

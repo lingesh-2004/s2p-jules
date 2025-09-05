@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useContext } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { UserContext } from "@/context/UserContext";
 import MentorProfileHeader from "./MentorProfileHeader";
 import MentorProfileProgress from "./MentorProfileProgress";
@@ -52,8 +53,8 @@ const MentorProfile: React.FC = () => {
       name: data.fullName || "",
       email: data.email || "",
       phone: data.phone || "",
-      designation: data.jobTitle || data.designation || "",
-      institution: data.company || data.institution || "",
+      designation: data.jobTitle || "",
+      institution: data.company || "",
       yearsOfExperience: Number(data.yearsOfExperience) || 0,
       bio: data.about || data.bio || "",
       expertise: Array.isArray(data.expertise)
@@ -142,6 +143,21 @@ const MentorProfile: React.FC = () => {
     certificates.length > 0
   );
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        Loading...
+      </div>
+    );
+  }
+  if (isError || !data) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-red-500">
+        Failed to load mentor profile.
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-7xl mx-auto px-4 py-8">
@@ -150,12 +166,11 @@ const MentorProfile: React.FC = () => {
           <div className="lg:col-span-3 space-y-8">
             <MentorProfileHeader
               mentorData={mentorData}
-              onUpdateMentor={() => fetchMentorData()}
+              onUpdateMentor={() => refetch()}
             />
             <ProfessionalExperience
               experienceData={experienceData}
               onUpdateExperience={async (newExp) => {
-                setExperienceData(newExp);
                 if (!user?.email) return;
                 await fetch(
                   `/api/mentors/by-email/${encodeURIComponent(user.email)}`,
@@ -165,13 +180,13 @@ const MentorProfile: React.FC = () => {
                     body: JSON.stringify({ professionalExperience: newExp }),
                   }
                 );
+                refetch();
               }}
             />
             <EducationCertificatesSection
               educationData={educationData}
               certificates={[]}
               onUpdateEducation={async (newEdu) => {
-                setEducationData(newEdu);
                 if (!user?.email) return;
                 await fetch(
                   `/api/mentors/by-email/${encodeURIComponent(user.email)}`,
@@ -181,13 +196,13 @@ const MentorProfile: React.FC = () => {
                     body: JSON.stringify({ education: newEdu }),
                   }
                 );
+                refetch();
               }}
               onUpdateCertificates={() => {}}
             />
             <MentorCertificatesSection
               certificates={certificates}
               onUpdateCertificates={async (newCerts) => {
-                setCertificates(newCerts);
                 if (!user?.email) return;
                 // Send all required mentor fields to avoid backend validation errors
                 await fetch(
@@ -223,14 +238,12 @@ const MentorProfile: React.FC = () => {
                     }),
                   }
                 );
-                // Fetch latest mentor data to refresh certificates
-                await fetchMentorData();
+                refetch();
               }}
             />
             <MentorHighlightsSection
               highlights={highlights}
               onUpdateHighlights={async (newHighlights) => {
-                setHighlights(newHighlights);
                 if (!user?.email) return;
                 // Sanitize professionalHighlights before sending
                 const sanitizedHighlights = newHighlights.map((h) => ({
@@ -276,8 +289,7 @@ const MentorProfile: React.FC = () => {
                     }),
                   }
                 );
-                // Fetch latest mentor data to refresh highlights
-                await fetchMentorData();
+                refetch();
               }}
             />
           </div>

@@ -1,6 +1,69 @@
+type RemoveStudentDialogProps = {
+  student: Student;
+  onClose: () => void;
+  onSuccess: () => void;
+};
+
+function RemoveStudentDialog(props: RemoveStudentDialogProps) {
+  const { student, onClose, onSuccess } = props;
+  const { showAlert } = useGlobalAlert();
+  const mutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch(`/api/admin/students/inactive`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: student.email }),
+      });
+      if (!res.ok) throw new Error("Failed to set user inactive");
+      return res.json();
+    },
+    onSuccess,
+    onError: () => showAlert("Failed to set user inactive."),
+  });
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+      <div className="bg-white rounded-2xl p-8 shadow-xl w-full max-w-sm relative">
+        <button
+          className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
+          onClick={onClose}
+        >
+          &times;
+        </button>
+        <div className="text-center">
+          <div className="mb-4 text-3xl">
+            <AlertTriangle className="w-8 h-8 text-yellow-500" />
+          </div>
+          <h3 className="text-xl font-bold mb-2">
+            Are you sure you want to delete this user?
+          </h3>
+          <p className="text-gray-600 mb-6">
+            This will set their status to inactive and they will not be able to login anymore.
+          </p>
+          <div className="flex justify-center gap-4">
+            <Button
+              className="bg-red-500 hover:bg-red-600 text-white"
+              disabled={mutation.isPending}
+              onClick={() => mutation.mutate()}
+            >
+              Yes
+            </Button>
+            <Button
+              variant="outline"
+              onClick={onClose}
+              disabled={mutation.isPending}
+            >
+              No
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 import { AlertTriangle } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import AdminHeader from "@/components/dashboard/admin/AdminHeader";
@@ -27,46 +90,45 @@ interface Student {
 const ViewStudents = () => {
   const { showAlert } = useGlobalAlert();
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("Active"); // Default status filter
-  const [students, setStudents] = useState<Student[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
+  const [statusFilter, setStatusFilter] = useState("Active");
+  const [page, setPage] = useState(1);
+  const limit = 10;
   const [showProfile, setShowProfile] = useState(false);
+  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [showRemove, setShowRemove] = useState(false);
   const [removingStudent, setRemovingStudent] = useState<Student | null>(null);
   const [removing, setRemoving] = useState(false);
 
+  // React Query for students
+  type StudentsResponse = { students: Student[]; totalPages: number };
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery<StudentsResponse, Error>({
+    queryKey: ["admin-students", statusFilter, page, limit, searchTerm],
+    queryFn: async () => {
+      let url = `/api/admin/students?status=${encodeURIComponent(statusFilter.toLowerCase())}&page=${page}&limit=${limit}`;
+      if (searchTerm.trim()) {
+        url += `&search=${encodeURIComponent(searchTerm.trim())}`;
+      }
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Failed to fetch students");
+      return res.json();
+    },
+  });
+  const students = data?.students || [];
+  const totalPages = data?.totalPages || 1;
+
   const statusOptions = ["Active", "Inactive", "Graduated"];
 
-  useEffect(() => {
-    setLoading(true);
-    fetch(`/api/admin/students`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch students");
-        return res.json();
-      })
-      .then((data) => {
-        setStudents(data);
-        setError(null);
-      })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, []);
 
-  // Filter by status and search term on the frontend
+  // Only filter out students with status not matching filter (backend already filters by status)
   const filteredStudents = students.filter((student) => {
-    const matchesStatus =
-      student.status?.toLowerCase() === statusFilter.toLowerCase();
-    const matchesSearch =
-      (student.fullName?.toLowerCase() || "").includes(
-        searchTerm.toLowerCase()
-      ) ||
-      (student.university?.toLowerCase() || "").includes(
-        searchTerm.toLowerCase()
-      ) ||
-      (student.field?.toLowerCase() || "").includes(searchTerm.toLowerCase());
-    return matchesStatus && matchesSearch;
+    const matchesStatus = student.status?.toLowerCase() === statusFilter.toLowerCase();
+    return matchesStatus;
   });
 
   const getStatusColor = (status: string) => {
@@ -84,15 +146,9 @@ const ViewStudents = () => {
 
   // Dynamic statistics
   const totalStudents = students.length;
-  const activeCount = students.filter(
-    (s) => s.status?.toLowerCase() === "active"
-  ).length;
-  const inactiveCount = students.filter(
-    (s) => s.status?.toLowerCase() === "inactive"
-  ).length;
-  const graduatedCount = students.filter(
-    (s) => s.status?.toLowerCase() === "graduated"
-  ).length;
+  const activeCount = students.filter((s) => s.status?.toLowerCase() === "active").length;
+  const inactiveCount = students.filter((s) => s.status?.toLowerCase() === "inactive").length;
+  const graduatedCount = students.filter((s) => s.status?.toLowerCase() === "graduated").length;
 
   // Remove GPA/progress, show joined date, show profile image, popups for profile/remove
   return (
@@ -131,14 +187,12 @@ const ViewStudents = () => {
       </div>
       {/* Students Grid */}
       <div className="grid md:grid-cols-3 gap-6">
-        {loading ? (
+        {isLoading ? (
           <div className="col-span-3 text-center text-gray-500">Loading...</div>
-        ) : error ? (
-          <div className="col-span-3 text-center text-red-500">{error}</div>
+        ) : isError ? (
+          <div className="col-span-3 text-center text-red-500">{(error as Error).message}</div>
         ) : filteredStudents.length === 0 ? (
-          <div className="col-span-3 text-center text-gray-500">
-            No students found.
-          </div>
+          <div className="col-span-3 text-center text-gray-500">No students found.</div>
         ) : (
           filteredStudents.map((student) => (
             <div
@@ -242,93 +296,63 @@ const ViewStudents = () => {
       </div>
       {/* Remove Popup */}
       {showRemove && removingStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-          <div className="bg-white rounded-2xl p-8 shadow-xl w-full max-w-sm relative">
-            <button
-              className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
-              onClick={() => setShowRemove(false)}
-            >
-              &times;
-            </button>
-            <div className="text-center">
-              <div className="mb-4 text-3xl">
-                <AlertTriangle className="w-8 h-8 text-yellow-500" />
-              </div>
-              <h3 className="text-xl font-bold mb-2">
-                Are you sure you want to delete this user?
-              </h3>
-              <p className="text-gray-600 mb-6">
-                This will set their status to inactive and they will not be able
-                to login anymore.
-              </p>
-              <div className="flex justify-center gap-4">
-                <Button
-                  className="bg-red-500 hover:bg-red-600 text-white"
-                  disabled={removing}
-                  onClick={async () => {
-                    setRemoving(true);
-                    try {
-                      await fetch(`/api/admin/students/inactive`, {
-                        method: "PATCH",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                          email: removingStudent.email,
-                        }),
-                      });
-                      setStudents((prev) =>
-                        prev.map((s) =>
-                          s.email === removingStudent.email
-                            ? { ...s, status: "inactive" }
-                            : s
-                        )
-                      );
-                      setShowRemove(false);
-                    } catch {
-                      showAlert("Failed to set user inactive.");
-                    } finally {
-                      setRemoving(false);
-                    }
-                  }}
-                >
-                  Yes
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => setShowRemove(false)}
-                  disabled={removing}
-                >
-                  No
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <RemoveStudentDialog
+          student={removingStudent}
+          onClose={() => setShowRemove(false)}
+          onSuccess={() => {
+            setShowRemove(false);
+            refetch();
+          }}
+        />
       )}
-      {/* Summary Stats (dynamic) */}
-      <div className="grid md:grid-cols-4 gap-6">
-        <div className="bg-white p-6 rounded-2xl shadow-lg text-center">
-          <div className="text-3xl font-bold text-s2p-primary mb-2">
-            {totalStudents}
-          </div>
-          <div className="text-gray-600">Total Students</div>
+
+      {/* Pagination Controls (ExploreEvents style with numbered buttons) */}
+      <div className="flex justify-center items-center gap-2 mt-8">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setPage((p) => Math.max(1, p - 1))}
+          disabled={page === 1}
+        >
+          Prev
+        </Button>
+        {Array.from({ length: totalPages }, (_, i) => (
+          <Button
+            key={i}
+            variant={page === i + 1 ? "default" : "outline"}
+            size="sm"
+            onClick={() => setPage(i + 1)}
+            className={page === i + 1 ? "font-bold" : ""}
+          >
+            {i + 1}
+          </Button>
+        ))}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          disabled={page === totalPages}
+        >
+          Next
+        </Button>
+      </div>
+      {/* Statistics */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-10">
+        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
+          <div className="text-3xl font-bold text-s2p-primary">{totalStudents}</div>
+          <div className="text-lg font-semibold text-gray-700 mt-2">Total Students</div>
         </div>
-        <div className="bg-white p-6 rounded-2xl shadow-lg text-center">
-          <div className="text-3xl font-bold text-green-600 mb-2">
-            {activeCount}
-          </div>
-          <div className="text-gray-600">Active</div>
+        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
+          <div className="text-3xl font-bold text-green-600">{activeCount}</div>
+          <div className="text-lg font-semibold text-gray-700 mt-2">Active</div>
         </div>
-        <div className="bg-white p-6 rounded-2xl shadow-lg text-center">
-          <div className="text-3xl font-bold text-yellow-600 mb-2">
-            {inactiveCount}
-          </div>
-          <div className="text-gray-600">Inactive</div>
+        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
+          <div className="text-3xl font-bold text-yellow-600">{inactiveCount}</div>
+          <div className="text-lg font-semibold text-gray-700 mt-2">Inactive</div>
         </div>
-        <div className="bg-white p-6 rounded-2xl shadow-lg text-center">
-          <div className="text-3xl font-bold text-blue-600 mb-2">
-            {graduatedCount}
-          </div>
-          <div className="text-gray-600">Graduated</div>
+        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
+          <div className="text-3xl font-bold text-blue-600">{graduatedCount}</div>
+          <div className="text-lg font-semibold text-gray-700 mt-2">Graduated</div>
         </div>
       </div>
     </div>

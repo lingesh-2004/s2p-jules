@@ -1,6 +1,7 @@
 import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 import { AlertTriangle } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -23,58 +24,114 @@ interface Mentor {
   expertise?: string[];
 }
 
+
+type RemoveMentorDialogProps = {
+  mentor: Mentor;
+  onClose: () => void;
+  onSuccess: () => void;
+};
+
+function RemoveMentorDialog(props: RemoveMentorDialogProps) {
+  const { mentor, onClose, onSuccess } = props;
+  const { showAlert } = useGlobalAlert();
+  const mutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch(`/api/admin/mentors/inactive`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: mentor.email }),
+      });
+      if (!res.ok) throw new Error("Failed to set mentor inactive");
+      return res.json();
+    },
+    onSuccess,
+    onError: () => showAlert("Failed to set mentor inactive."),
+  });
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+      <div className="bg-white rounded-2xl p-8 shadow-xl w-full max-w-sm relative">
+        <button
+          className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
+          onClick={onClose}
+        >
+          &times;
+        </button>
+        <div className="text-center">
+          <div className="mb-4 text-3xl">
+            <AlertTriangle className="w-8 h-8 text-yellow-500" />
+          </div>
+          <h3 className="text-xl font-bold mb-2">
+            Are you sure you want to delete this mentor?
+          </h3>
+          <p className="text-gray-600 mb-6">
+            This will set their status to inactive and they will not be able to login anymore.
+          </p>
+          <div className="flex justify-center gap-4">
+            <Button
+              className="bg-red-500 hover:bg-red-600 text-white"
+              disabled={mutation.isPending}
+              onClick={() => mutation.mutate()}
+            >
+              Yes
+            </Button>
+            <Button
+              variant="outline"
+              onClick={onClose}
+              disabled={mutation.isPending}
+            >
+              No
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const ViewMentors = () => {
   const { showAlert } = useGlobalAlert();
-  const [searchTerm, setSearchTerm] = useState("");
+  // (Removed duplicate state declarations)
+  // Pagination/filter/search state
+  const [page, setPage] = useState(1);
+  const limit = 10;
   const [statusFilter, setStatusFilter] = useState("Active");
-  const [mentors, setMentors] = useState<Mentor[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
   const [selectedMentor, setSelectedMentor] = useState<Mentor | null>(null);
   const [showProfile, setShowProfile] = useState(false);
   const [showRemove, setShowRemove] = useState(false);
   const [removingMentor, setRemovingMentor] = useState<Mentor | null>(null);
-  const [removing, setRemoving] = useState(false);
 
   const statusOptions = ["Active", "Inactive", "Rejected"];
 
-  useEffect(() => {
-    setLoading(true);
-    let url = `/api/admin/mentors?status=${encodeURIComponent(
-      statusFilter.toLowerCase()
-    )}`;
-    fetch(url)
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch mentors");
-        return res.json();
-      })
-      .then((data) => {
-        setMentors(data);
-        setError(null);
-      })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, [statusFilter]);
+  // React Query for mentors
+  type MentorsResponse = { mentors: Mentor[]; totalPages: number };
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery<MentorsResponse, Error>({
+    queryKey: ["admin-mentors", statusFilter, page, limit, searchTerm],
+    queryFn: async () => {
+      let url = `/api/admin/mentors?status=${encodeURIComponent(statusFilter.toLowerCase())}&page=${page}&limit=${limit}`;
+      if (searchTerm.trim()) {
+        url += `&search=${encodeURIComponent(searchTerm.trim())}`;
+      }
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Failed to fetch mentors");
+      return res.json();
+    },
+  });
+  const mentors = data?.mentors || [];
+  const totalPages = data?.totalPages || 1;
 
   // Remove approval pending mentors from client-side filtering as well (for safety)
   // Only filter by search term, backend already filters by status
   const filteredMentors = mentors.filter((mentor) => {
-    // Exclude mentors with status 'pending' or 'approval pending'
     const status = mentor.status?.toLowerCase();
     if (status === "pending" || status === "approval pending") return false;
-    const search = searchTerm.toLowerCase();
-    const name = (mentor.fullName || mentor.name || "").toLowerCase();
-    const company = (mentor.company || "").toLowerCase();
-    const jobTitle = (mentor.jobTitle || mentor.position || "").toLowerCase();
-    const expertise = Array.isArray(mentor.expertise)
-      ? mentor.expertise.join(", ").toLowerCase()
-      : ((mentor.expertise as string) || "").toLowerCase();
-    return (
-      name.includes(search) ||
-      company.includes(search) ||
-      jobTitle.includes(search) ||
-      expertise.includes(search)
-    );
+    return true;
   });
 
   const getStatusColor = (status: string) => {
@@ -90,12 +147,8 @@ const ViewMentors = () => {
 
   // Dynamic statistics
   const totalMentors = mentors.length;
-  const activeCount = mentors.filter(
-    (m) => m.status?.toLowerCase() === "active"
-  ).length;
-  const inactiveCount = mentors.filter(
-    (m) => m.status?.toLowerCase() === "inactive"
-  ).length;
+  const activeCount = mentors.filter((m) => m.status?.toLowerCase() === "active").length;
+  const inactiveCount = mentors.filter((m) => m.status?.toLowerCase() === "inactive").length;
 
   return (
     <div className="space-y-8">
@@ -135,14 +188,12 @@ const ViewMentors = () => {
 
       {/* Mentors Grid */}
       <div className="grid md:grid-cols-3 gap-6">
-        {loading ? (
+        {isLoading ? (
           <div className="col-span-3 text-center text-gray-500">Loading...</div>
-        ) : error ? (
-          <div className="col-span-3 text-center text-red-500">{error}</div>
+        ) : isError ? (
+          <div className="col-span-3 text-center text-red-500">{(error as Error).message}</div>
         ) : filteredMentors.length === 0 ? (
-          <div className="col-span-3 text-center text-gray-500">
-            No mentors found.
-          </div>
+          <div className="col-span-3 text-center text-gray-500">No mentors found.</div>
         ) : (
           filteredMentors.map((mentor) => (
             <div
@@ -329,86 +380,62 @@ const ViewMentors = () => {
 
       {/* Remove Popup */}
       {showRemove && removingMentor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-          <div className="bg-white rounded-2xl p-8 shadow-xl w-full max-w-sm relative">
-            <button
-              className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
-              onClick={() => setShowRemove(false)}
-            >
-              &times;
-            </button>
-            <div className="text-center">
-              <div className="mb-4 text-3xl">
-                <AlertTriangle className="w-8 h-8 text-yellow-500" />
-              </div>
-              <h3 className="text-xl font-bold mb-2">
-                Are you sure you want to delete this mentor?
-              </h3>
-              <p className="text-gray-600 mb-6">
-                This will set their status to inactive and they will not be able
-                to login anymore.
-              </p>
-              <div className="flex justify-center gap-4">
-                <Button
-                  className="bg-red-500 hover:bg-red-600 text-white"
-                  disabled={removing}
-                  onClick={async () => {
-                    setRemoving(true);
-                    try {
-                      await fetch(`/api/admin/mentors/inactive`, {
-                        method: "PATCH",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ email: removingMentor.email }),
-                      });
-                      setMentors((prev) =>
-                        prev.map((m) =>
-                          m.email === removingMentor.email
-                            ? { ...m, status: "inactive" }
-                            : m
-                        )
-                      );
-                      setShowRemove(false);
-                    } catch {
-                      showAlert("Failed to set mentor inactive.");
-                    } finally {
-                      setRemoving(false);
-                    }
-                  }}
-                >
-                  Yes
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => setShowRemove(false)}
-                  disabled={removing}
-                >
-                  No
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <RemoveMentorDialog
+          mentor={removingMentor}
+          onClose={() => setShowRemove(false)}
+          onSuccess={() => {
+            setShowRemove(false);
+            refetch();
+          }}
+        />
       )}
 
-      {/* Summary Stats (dynamic) */}
-      <div className="grid md:grid-cols-3 gap-6 mt-12">
-        <div className="bg-white p-6 rounded-2xl shadow-lg text-center">
-          <div className="text-3xl font-bold text-s2p-primary mb-2">
-            {totalMentors}
-          </div>
-          <div className="text-gray-600">Total Mentors</div>
+// RemoveMentorDialog component
+
+      {/* Pagination Controls (ExploreEvents style with numbered buttons) */}
+      <div className="flex justify-center items-center gap-2 mt-8">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setPage((p) => Math.max(1, p - 1))}
+          disabled={page === 1}
+        >
+          Prev
+        </Button>
+        {Array.from({ length: totalPages }, (_, i) => (
+          <Button
+            key={i}
+            variant={page === i + 1 ? "default" : "outline"}
+            size="sm"
+            onClick={() => setPage(i + 1)}
+            className={page === i + 1 ? "font-bold" : ""}
+          >
+            {i + 1}
+          </Button>
+        ))}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          disabled={page === totalPages}
+        >
+          Next
+        </Button>
+      </div>
+
+      {/* Statistics */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
+        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
+          <div className="text-3xl font-bold text-s2p-primary">{totalMentors}</div>
+          <div className="text-lg font-semibold text-gray-700 mt-2">Total Mentors</div>
         </div>
-        <div className="bg-white p-6 rounded-2xl shadow-lg text-center">
-          <div className="text-3xl font-bold text-green-600 mb-2">
-            {activeCount}
-          </div>
-          <div className="text-gray-600">Active</div>
+        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
+          <div className="text-3xl font-bold text-green-600">{activeCount}</div>
+          <div className="text-lg font-semibold text-gray-700 mt-2">Active</div>
         </div>
-        <div className="bg-white p-6 rounded-2xl shadow-lg text-center">
-          <div className="text-3xl font-bold text-yellow-600 mb-2">
-            {inactiveCount}
-          </div>
-          <div className="text-gray-600">Inactive</div>
+        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
+          <div className="text-3xl font-bold text-yellow-600">{inactiveCount}</div>
+          <div className="text-lg font-semibold text-gray-700 mt-2">Inactive</div>
         </div>
       </div>
     </div>

@@ -36,6 +36,8 @@ router.get('/event-requests', async (req, res) => {
         title: ev.eventTitle,
         type: ev.eventType,
         startDate: ev.startDate,
+        startTime: ev.startTime,
+        endTime: ev.endTime,
         duration: ev.duration,
         maxParticipants: ev.maxParticipants,
         description: ev.description,

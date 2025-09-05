@@ -6,16 +6,53 @@ const User = require('../../models/User');
 // Get all students with status (including graduated)
 router.get('/', async (req, res) => {
   try {
-    const students = await Student.find();
+    const { status, search, page = 1, limit = 10 } = req.query;
+    const skip = (parseInt(page) - 1) * parseInt(limit);
+    // Build MongoDB query
+    const query = {};
+    if (search && search.trim()) {
+      const s = search.trim();
+      query.$or = [
+        { fullName: { $regex: s, $options: "i" } },
+        { university: { $regex: s, $options: "i" } },
+        { field: { $regex: s, $options: "i" } },
+      ];
+    }
+    // Get all users with role student
     const users = await User.find({ role: 'student' });
     const userStatusMap = Object.fromEntries(users.map(u => [u.email, u.status]));
+    // Apply status filter in query if not 'all'
+    if (status && status.toLowerCase() !== 'all') {
+      // Find all emails with matching status
+      let statusEmails = Object.entries(userStatusMap)
+        .filter(([email, s]) => {
+          if (status.toLowerCase() === 'graduated') return false; // handled after
+          return s && s.toLowerCase() === status.toLowerCase();
+        })
+        .map(([email]) => email);
+      if (statusEmails.length > 0) {
+        query.email = { $in: statusEmails };
+      } else {
+        query.email = { $in: [] };
+      }
+    }
+    let students = await Student.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(parseInt(limit));
     const now = new Date();
-    const result = students.map(s => {
-      let status = userStatusMap[s.email] || 'inactive';
-      if (s.graduationYear && s.graduationYear < now.getFullYear()) status = 'graduated';
-      return { ...s.toObject(), status };
+    let result = students.map(s => {
+      let statusVal = userStatusMap[s.email] || 'inactive';
+      if (s.graduationYear && s.graduationYear < now.getFullYear()) statusVal = 'graduated';
+      return { ...s.toObject(), status: statusVal };
     });
-    res.json(result);
+    // Graduation filter (handled after merging)
+    if (status && status.toLowerCase() === 'graduated') {
+      result = result.filter(s => s.status === 'graduated');
+    }
+    const total = await Student.countDocuments(query);
+    const totalPages = Math.ceil(total / parseInt(limit)) || 1;
+    res.json({ students: result, totalPages });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

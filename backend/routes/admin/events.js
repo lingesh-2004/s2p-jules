@@ -13,6 +13,7 @@ router.post("/", async (req, res) => {
       hostMentor: req.body.hostMentor,
       startDate,
       startTime: req.body.startTime,
+      endTime: req.body.endTime,
       duration: req.body.duration,
       maxParticipants: req.body.maxParticipants,
       description: req.body.description,
@@ -38,8 +39,25 @@ router.post("/", async (req, res) => {
 // Get all events
 router.get("/", async (req, res) => {
   try {
-    const events = await Event.find().sort({ createdAt: -1 });
-    res.json(events);
+    // Pagination params
+    const page = parseInt(req.query.page, 10) || 1;
+    const limit = parseInt(req.query.limit, 10) || 10;
+    const skip = (page - 1) * limit;
+
+    // Get total count for pagination
+    const total = await Event.countDocuments();
+    const events = await Event.find()
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit);
+
+    res.json({
+      events,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit)
+    });
   } catch (err) {
     res
       .status(500)

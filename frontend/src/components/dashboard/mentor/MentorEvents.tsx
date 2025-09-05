@@ -1,7 +1,8 @@
 import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 
 import { useUser } from "@/context/UserContext";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import MentorEventEditModal from "./MentorEventEditModal";
 
@@ -37,53 +38,108 @@ const ConfirmModal = ({
 };
 
 const MentorEvents = () => {
+  // Helper to format legacy duration object
+  const formatLegacyDuration = (duration) => {
+    if (!duration || typeof duration !== 'object') return null;
+    const parts = [];
+    if (duration.months) parts.push(`${duration.months} month${duration.months > 1 ? 's' : ''}`);
+    if (duration.weeks) parts.push(`${duration.weeks} week${duration.weeks > 1 ? 's' : ''}`);
+    if (duration.days) parts.push(`${duration.days} day${duration.days > 1 ? 's' : ''}`);
+    if (duration.hours) parts.push(`${duration.hours} hour${duration.hours > 1 ? 's' : ''}`);
+    if (duration.minutes) parts.push(`${duration.minutes} min${duration.minutes > 1 ? 's' : ''}`);
+    return parts.length ? parts.join(', ') : null;
+  };
+
+  // Helper to format duration from start/end time
+  const formatTimeDuration = (startTime, endTime) => {
+    if (!startTime || !endTime) return null;
+    const [startH, startM] = startTime.split(':').map(Number);
+    const [endH, endM] = endTime.split(':').map(Number);
+    if (isNaN(startH) || isNaN(startM) || isNaN(endH) || isNaN(endM)) return null;
+    let start = startH * 60 + startM;
+    let end = endH * 60 + endM;
+    if (end < start) end += 24 * 60;
+    const diff = end - start;
+    const hours = Math.floor(diff / 60);
+    const minutes = diff % 60;
+    const parts = [];
+    if (hours) parts.push(`${hours} hour${hours > 1 ? 's' : ''}`);
+    if (minutes) parts.push(`${minutes} min${minutes > 1 ? 's' : ''}`);
+    return parts.length ? parts.join(', ') : null;
+  };
+
+  // Unified duration display
+  const getEventDuration = (event) => {
+    const legacy = formatLegacyDuration(event.duration);
+    if (legacy) return legacy;
+    if (typeof event.duration === 'number' && !isNaN(event.duration)) {
+      const hours = Math.floor(event.duration / 60);
+      const minutes = event.duration % 60;
+      const parts = [];
+      if (hours) parts.push(`${hours} hour${hours > 1 ? 's' : ''}`);
+      if (minutes) parts.push(`${minutes} min${minutes > 1 ? 's' : ''}`);
+      return parts.length ? parts.join(', ') : null;
+    }
+    if (typeof event.duration === 'string' && event.duration.trim() !== '') {
+      const num = Number(event.duration);
+      if (!isNaN(num)) {
+        const hours = Math.floor(num / 60);
+        const minutes = num % 60;
+        const parts = [];
+        if (hours) parts.push(`${hours} hour${hours > 1 ? 's' : ''}`);
+        if (minutes) parts.push(`${minutes} min${minutes > 1 ? 's' : ''}`);
+        return parts.length ? parts.join(', ') : null;
+      }
+    }
+    const timeBased = formatTimeDuration(event.startTime, event.endTime);
+    return timeBased || '-';
+  };
   const { showAlert } = useGlobalAlert();
   const { user } = useUser();
-  const [activeEvents, setActiveEvents] = useState([]);
-  const [pendingEvents, setPendingEvents] = useState([]);
-  const [pastEvents, setPastEvents] = useState([]);
-  const [allMentorEvents, setAllMentorEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
-  const [rejectedEvents, setRejectedEvents] = useState([]);
-  const [cancelledEvents, setCancelledEvents] = useState([]);
 
-  useEffect(() => {
-    if (!user?.email) return;
-    setLoading(true);
-    fetch(`/api/mentors/by-email/${user.email}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then(async (mentor) => {
-        if (!mentor || !mentor.myevents) {
-          setActiveEvents([]);
-          setPendingEvents([]);
-          setPastEvents([]);
-          setAllMentorEvents([]);
-          setRejectedEvents([]);
-          setCancelledEvents([]);
-          return;
-        }
-        const eventRes = await fetch(`/api/admin/events`);
-        const allEvents = eventRes.ok ? await eventRes.json() : [];
-        const mentorEvents = allEvents.filter((ev) =>
-          mentor.myevents.includes(ev._id)
-        );
-        setAllMentorEvents(mentorEvents);
-        setActiveEvents(mentorEvents.filter((ev) => ev.status === "active"));
-        setPendingEvents(
-          mentorEvents.filter((ev) => ev.status === "pending approval")
-        );
-        setPastEvents(mentorEvents.filter((ev) => ev.status === "completed"));
-        setRejectedEvents(
-          mentorEvents.filter((ev) => ev.status === "rejected")
-        );
-        setCancelledEvents(
-          mentorEvents.filter((ev) => ev.status === "cancelled")
-        );
-      })
-      .finally(() => setLoading(false));
-  }, [user]);
+  // Fetch all mentor events using React Query
+  const {
+    data: allMentorEvents = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<any[]>({
+    queryKey: ["mentor-events", user?.email],
+    queryFn: async () => {
+      if (!user?.email) return [];
+      // 1. Get mentor by email to get myevents (array of event IDs)
+      const mentorRes = await fetch(`/api/mentors/by-email/${user.email}`);
+      if (!mentorRes.ok) return [];
+      const mentor = await mentorRes.json();
+      if (!mentor.myevents || mentor.myevents.length === 0) {
+        return [];
+      }
+      // 2. Fetch all events
+      const eventRes = await fetch(`/api/admin/events`);
+      let allEvents = eventRes.ok ? await eventRes.json() : [];
+      if (allEvents && Array.isArray(allEvents.events)) {
+        allEvents = allEvents.events;
+      }
+      // 3. Filter mentor's events
+      const mentorEvents = Array.isArray(allEvents)
+        ? allEvents.filter((ev) => mentor.myevents.includes(ev._id))
+        : [];
+      return mentorEvents;
+    },
+    enabled: !!user?.email,
+    refetchOnWindowFocus: false,
+  });
+
+  // Categorize events
+  const activeEvents = allMentorEvents.filter((ev) => ev.status === "active");
+  const pendingEvents = allMentorEvents.filter((ev) => ev.status === "pending approval");
+  const pastEvents = allMentorEvents.filter((ev) => ev.status === "completed");
+  const rejectedEvents = allMentorEvents.filter((ev) => ev.status === "rejected");
+  const cancelledEvents = allMentorEvents.filter((ev) => ev.status === "cancelled");
+
+  // ...existing code...
 
   // Calculate statistics
   const totalEvents = allMentorEvents.length;
@@ -181,12 +237,7 @@ const MentorEvents = () => {
           }));
           return;
         }
-        setRejectedEvents((prev) =>
-          prev.filter((ev) => ev._id !== confirmModal.event._id)
-        );
-        setAllMentorEvents((prev) =>
-          prev.filter((ev) => ev._id !== confirmModal.event._id)
-        );
+  await refetch();
         setConfirmModal({ open: false, type: null, event: null, error: "" });
       } catch {
         showAlert("Failed to delete event. Please try again.");
@@ -205,13 +256,7 @@ const MentorEvents = () => {
           }));
           return;
         }
-        setActiveEvents((prev) =>
-          prev.filter((ev) => ev._id !== confirmModal.event._id)
-        );
-        setPastEvents((prev) => [
-          ...prev,
-          { ...confirmModal.event, status: "completed" },
-        ]);
+  await refetch();
         setConfirmModal({ open: false, type: null, event: null, error: "" });
       } catch {
         showAlert("Failed to mark event as completed.");
@@ -230,13 +275,7 @@ const MentorEvents = () => {
           }));
           return;
         }
-        setActiveEvents((prev) =>
-          prev.filter((ev) => ev._id !== confirmModal.event._id)
-        );
-        setCancelledEvents((prev) => [
-          ...prev,
-          { ...confirmModal.event, status: "cancelled" },
-        ]);
+  await refetch();
         setConfirmModal({ open: false, type: null, event: null, error: "" });
       } catch {
         showAlert("Failed to cancel event.");
@@ -255,13 +294,7 @@ const MentorEvents = () => {
           }));
           return;
         }
-        setCancelledEvents((prev) =>
-          prev.filter((ev) => ev._id !== confirmModal.event._id)
-        );
-        setActiveEvents((prev) => [
-          ...prev,
-          { ...confirmModal.event, status: "active" },
-        ]);
+  await refetch();
         setConfirmModal({ open: false, type: null, event: null, error: "" });
       } catch {
         showAlert("Failed to reactivate event.");
@@ -306,9 +339,13 @@ const MentorEvents = () => {
         <h3 className="text-2xl font-bold text-s2p-dark-plum mb-6">
           Active Events
         </h3>
-        {loading ? (
+        {isLoading ? (
           <div className="text-center text-lg text-gray-500">
             Loading events...
+          </div>
+        ) : isError ? (
+          <div className="text-center text-lg text-red-500">
+            Failed to load events.
           </div>
         ) : activeEvents.length === 0 ? (
           <div className="text-center text-lg text-gray-500">
@@ -346,14 +383,14 @@ const MentorEvents = () => {
                   </div>
                   <div>
                     <span className="text-gray-600 text-sm">Time:</span>
-                    <div className="font-medium">{event.startTime}</div>
+                    <div className="font-medium">
+                      {event.startTime || "-"} - {event.endTime || "-"}
+                    </div>
                   </div>
                   <div>
                     <span className="text-gray-600 text-sm">Duration:</span>
                     <div className="font-medium">
-                      {event.duration
-                        ? `${(event.duration / 60).toFixed(2)} hr`
-                        : "-"}
+                      {getEventDuration(event)}
                     </div>
                   </div>
                   <div>
@@ -509,24 +546,7 @@ const MentorEvents = () => {
                 return;
               }
               // Refetch all events to ensure UI is in sync with backend
-              const eventRes = await fetch(`/api/admin/events`);
-              const allEvents = eventRes.ok ? await eventRes.json() : [];
-              const mentorEvents = allEvents.filter(
-                (ev) => user && ev.hostMentor === user.name
-              );
-              setAllMentorEvents(mentorEvents);
-              setActiveEvents(
-                mentorEvents.filter((ev) => ev.status === "active")
-              );
-              setPendingEvents(
-                mentorEvents.filter((ev) => ev.status === "pending approval")
-              );
-              setPastEvents(
-                mentorEvents.filter((ev) => ev.status === "completed")
-              );
-              setRejectedEvents(
-                mentorEvents.filter((ev) => ev.status === "rejected")
-              );
+              refetch();
             } catch (err) {
               showAlert("Failed to update event. Please try again.");
             } finally {
@@ -540,9 +560,13 @@ const MentorEvents = () => {
         <h3 className="text-2xl font-bold text-s2p-dark-plum mb-6">
           Pending Events
         </h3>
-        {loading ? (
+        {isLoading ? (
           <div className="text-center text-lg text-gray-500">
             Loading events...
+          </div>
+        ) : isError ? (
+          <div className="text-center text-lg text-red-500">
+            Failed to load events.
           </div>
         ) : pendingEvents.length === 0 ? (
           <div className="text-center text-lg text-gray-500">
@@ -580,13 +604,15 @@ const MentorEvents = () => {
                   </div>
                   <div>
                     <span className="text-gray-600 text-sm">Time:</span>
-                    <div className="font-medium">{event.startTime}</div>
+                    <div className="font-medium">
+                      {event.startTime || "-"} - {event.endTime || "-"}
+                    </div>
                   </div>
                   <div>
                     <span className="text-gray-600 text-sm">Duration:</span>
                     <div className="font-medium">
-                      {event.duration
-                        ? `${(event.duration / 60).toFixed(2)} hr`
+                      {event.duration !== undefined && event.duration !== null
+                        ? `${Math.floor(event.duration / 60)}h ${event.duration % 60}m`
                         : "-"}
                     </div>
                   </div>
@@ -687,9 +713,13 @@ const MentorEvents = () => {
         <h3 className="text-2xl font-bold text-s2p-dark-plum mb-6">
           Past Events
         </h3>
-        {loading ? (
+        {isLoading ? (
           <div className="text-center text-lg text-gray-500">
             Loading events...
+          </div>
+        ) : isError ? (
+          <div className="text-center text-lg text-red-500">
+            Failed to load events.
           </div>
         ) : pastEvents.length === 0 ? (
           <div className="text-center text-lg text-gray-500">
@@ -756,9 +786,13 @@ const MentorEvents = () => {
         <h3 className="text-2xl font-bold text-red-700 mb-6">
           Inactive Events
         </h3>
-        {loading ? (
+        {isLoading ? (
           <div className="text-center text-lg text-gray-500">
             Loading events...
+          </div>
+        ) : isError ? (
+          <div className="text-center text-lg text-red-500">
+            Failed to load events.
           </div>
         ) : rejectedEvents.length + cancelledEvents.length === 0 ? (
           <div className="text-center text-lg text-gray-500">
@@ -802,13 +836,15 @@ const MentorEvents = () => {
                   </div>
                   <div>
                     <span className="text-gray-600 text-sm">Time:</span>
-                    <div className="font-medium">{event.startTime}</div>
+                    <div className="font-medium">
+                      {event.startTime || "-"} - {event.endTime || "-"}
+                    </div>
                   </div>
                   <div>
                     <span className="text-gray-600 text-sm">Duration:</span>
                     <div className="font-medium">
-                      {event.duration
-                        ? `${(event.duration / 60).toFixed(2)} hr`
+                      {event.duration !== undefined && event.duration !== null
+                        ? `${Math.floor(event.duration / 60)}h ${event.duration % 60}m`
                         : "-"}
                     </div>
                   </div>
@@ -915,13 +951,7 @@ const MentorEvents = () => {
                               showAlert("Failed to resubmit event.");
                               return;
                             }
-                            setRejectedEvents((prev) =>
-                              prev.filter((ev) => ev._id !== event._id)
-                            );
-                            setPendingEvents((prev) => [
-                              ...prev,
-                              { ...event, status: "pending approval" },
-                            ]);
+                            await refetch();
                           } catch {
                             showAlert("Failed to resubmit event.");
                           }

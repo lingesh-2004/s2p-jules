@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   UserCheck,
   UserX,
@@ -51,25 +52,34 @@ const getNotificationBg = (type: string) => {
 
 const MentorNotifications = () => {
   const { user } = useUser();
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [loading, setLoading] = useState(true);
-  // Remove modal state, use navigation instead
   const [successMessage, setSuccessMessage] = useState("");
+  const [page, setPage] = useState(1);
+  const limit = 10; // Set a limit for notifications per page
 
-  useEffect(() => {
-    if (!user?.email) return;
-    setLoading(true);
-    fetch(`/api/notifications/to/${user.email}`)
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) =>
-        setNotifications(data.filter((n: Notification) => !n.response))
-      )
-      .finally(() => setLoading(false));
-    // Mark all notifications as read when opening the page
-    fetch(`/api/notifications/mark-read/${user.email}`, {
-      method: "PATCH",
-    });
-  }, [user?.email]);
+  // React Query for notifications
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<{ notifications: Notification[]; totalPages: number } | undefined>({
+    queryKey: ["mentor-notifications", user?.email, page, limit],
+    queryFn: async () => {
+      if (!user?.email) return { notifications: [], totalPages: 1 };
+      const res = await fetch(`/api/notifications/to/${user.email}?page=${page}&limit=${limit}`);
+      if (!res.ok) return { notifications: [], totalPages: 1 };
+      const data = await res.json();
+      // Mark all notifications as read when opening the page
+      fetch(`/api/notifications/mark-read/${user.email}`, { method: "PATCH" });
+      return data;
+    },
+    enabled: !!user?.email,
+    refetchOnWindowFocus: false,
+  });
+
+  const notifications = (data?.notifications || []).filter((n) => !n.response);
+  const totalPages = data?.totalPages || 1;
+
 
   const handleAccept = async (id: string, studentEmail: string) => {
     // Mark mentor's notification as responded (do not change type)
@@ -78,7 +88,7 @@ const MentorNotifications = () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ response: true }),
     });
-    setNotifications((prev) => prev.filter((n) => n._id !== id));
+    await refetch();
 
     // Create a new notification for the student
     await fetch(`/api/notifications`, {
@@ -106,6 +116,7 @@ const MentorNotifications = () => {
 
     setSuccessMessage("You have a new student!");
     setTimeout(() => setSuccessMessage(""), 3000);
+    await refetch();
   };
 
   const handleRefuse = async (id: string, studentEmail: string) => {
@@ -115,7 +126,7 @@ const MentorNotifications = () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ response: true }),
     });
-    setNotifications((prev) => prev.filter((n) => n._id !== id));
+    await refetch();
 
     // Create a new notification for the student (mentor request refused)
     await fetch(`/api/notifications`, {
@@ -133,6 +144,7 @@ const MentorNotifications = () => {
         },
       }),
     });
+    await refetch();
   };
 
   // Use React Router navigation
@@ -149,8 +161,10 @@ const MentorNotifications = () => {
         <h2 className="text-3xl font-bold text-s2p-dark-plum">Notifications</h2>
       </div>
       <div className="space-y-4">
-        {loading ? (
+        {isLoading ? (
           <div>Loading notifications...</div>
+        ) : isError ? (
+          <div className="text-red-500">Failed to load notifications.</div>
         ) : notifications.length === 0 ? (
           <div className="text-gray-500">No notifications.</div>
         ) : (
@@ -422,6 +436,33 @@ const MentorNotifications = () => {
             );
           })
         )}
+      </div>
+      {/* Pagination Controls (ExploreEvents style with numbered buttons) */}
+      <div className="flex justify-center items-center gap-2 mt-8">
+        <button
+          className="border rounded px-3 py-1 text-sm"
+          onClick={() => setPage((p) => Math.max(1, p - 1))}
+          disabled={page === 1}
+        >
+          Prev
+        </button>
+        {Array.from({ length: totalPages }, (_, i) => (
+          <button
+            key={i}
+            className={`border rounded px-3 py-1 text-sm ${page === i + 1 ? "bg-s2p-primary text-white font-bold" : "bg-white"}`}
+            onClick={() => setPage(i + 1)}
+            disabled={page === i + 1}
+          >
+            {i + 1}
+          </button>
+        ))}
+        <button
+          className="border rounded px-3 py-1 text-sm"
+          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          disabled={page === totalPages}
+        >
+          Next
+        </button>
       </div>
       {/* Modal removed; profile now opens in a new page via route navigation */}
       {successMessage && (

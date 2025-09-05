@@ -1,47 +1,51 @@
 import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
+import { useQuery } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { UserContext } from "@/context/UserContext";
 
 const MyEvents = () => {
   const { showAlert } = useGlobalAlert();
   const { user } = useContext(UserContext);
-  const [registeredEvents, setRegisteredEvents] = useState([]);
-  const [pastEvents, setPastEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [registeredEvents, setRegisteredEvents] = useState([]); // for local UI updates only
+  const [pastEvents, setPastEvents] = useState([]); // for local UI updates only
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
   const [detailsModalEvent, setDetailsModalEvent] = useState(null);
 
-  useEffect(() => {
-    if (!user?.email) return;
-    setLoading(true);
-    fetch(`/api/students/by-email/${user.email}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then(async (student) => {
-        if (!student || !student.registeredevents) {
-          setRegisteredEvents([]);
-          setPastEvents([]);
-          return;
-        }
-        // Fetch event details for registered events
-        const eventRes = await fetch(`/api/admin/events`);
-        const allEvents = eventRes.ok ? await eventRes.json() : [];
-        const upcoming = allEvents.filter(
-          (ev) =>
-            student.registeredevents.includes(ev._id) &&
-            ev.status !== "completed" &&
-            ev.status !== "cancelled"
-        );
-        const past = allEvents.filter(
-          (ev) =>
-            student.registeredevents.includes(ev._id) &&
-            ev.status === "completed"
-        );
-        setRegisteredEvents(upcoming);
-        setPastEvents(past);
-      })
-      .finally(() => setLoading(false));
-  }, [user]);
+  // React Query for student and events
+  const {
+    data: eventsData,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["myEvents", user?.email],
+    queryFn: async () => {
+      if (!user?.email) return { registeredEvents: [], pastEvents: [] };
+      const studentRes = await fetch(`/api/students/by-email/${user.email}`);
+      const student = studentRes.ok ? await studentRes.json() : null;
+      if (!student || !student.registeredevents) return { registeredEvents: [], pastEvents: [] };
+      const eventRes = await fetch(`/api/admin/events`);
+      const allEventsObj = eventRes.ok ? await eventRes.json() : { events: [] };
+      const allEvents = Array.isArray(allEventsObj.events) ? allEventsObj.events : allEventsObj;
+      const registeredEvents = allEvents.filter(
+        (ev) =>
+          student.registeredevents.includes(ev._id) &&
+          ev.status !== "completed" &&
+          ev.status !== "cancelled"
+      );
+      const pastEvents = allEvents.filter(
+        (ev) =>
+          student.registeredevents.includes(ev._id) &&
+          ev.status === "completed"
+      );
+      return { registeredEvents, pastEvents };
+    },
+    enabled: !!user?.email,
+  });
+
+  const registeredEventsList = registeredEvents.length > 0 ? registeredEvents : (eventsData?.registeredEvents || []);
+  const pastEventsList = pastEvents.length > 0 ? pastEvents : (eventsData?.pastEvents || []);
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto">
@@ -52,17 +56,21 @@ const MyEvents = () => {
         <h3 className="text-2xl font-bold text-s2p-dark-plum mb-6">
           Upcoming Events
         </h3>
-        {loading ? (
+        {isLoading ? (
           <div className="text-center text-lg text-gray-500">
             Loading events...
           </div>
-        ) : registeredEvents.length === 0 ? (
+        ) : isError ? (
+          <div className="text-center text-lg text-red-500">
+            Error loading events.
+          </div>
+        ) : registeredEventsList.length === 0 ? (
           <div className="text-center text-lg text-gray-500">
             No upcoming events.
           </div>
         ) : (
           <div className="space-y-4">
-            {registeredEvents.map((event) => (
+            {registeredEventsList.map((event) => (
               <div
                 key={event._id}
                 className="border border-s2p-lavender/30 rounded-xl p-6 transition-shadow hover:shadow-xl hover:border-s2p-primary/60 bg-white"
@@ -181,17 +189,21 @@ const MyEvents = () => {
         <h3 className="text-2xl font-bold text-s2p-dark-plum mb-6">
           Past Events
         </h3>
-        {loading ? (
+        {isLoading ? (
           <div className="text-center text-lg text-gray-500">
             Loading events...
           </div>
-        ) : pastEvents.length === 0 ? (
+        ) : isError ? (
+          <div className="text-center text-lg text-red-500">
+            Error loading events.
+          </div>
+        ) : pastEventsList.length === 0 ? (
           <div className="text-center text-lg text-gray-500">
             No past events.
           </div>
         ) : (
           <div className="space-y-4">
-            {pastEvents.map((event) => (
+            {pastEventsList.map((event) => (
               <div
                 key={event._id}
                 className="border border-gray-200 rounded-xl p-6 transition-shadow hover:shadow-xl hover:border-s2p-primary/60 bg-white"
