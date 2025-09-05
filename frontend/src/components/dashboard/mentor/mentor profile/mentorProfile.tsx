@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { UserContext } from "@/context/UserContext";
 import MentorProfileHeader from "./MentorProfileHeader";
@@ -53,8 +53,8 @@ const MentorProfile: React.FC = () => {
       name: data.fullName || "",
       email: data.email || "",
       phone: data.phone || "",
-      designation: data.jobTitle || "",
-      institution: data.company || "",
+      designation: data.designation || "",
+      institution: data.institution || "",
       yearsOfExperience: Number(data.yearsOfExperience) || 0,
       bio: data.about || data.bio || "",
       expertise: Array.isArray(data.expertise)
@@ -143,20 +143,7 @@ const MentorProfile: React.FC = () => {
     certificates.length > 0
   );
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        Loading...
-      </div>
-    );
-  }
-  if (isError || !data) {
-    return (
-      <div className="min-h-screen flex items-center justify-center text-red-500">
-        Failed to load mentor profile.
-      </div>
-    );
-  }
+  // Loading and error UI can be handled with local state if needed
 
   return (
     <div className="min-h-screen bg-background">
@@ -166,7 +153,7 @@ const MentorProfile: React.FC = () => {
           <div className="lg:col-span-3 space-y-8">
             <MentorProfileHeader
               mentorData={mentorData}
-              onUpdateMentor={() => refetch()}
+              onUpdateMentor={fetchMentorData}
             />
             <ProfessionalExperience
               experienceData={experienceData}
@@ -180,7 +167,7 @@ const MentorProfile: React.FC = () => {
                     body: JSON.stringify({ professionalExperience: newExp }),
                   }
                 );
-                refetch();
+                fetchMentorData();
               }}
             />
             <EducationCertificatesSection
@@ -196,7 +183,7 @@ const MentorProfile: React.FC = () => {
                     body: JSON.stringify({ education: newEdu }),
                   }
                 );
-                refetch();
+                fetchMentorData();
               }}
               onUpdateCertificates={() => {}}
             />
@@ -238,7 +225,7 @@ const MentorProfile: React.FC = () => {
                     }),
                   }
                 );
-                refetch();
+                fetchMentorData();
               }}
             />
             <MentorHighlightsSection
@@ -289,7 +276,7 @@ const MentorProfile: React.FC = () => {
                     }),
                   }
                 );
-                refetch();
+                fetchMentorData();
               }}
             />
           </div>

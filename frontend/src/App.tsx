@@ -113,13 +113,7 @@ function MentorProfileViewOnlyRoute() {
     );
 
   return (
-    <MentorProfileViewOnly
-      mentorData={mentorData}
-      experienceData={experienceData}
-      educationData={educationData}
-      certificates={certificates}
-      highlights={highlights}
-    />
+    <MentorProfileViewOnly mentorId={email || ""} />
   );
 }
 import Header from "@/components/sections/Header";

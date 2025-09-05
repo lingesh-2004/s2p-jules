@@ -39,9 +39,7 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
         fullName: editData.name,
         email: editData.email,
         phone: editData.phone,
-        jobTitle: editData.designation,
         designation: editData.designation,
-        company: editData.institution,
         institution: editData.institution,
         yearsOfExperience: editData.yearsOfExperience,
         bio: editData.bio,
@@ -58,6 +56,7 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
         bannerImage: editData.bannerImage,
         professionalExperience: editData.professionalExperience,
       };
+      console.log("[MentorProfileHeader] PUT payload:", backendData);
       await fetch(
         `/api/mentors/by-email/${encodeURIComponent(editData.email)}`,
         {
@@ -72,12 +71,13 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
       );
       if (res.ok) {
         const latest = await res.json();
+        console.log("[MentorProfileHeader] PUT response:", latest);
         onUpdateMentor({
           name: latest.fullName || "",
           email: latest.email || "",
           phone: latest.phone || "",
-          designation: latest.designation || latest.jobTitle || "",
-          institution: latest.institution || latest.company || "",
+          designation: latest.designation || "",
+          institution: latest.institution || "",
           yearsOfExperience: Number(latest.yearsOfExperience) || 0,
           bio: latest.bio || latest.about || "",
           expertise: Array.isArray(latest.expertise)
@@ -107,10 +107,6 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
         });
         // Also update user context so login avatar updates
         setUser((prev) => {
-          console.log(
-            "MentorProfileHeader: setUser called with profileImage:",
-            latest.profileImage
-          );
           return prev
             ? { ...prev, profileImage: latest.profileImage || "" }
             : prev;

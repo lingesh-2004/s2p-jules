@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Education, Certificate } from "@/types/mentor";
+import { YearPicker } from "@/components/ui/year-picker";
 
 interface EducationCertificatesSectionProps {
   educationData: Education[];
@@ -148,13 +149,12 @@ const EducationCertificatesSection: React.FC<
                       className="profile-input"
                       placeholder="Institution"
                     />
-                    <input
+                    <YearPicker
                       value={edu.year}
-                      onChange={(e) =>
-                        updateEducation(edu.id, "year", e.target.value)
-                      }
-                      className="profile-input"
-                      placeholder="Graduation Year"
+                      onChange={(val) => updateEducation(edu.id, "year", val)}
+                      minYear={1950}
+                      maxYear={new Date().getFullYear() + 10}
+                      className="w-full"
                     />
                     {/* Removed CGPA/grade/gradeType UI */}
                     <textarea
