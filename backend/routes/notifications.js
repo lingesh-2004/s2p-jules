@@ -48,10 +48,22 @@ router.post("/", async (req, res) => {
 // Get notifications for a user (to)
 router.get("/to/:to", async (req, res) => {
   try {
-    const notifications = await Notification.find({ to: req.params.to }).sort({
-      createdAt: -1,
+    const { page = 1, limit = 10 } = req.query;
+    const pageNum = parseInt(page, 10) || 1;
+    const limitNum = parseInt(limit, 10) || 10;
+    const total = await Notification.countDocuments({ to: req.params.to });
+    const totalPages = Math.ceil(total / limitNum);
+    const notifications = await Notification.find({ to: req.params.to })
+      .sort({ createdAt: -1 })
+      .skip((pageNum - 1) * limitNum)
+      .limit(limitNum);
+    res.json({
+      notifications,
+      total,
+      page: pageNum,
+      limit: limitNum,
+      totalPages
     });
-    res.json(notifications);
   } catch (err) {
     res.status(500).json({ error: "Failed to fetch notifications" });
   }
@@ -60,14 +72,25 @@ router.get("/to/:to", async (req, res) => {
 // Fetch notifications for a specific user (student)
 router.get("/", async (req, res) => {
   try {
-    const { to } = req.query;
+    const { to, page = 1, limit = 10 } = req.query;
     if (!to) {
       return res.status(400).json({ error: "'to' query param required" });
     }
-    const notifications = await Notification.find({ to }).sort({
-      createdAt: -1,
+    const pageNum = parseInt(page, 10) || 1;
+    const limitNum = parseInt(limit, 10) || 10;
+    const total = await Notification.countDocuments({ to });
+    const totalPages = Math.ceil(total / limitNum);
+    const notifications = await Notification.find({ to })
+      .sort({ createdAt: -1 })
+      .skip((pageNum - 1) * limitNum)
+      .limit(limitNum);
+    res.json({
+      notifications,
+      total,
+      page: pageNum,
+      limit: limitNum,
+      totalPages
     });
-    res.json(notifications);
   } catch (err) {
     res.status(500).json({ error: "Failed to fetch notifications" });
   }

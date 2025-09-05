@@ -7,8 +7,18 @@ const bcrypt = require("bcryptjs");
 // GET /admin/pending-mentors - get all mentors with approval pending status
 router.get("/", async (req, res) => {
   try {
-    const mentors = await Mentor.find({ status: "approval pending" });
-    res.json(mentors);
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
+    const [mentors, total] = await Promise.all([
+      Mentor.find({ status: "approval pending" })
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
+      Mentor.countDocuments({ status: "approval pending" })
+    ]);
+    const totalPages = Math.ceil(total / limit) || 1;
+    res.json({ mentors, totalPages });
   } catch (err) {
     res.status(500).json({ error: "Failed to fetch mentors" });
   }

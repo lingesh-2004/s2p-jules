@@ -13,20 +13,34 @@ const PendingMentors = () => {
   );
   const [processing, setProcessing] = useState(false);
 
+  // Pagination state
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10); // mentors per page
+  const [totalPages, setTotalPages] = useState(1);
+
   useEffect(() => {
     setLoading(true);
-    fetch(`/api/admin/pending-mentors`)
+    fetch(`/api/admin/pending-mentors?page=${page}&limit=${limit}`)
       .then((res) => {
         if (!res.ok) throw new Error("Failed to fetch mentors");
         return res.json();
       })
       .then((data) => {
-        setPendingMentors(data);
+        if (data && Array.isArray(data.mentors)) {
+          setPendingMentors(data.mentors);
+          setTotalPages(data.totalPages || 1);
+        } else if (Array.isArray(data)) {
+          setPendingMentors(data);
+          setTotalPages(1);
+        } else {
+          setPendingMentors([]);
+          setTotalPages(1);
+        }
         setError(null);
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }, []);
+  }, [page, limit]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -66,130 +80,168 @@ const PendingMentors = () => {
             No pending mentor applications found.
           </div>
         ) : (
-          pendingMentors.map((mentor) => (
-            <div
-              key={mentor._id}
-              className="bg-white rounded-2xl p-8 shadow-lg max-w-5xl mx-auto"
-            >
-              <div className="flex justify-between items-start mb-6">
-                <div className="flex items-center">
-                  <div className="w-20 h-20 bg-s2p-dark-plum rounded-full flex items-center justify-center mr-6">
-                    <span className="text-3xl text-white">
-                      {(mentor.fullName || mentor.name || "?")
-                        .charAt(0)
-                        .toUpperCase()}
-                    </span>
+          pendingMentors
+            .slice() // copy array
+            .sort(
+              (a, b) =>
+                new Date(b.createdAt).getTime() -
+                new Date(a.createdAt).getTime()
+            )
+            .map((mentor) => (
+              <div
+                key={mentor._id}
+                className="bg-white rounded-2xl p-8 shadow-lg max-w-5xl mx-auto"
+              >
+                <div className="flex justify-between items-start mb-6">
+                  <div className="flex items-center">
+                    <div className="w-20 h-20 bg-s2p-dark-plum rounded-full flex items-center justify-center mr-6">
+                      <span className="text-3xl text-white">
+                        {(mentor.fullName || mentor.name || "?")
+                          .charAt(0)
+                          .toUpperCase()}
+                      </span>
+                    </div>
+                    <div>
+                      <h3 className="text-2xl font-bold text-s2p-dark-plum">
+                        {mentor.fullName || mentor.name}
+                      </h3>
+                      <p className="text-s2p-dark-plum font-medium text-lg">
+                        {mentor.jobTitle || mentor.position}
+                      </p>
+                      <p className="text-gray-600">{mentor.company}</p>
+                      <p className="text-gray-500 text-sm">
+                        Applied on{" "}
+                        {mentor.createdAt
+                          ? new Date(mentor.createdAt).toLocaleDateString()
+                          : "-"}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="text-2xl font-bold text-s2p-dark-plum">
-                      {mentor.fullName || mentor.name}
-                    </h3>
-                    <p className="text-s2p-dark-plum font-medium text-lg">
-                      {mentor.jobTitle || mentor.position}
-                    </p>
-                    <p className="text-gray-600">{mentor.company}</p>
-                    <p className="text-gray-500 text-sm">
-                      Applied on{" "}
-                      {mentor.createdAt
-                        ? new Date(mentor.createdAt).toLocaleDateString()
-                        : "-"}
-                    </p>
-                  </div>
+                  <span
+                    className={`px-4 py-2 rounded-full text-sm font-medium ${getStatusColor(
+                      mentor.status
+                    )}`}
+                  >
+                    {mentor.status}
+                  </span>
                 </div>
-                <span
-                  className={`px-4 py-2 rounded-full text-sm font-medium ${getStatusColor(
-                    mentor.status
-                  )}`}
-                >
-                  {mentor.status}
-                </span>
-              </div>
-              <div className="grid md:grid-cols-2 gap-8 mb-6">
-                <div className="space-y-4">
-                  <div className="border-l-4 border-s2p-dark-plum pl-4">
-                    <h4 className="font-semibold text-s2p-dark-plum">
-                      Contact Information
-                    </h4>
-                    <p className="text-gray-700">{mentor.email}</p>
-                    {mentor.linkedin && (
-                      <a
-                        href={
-                          mentor.linkedin.startsWith("http")
-                            ? mentor.linkedin
-                            : `https://${mentor.linkedin}`
-                        }
-                        className="text-blue-600 hover:underline text-sm"
-                      >
-                        {mentor.linkedin}
-                      </a>
-                    )}
-                  </div>
-                  <div className="border-l-4 border-s2p-dark-plum pl-4">
-                    <h4 className="font-semibold text-s2p-dark-plum">
-                      Experience
-                    </h4>
-                    <p className="text-gray-700">
-                      {mentor.yearsOfExperience === 1
-                        ? `1 year${
-                            mentor.jobTitle ? ` in ${mentor.jobTitle}` : ""
-                          }`
-                        : mentor.yearsOfExperience
-                        ? `${mentor.yearsOfExperience} years${
-                            mentor.jobTitle ? ` in ${mentor.jobTitle}` : ""
-                          }`
-                        : mentor.experience}
-                    </p>
-                  </div>
-                </div>
-                <div className="space-y-4">
-                  <div className="border-l-4 border-s2p-dark-plum pl-4">
-                    <h4 className="font-semibold text-s2p-dark-plum">
-                      Areas of Expertise
-                    </h4>
-                    <div className="flex flex-wrap gap-2 mt-2">
-                      {(Array.isArray(mentor.expertise)
-                        ? mentor.expertise
-                        : mentor.expertise
-                        ? [mentor.expertise]
-                        : []
-                      ).map((skill: string, index: number) => (
-                        <span
-                          key={index}
-                          className="bg-s2p-pale text-s2p-dark-plum px-3 py-1 rounded-full text-sm font-medium"
+                <div className="grid md:grid-cols-2 gap-8 mb-6">
+                  <div className="space-y-4">
+                    <div className="border-l-4 border-s2p-dark-plum pl-4">
+                      <h4 className="font-semibold text-s2p-dark-plum">
+                        Contact Information
+                      </h4>
+                      <p className="text-gray-700">{mentor.email}</p>
+                      {mentor.linkedin && (
+                        <a
+                          href={
+                            mentor.linkedin.startsWith("http")
+                              ? mentor.linkedin
+                              : `https://${mentor.linkedin}`
+                          }
+                          className="text-blue-600 hover:underline text-sm"
                         >
-                          {skill}
-                        </span>
-                      ))}
+                          {mentor.linkedin}
+                        </a>
+                      )}
+                    </div>
+                    <div className="border-l-4 border-s2p-dark-plum pl-4">
+                      <h4 className="font-semibold text-s2p-dark-plum">
+                        Experience
+                      </h4>
+                      <p className="text-gray-700">
+                        {mentor.yearsOfExperience === 1
+                          ? `1 year${
+                              mentor.jobTitle ? ` in ${mentor.jobTitle}` : ""
+                            }`
+                          : mentor.yearsOfExperience
+                          ? `${mentor.yearsOfExperience} years${
+                              mentor.jobTitle ? ` in ${mentor.jobTitle}` : ""
+                            }`
+                          : mentor.experience}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="border-l-4 border-s2p-dark-plum pl-4">
+                      <h4 className="font-semibold text-s2p-dark-plum">
+                        Areas of Expertise
+                      </h4>
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {(Array.isArray(mentor.expertise)
+                          ? mentor.expertise
+                          : mentor.expertise
+                          ? [mentor.expertise]
+                          : []
+                        ).map((skill: string, index: number) => (
+                          <span
+                            key={index}
+                            className="bg-s2p-pale text-s2p-dark-plum px-3 py-1 rounded-full text-sm font-medium"
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
+                {/* Approve/Reject Buttons */}
+                <div className="flex space-x-4 pt-6 border-t">
+                  <button
+                    className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium"
+                    onClick={() => {
+                      setActionMentor(mentor);
+                      setActionType("approve");
+                    }}
+                    disabled={processing}
+                  >
+                    Approve
+                  </button>
+                  <button
+                    className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium"
+                    onClick={() => {
+                      setActionMentor(mentor);
+                      setActionType("reject");
+                    }}
+                    disabled={processing}
+                  >
+                    Reject
+                  </button>
+                </div>
               </div>
-              {/* Approve/Reject Buttons */}
-              <div className="flex space-x-4 pt-6 border-t">
-                <button
-                  className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium"
-                  onClick={() => {
-                    setActionMentor(mentor);
-                    setActionType("approve");
-                  }}
-                  disabled={processing}
-                >
-                  Approve
-                </button>
-                <button
-                  className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium"
-                  onClick={() => {
-                    setActionMentor(mentor);
-                    setActionType("reject");
-                  }}
-                  disabled={processing}
-                >
-                  Reject
-                </button>
-              </div>
-            </div>
-          ))
+            ))
         )}
+      </div>
+      {/* Pagination Controls (ExploreEvents style with numbered buttons) */}
+      <div className="flex justify-center items-center gap-2 mt-8">
+        <button
+          className="border rounded px-3 py-1 text-sm"
+          onClick={() => setPage((p) => Math.max(1, p - 1))}
+          disabled={page === 1}
+        >
+          Prev
+        </button>
+        {Array.from({ length: totalPages }, (_, i) => (
+          <button
+            key={i}
+            className={`border rounded px-3 py-1 text-sm ${
+              page === i + 1
+                ? "bg-s2p-primary text-white font-bold"
+                : "bg-white"
+            }`}
+            onClick={() => setPage(i + 1)}
+            disabled={page === i + 1}
+          >
+            {i + 1}
+          </button>
+        ))}
+        <button
+          className="border rounded px-3 py-1 text-sm"
+          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          disabled={page === totalPages}
+        >
+          Next
+        </button>
       </div>
       {/* Confirmation Popup */}
       {actionMentor && actionType && (

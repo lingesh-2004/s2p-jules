@@ -37,22 +37,42 @@ const ViewStudents = () => {
   const [removingStudent, setRemovingStudent] = useState<Student | null>(null);
   const [removing, setRemoving] = useState(false);
 
+  // Pagination state
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10); // students per page
+  const [totalPages, setTotalPages] = useState(1);
+
   const statusOptions = ["Active", "Inactive", "Graduated"];
 
   useEffect(() => {
     setLoading(true);
-    fetch(`/api/admin/students`)
+    let url = `/api/admin/students?status=${encodeURIComponent(
+      statusFilter.toLowerCase()
+    )}&page=${page}&limit=${limit}`;
+    if (searchTerm.trim()) {
+      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
+    }
+    fetch(url)
       .then((res) => {
         if (!res.ok) throw new Error("Failed to fetch students");
         return res.json();
       })
       .then((data) => {
-        setStudents(data);
+        if (data && Array.isArray(data.students)) {
+          setStudents(data.students);
+          setTotalPages(data.totalPages || 1);
+        } else if (Array.isArray(data)) {
+          setStudents(data);
+          setTotalPages(1);
+        } else {
+          setStudents([]);
+          setTotalPages(1);
+        }
         setError(null);
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }, []);
+  }, [statusFilter, page, limit, searchTerm]);
 
   // Filter by status and search term on the frontend
   const filteredStudents = students.filter((student) => {
@@ -304,31 +324,53 @@ const ViewStudents = () => {
           </div>
         </div>
       )}
-      {/* Summary Stats (dynamic) */}
-      <div className="grid md:grid-cols-4 gap-6">
-        <div className="bg-white p-6 rounded-2xl shadow-lg text-center">
-          <div className="text-3xl font-bold text-s2p-primary mb-2">
-            {totalStudents}
-          </div>
-          <div className="text-gray-600">Total Students</div>
+      {/* Pagination Controls (ExploreEvents style with numbered buttons) */}
+      <div className="flex justify-center items-center gap-2 mt-8">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setPage((p) => Math.max(1, p - 1))}
+          disabled={page === 1}
+        >
+          Prev
+        </Button>
+        {Array.from({ length: totalPages }, (_, i) => (
+          <Button
+            key={i}
+            variant={page === i + 1 ? "default" : "outline"}
+            size="sm"
+            onClick={() => setPage(i + 1)}
+            className={page === i + 1 ? "font-bold" : ""}
+          >
+            {i + 1}
+          </Button>
+        ))}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          disabled={page === totalPages}
+        >
+          Next
+        </Button>
+      </div>
+      {/* Statistics */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-10">
+        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
+          <div className="text-3xl font-bold text-s2p-primary">{totalStudents}</div>
+          <div className="text-lg font-semibold text-gray-700 mt-2">Total Students</div>
         </div>
-        <div className="bg-white p-6 rounded-2xl shadow-lg text-center">
-          <div className="text-3xl font-bold text-green-600 mb-2">
-            {activeCount}
-          </div>
-          <div className="text-gray-600">Active</div>
+        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
+          <div className="text-3xl font-bold text-green-600">{activeCount}</div>
+          <div className="text-lg font-semibold text-gray-700 mt-2">Active</div>
         </div>
-        <div className="bg-white p-6 rounded-2xl shadow-lg text-center">
-          <div className="text-3xl font-bold text-yellow-600 mb-2">
-            {inactiveCount}
-          </div>
-          <div className="text-gray-600">Inactive</div>
+        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
+          <div className="text-3xl font-bold text-yellow-600">{inactiveCount}</div>
+          <div className="text-lg font-semibold text-gray-700 mt-2">Inactive</div>
         </div>
-        <div className="bg-white p-6 rounded-2xl shadow-lg text-center">
-          <div className="text-3xl font-bold text-blue-600 mb-2">
-            {graduatedCount}
-          </div>
-          <div className="text-gray-600">Graduated</div>
+        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
+          <div className="text-3xl font-bold text-blue-600">{graduatedCount}</div>
+          <div className="text-lg font-semibold text-gray-700 mt-2">Graduated</div>
         </div>
       </div>
     </div>

@@ -121,10 +121,13 @@ const MentorEvents = () => {
           return;
         }
         const eventRes = await fetch(`/api/admin/events`);
-        const allEvents = eventRes.ok ? await eventRes.json() : [];
-        const mentorEvents = allEvents.filter((ev) =>
-          mentor.myevents.includes(ev._id)
-        );
+        let allEvents = eventRes.ok ? await eventRes.json() : [];
+        if (allEvents && Array.isArray(allEvents.events)) {
+          allEvents = allEvents.events;
+        }
+        const mentorEvents = Array.isArray(allEvents)
+          ? allEvents.filter((ev) => mentor.myevents.includes(ev._id))
+          : [];
         setAllMentorEvents(mentorEvents);
         setActiveEvents(mentorEvents.filter((ev) => ev.status === "active"));
         setPendingEvents(

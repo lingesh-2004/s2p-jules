@@ -10,6 +10,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { useUser } from "@/context/UserContext";
+import { Button } from "@/components/ui/button";
 
 interface Notification {
   _id: string;
@@ -57,6 +58,11 @@ const StudentNotifications = () => {
   const { user } = useUser();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Pagination state
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10); // notifications per page
+  const [totalPages, setTotalPages] = useState(1);
 
   // Helper to normalize notifications: ensure payload, mentorName, studentName always exist
   const normalizeNotification = (n: Notification): Notification => {
@@ -126,15 +132,14 @@ const StudentNotifications = () => {
   useEffect(() => {
     if (!user?.email) return;
     setLoading(true);
-    // Mark all notifications as read for this student
-    fetch(`/api/notifications/mark-read/${user.email}`, {
-      method: "PATCH",
-    })
-      .then(() => fetch(`/api/notifications/to/${user.email}`))
-      .then((res) => (res && res.ok ? res.json() : []))
-      .then((data) => setNotifications(data.map(normalizeNotification)))
+    fetch(`/api/notifications?to=${user.email}&page=${page}&limit=${limit}`)
+      .then((res) => res.ok ? res.json() : { notifications: [], totalPages: 1 })
+      .then((data) => {
+        setNotifications(Array.isArray(data.notifications) ? data.notifications : []);
+        setTotalPages(data.totalPages || 1);
+      })
       .finally(() => setLoading(false));
-  }, [user?.email]);
+  }, [user?.email, page, limit]);
 
   return (
     <div className="space-y-8">
@@ -321,6 +326,36 @@ const StudentNotifications = () => {
             ))}
           </>
         )}
+      </div>
+      {/* Pagination Controls (ExploreEvents style with numbered buttons) */}
+      <div className="flex justify-center items-center gap-2 mt-8">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setPage((p) => Math.max(1, p - 1))}
+          disabled={page === 1}
+        >
+          Prev
+        </Button>
+        {Array.from({ length: totalPages }, (_, i) => (
+          <Button
+            key={i}
+            variant={page === i + 1 ? "default" : "outline"}
+            size="sm"
+            onClick={() => setPage(i + 1)}
+            className={page === i + 1 ? "font-bold" : ""}
+          >
+            {i + 1}
+          </Button>
+        ))}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          disabled={page === totalPages}
+        >
+          Next
+        </Button>
       </div>
     </div>
   );

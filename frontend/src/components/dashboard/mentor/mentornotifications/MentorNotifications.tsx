@@ -55,21 +55,26 @@ const MentorNotifications = () => {
   const [loading, setLoading] = useState(true);
   // Remove modal state, use navigation instead
   const [successMessage, setSuccessMessage] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const limit = 10; // Set a limit for notifications per page
 
   useEffect(() => {
     if (!user?.email) return;
     setLoading(true);
-    fetch(`/api/notifications/to/${user.email}`)
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) =>
-        setNotifications(data.filter((n: Notification) => !n.response))
-      )
+    fetch(`/api/notifications/to/${user.email}?page=${page}&limit=${limit}`)
+      .then((res) => (res.ok ? res.json() : { notifications: [], totalPages: 1 }))
+      .then((data) => {
+        const notifs = Array.isArray(data.notifications) ? data.notifications : data;
+        setNotifications(notifs.filter((n) => !n.response));
+        setTotalPages(data.totalPages || 1);
+      })
       .finally(() => setLoading(false));
     // Mark all notifications as read when opening the page
     fetch(`/api/notifications/mark-read/${user.email}`, {
       method: "PATCH",
     });
-  }, [user?.email]);
+  }, [user?.email, page, limit]);
 
   const handleAccept = async (id: string, studentEmail: string) => {
     // Mark mentor's notification as responded (do not change type)
@@ -422,6 +427,33 @@ const MentorNotifications = () => {
             );
           })
         )}
+      </div>
+      {/* Pagination Controls (ExploreEvents style with numbered buttons) */}
+      <div className="flex justify-center items-center gap-2 mt-8">
+        <button
+          className="border rounded px-3 py-1 text-sm"
+          onClick={() => setPage((p) => Math.max(1, p - 1))}
+          disabled={page === 1}
+        >
+          Prev
+        </button>
+        {Array.from({ length: totalPages }, (_, i) => (
+          <button
+            key={i}
+            className={`border rounded px-3 py-1 text-sm ${page === i + 1 ? "bg-s2p-primary text-white font-bold" : "bg-white"}`}
+            onClick={() => setPage(i + 1)}
+            disabled={page === i + 1}
+          >
+            {i + 1}
+          </button>
+        ))}
+        <button
+          className="border rounded px-3 py-1 text-sm"
+          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          disabled={page === totalPages}
+        >
+          Next
+        </button>
       </div>
       {/* Modal removed; profile now opens in a new page via route navigation */}
       {successMessage && (

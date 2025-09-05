@@ -17,13 +17,21 @@ const FindMentors = () => {
   const { user } = useUser();
   const { showAlert } = useGlobalAlert();
 
+  // Pagination state
+  const [page, setPage] = useState(1);
+  const [limit] = useState(6); // mentors per page
+  const [totalPages, setTotalPages] = useState(1);
+
   useEffect(() => {
     setLoading(true);
-    fetch(`/api/student/mentors`)
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setMentors(data))
+    fetch(`/api/student/mentors?page=${page}&limit=${limit}`)
+      .then((res) => res.ok ? res.json() : { mentors: [], totalPages: 1 })
+      .then((data) => {
+        setMentors(Array.isArray(data.mentors) ? data.mentors : []);
+        setTotalPages(data.totalPages || 1);
+      })
       .finally(() => setLoading(false));
-  }, []);
+  }, [page, limit]);
 
   // Only hide mentors with 'active' status, show 'pending' and new mentors
   const filteredMentors = mentors
@@ -200,6 +208,28 @@ const FindMentors = () => {
             </div>
           ))
         )}
+      </div>
+      {/* Pagination Controls */}
+      <div className="flex justify-center items-center gap-2 mt-8">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setPage((p) => Math.max(1, p - 1))}
+          disabled={page === 1}
+        >
+          Prev
+        </Button>
+        <span className="px-3 text-sm text-gray-600">
+          Page {page} of {totalPages}
+        </span>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          disabled={page === totalPages}
+        >
+          Next
+        </Button>
       </div>
     </div>
   );

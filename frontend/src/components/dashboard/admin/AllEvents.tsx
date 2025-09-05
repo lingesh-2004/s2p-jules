@@ -16,15 +16,29 @@ const AllEvents = () => {
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10); // events per page
+  const [totalPages, setTotalPages] = useState(1);
   const statusOptions = ["All", "active", "completed", "cancelled"];
 
   useEffect(() => {
     setLoading(true);
-    fetch(`/api/admin/events`)
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setEvents(Array.isArray(data) ? data : []))
+    fetch(`/api/admin/events?page=${page}&limit=${limit}`)
+      .then((res) => (res.ok ? res.json() : { events: [], totalPages: 1 }))
+      .then((data) => {
+        if (data && Array.isArray(data.events)) {
+          setEvents(data.events);
+          setTotalPages(data.totalPages || 1);
+        } else if (Array.isArray(data)) {
+          setEvents(data);
+          setTotalPages(1);
+        } else {
+          setEvents([]);
+          setTotalPages(1);
+        }
+      })
       .finally(() => setLoading(false));
-  }, []);
+  }, [page, limit]);
 
   const filteredEvents = events.filter((event) => {
     const matchesSearch =
@@ -405,6 +419,36 @@ const AllEvents = () => {
             Events Completed
           </div>
         </div>
+      </div>
+      {/* Pagination Controls (ExploreEvents style with numbered buttons) */}
+      <div className="flex justify-center items-center gap-2 mt-8">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setPage((p) => Math.max(1, p - 1))}
+          disabled={page === 1}
+        >
+          Prev
+        </Button>
+        {Array.from({ length: totalPages }, (_, i) => (
+          <Button
+            key={i}
+            variant={page === i + 1 ? "default" : "outline"}
+            size="sm"
+            onClick={() => setPage(i + 1)}
+            className={page === i + 1 ? "font-bold" : ""}
+          >
+            {i + 1}
+          </Button>
+        ))}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          disabled={page === totalPages}
+        >
+          Next
+        </Button>
       </div>
     </div>
   );

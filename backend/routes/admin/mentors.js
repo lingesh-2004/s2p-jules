@@ -6,8 +6,32 @@ const User = require("../../models/User");
 // GET /admin/mentors - get all mentors with status from users collection, filter by ?status=active|inactive|rejected
 router.get("/", async (req, res) => {
   try {
-    const { status } = req.query;
-    let mentors = await Mentor.find({});
+    const { status, search } = req.query;
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
+    // Build MongoDB query
+    const query = {};
+    if (status && status.toLowerCase() !== "all") {
+      query.status = new RegExp(`^${status}$`, "i");
+    }
+    // Exclude approval pending/pending
+    query.status = query.status || { $nin: ["approval pending", "pending"] };
+    if (search && search.trim()) {
+      const s = search.trim();
+      query.$or = [
+        { fullName: { $regex: s, $options: "i" } },
+        { name: { $regex: s, $options: "i" } },
+        { company: { $regex: s, $options: "i" } },
+        { jobTitle: { $regex: s, $options: "i" } },
+        { position: { $regex: s, $options: "i" } },
+        { expertise: { $regex: s, $options: "i" } },
+      ];
+    }
+    let mentors = await Mentor.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit);
     // Get all user records for these mentors by email
     const emails = mentors.map((m) => m.email);
     const users = await User.find({ email: { $in: emails } });
@@ -33,7 +57,9 @@ router.get("/", async (req, res) => {
         m.status?.toLowerCase() !== "approval pending" &&
         m.status?.toLowerCase() !== "pending"
     );
-    res.json(merged);
+  const total = await Mentor.countDocuments(query);
+  const totalPages = Math.ceil(total / limit) || 1;
+  res.json({ mentors: merged, totalPages });
   } catch (err) {
     res.status(500).json({ error: "Failed to fetch mentors" });
   }

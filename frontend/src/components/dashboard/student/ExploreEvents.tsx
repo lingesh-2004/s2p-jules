@@ -17,6 +17,11 @@ const ExploreEvents = () => {
   const { user } = useContext(UserContext);
   const { showAlert } = useGlobalAlert();
 
+  // Pagination state
+  const [page, setPage] = useState(1);
+  const [limit] = useState(6); // events per page
+  const [totalPages, setTotalPages] = useState(1);
+
   const eventTypes = [
     "All",
     "Webinar",
@@ -28,11 +33,14 @@ const ExploreEvents = () => {
 
   useEffect(() => {
     setLoading(true);
-    fetch(`/api/admin/events`)
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setEvents(Array.isArray(data) ? data : []))
+    fetch(`/api/admin/events?page=${page}&limit=${limit}`)
+      .then((res) => res.ok ? res.json() : { events: [], totalPages: 1 })
+      .then((data) => {
+        setEvents(Array.isArray(data.events) ? data.events : []);
+        setTotalPages(data.totalPages || 1);
+      })
       .finally(() => setLoading(false));
-  }, []);
+  }, [page, limit]);
 
   const filteredEvents = events.filter((event) => {
     // Only show events with status 'active'
@@ -134,6 +142,10 @@ const ExploreEvents = () => {
     const timeBased = formatTimeDuration(event.startTime, event.endTime);
     return timeBased || '-';
   };
+
+  // Pagination controls
+  const handlePrevPage = () => setPage((p) => Math.max(1, p - 1));
+  const handleNextPage = () => setPage((p) => Math.min(totalPages, p + 1));
 
   return (
     <div className="space-y-8">
@@ -287,6 +299,35 @@ const ExploreEvents = () => {
             </div>
           ))
         )}
+      </div>
+      {/* Pagination Controls */}
+      <div className="flex justify-center items-center gap-2 mt-8">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handlePrevPage}
+          disabled={page === 1}
+        >
+          Prev
+        </Button>
+        {Array.from({ length: totalPages }, (_, i) => (
+          <Button
+            key={i + 1}
+            variant={page === i + 1 ? "default" : "outline"}
+            size="sm"
+            onClick={() => setPage(i + 1)}
+          >
+            {i + 1}
+          </Button>
+        ))}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleNextPage}
+          disabled={page === totalPages}
+        >
+          Next
+        </Button>
       </div>
       {/* Modal for event details */}
       {modalOpen && modalEvent && (

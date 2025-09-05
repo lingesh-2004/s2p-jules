@@ -38,10 +38,10 @@ const EventsSection = () => {
     fetch(`/api/admin/events`)
       .then((res) => res.json())
       .then((data) => {
+        console.log('Fetched events from backend:', data);
         // Map backend fields to frontend fields
-        const mapped = Array.isArray(data)
-          ? data
-              .filter((ev) => ev.featured === true)
+        const mapped = Array.isArray(data.events)
+          ? data.events
               .map((ev) => ({
                 _id: ev._id,
                 title: ev.eventTitle || ev.title || "",
@@ -53,17 +53,23 @@ const EventsSection = () => {
                 maxParticipants: ev.maxParticipants || 0,
               }))
           : [];
+        console.log('Mapped events:', mapped);
         // Filter for upcoming events only
         const now = new Date();
         const upcoming = mapped.filter((ev) => {
           const eventDate = new Date(ev.date);
-          return eventDate >= now;
+          const isUpcoming = eventDate >= now;
+          if (!isUpcoming) {
+            console.log('Filtered out (not upcoming):', ev.title, ev.date);
+          }
+          return isUpcoming;
         });
-        // Sort by date ascending
+        console.log('Upcoming events:', upcoming);
+        // Sort by date ascending (earliest first)
         upcoming.sort(
           (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
         );
-        // Only keep the first 3
+        // Only keep the first 3 (earliest upcoming)
         setEvents(upcoming.slice(0, 3));
       })
       .catch((err) => console.error("Failed to fetch events:", err));

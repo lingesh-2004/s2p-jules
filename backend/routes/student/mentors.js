@@ -6,8 +6,9 @@ const User = require('../../models/User');
 // GET /student/mentors - get all active mentors for student dashboard
 router.get('/', async (req, res) => {
   try {
-    const { search } = req.query;
-    // Find all mentors (search if provided)
+    const { search, page = 1, limit = 10 } = req.query;
+    const pageNum = parseInt(page, 10) || 1;
+    const limitNum = parseInt(limit, 10) || 10;
     let mentorQuery = {};
     if (search && search.trim() !== '') {
       mentorQuery.$or = [
@@ -15,14 +16,19 @@ router.get('/', async (req, res) => {
         { expertise: { $regex: search, $options: 'i' } }
       ];
     }
-    const mentors = await Mentor.find(mentorQuery);
-    // Get emails of all mentors
-    const mentorEmails = mentors.map(m => m.email);
     // Find active users with role mentor
-    const activeUsers = await User.find({ email: { $in: mentorEmails }, role: 'mentor', status: 'active' });
-    const activeEmails = new Set(activeUsers.map(u => u.email));
-    // Only return mentors whose user is active
-    const result = mentors.filter(m => activeEmails.has(m.email)).map(m => ({
+    const activeUsers = await User.find({ role: 'mentor', status: 'active' });
+    const activeEmails = activeUsers.map(u => u.email);
+    // Add email filter to mentor query
+    mentorQuery.email = { $in: activeEmails };
+    // Get total count for pagination
+    const total = await Mentor.countDocuments(mentorQuery);
+    const totalPages = Math.ceil(total / limitNum);
+    // Paginate mentors directly in DB
+    const mentors = await Mentor.find(mentorQuery)
+      .skip((pageNum - 1) * limitNum)
+      .limit(limitNum);
+    const paginatedMentors = mentors.map(m => ({
       fullName: m.fullName,
       email: m.email,
       company: m.company,
@@ -32,7 +38,13 @@ router.get('/', async (req, res) => {
       about: m.about || '',
       status: m.status || 'active',
     }));
-    res.json(result);
+    res.json({
+      mentors: paginatedMentors,
+      total,
+      page: pageNum,
+      limit: limitNum,
+      totalPages
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

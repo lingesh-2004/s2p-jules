@@ -25,7 +25,8 @@ const MyEvents = () => {
         }
         // Fetch event details for registered events
         const eventRes = await fetch(`/api/admin/events`);
-        const allEvents = eventRes.ok ? await eventRes.json() : [];
+        const allEventsObj = eventRes.ok ? await eventRes.json() : { events: [] };
+        const allEvents = Array.isArray(allEventsObj.events) ? allEventsObj.events : allEventsObj;
         const upcoming = allEvents.filter(
           (ev) =>
             student.registeredevents.includes(ev._id) &&
