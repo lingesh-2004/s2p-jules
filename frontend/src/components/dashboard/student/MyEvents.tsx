@@ -111,11 +111,19 @@ const MyEvents = () => {
                   </div>
                   <div>
                     <span className="text-gray-600 text-sm">Time:</span>
-                    <div className="font-medium">{event.startTime}</div>
+                    <div className="font-medium">
+                      {typeof event.startTime === 'object' && event.startTime !== null
+                        ? `${event.startTime.hours ?? 0}:${event.startTime.minutes?.toString().padStart(2, '0') ?? '00'}`
+                        : event.startTime}
+                    </div>
                   </div>
                   <div>
                     <span className="text-gray-600 text-sm">Duration:</span>
-                    <div className="font-medium">{event.duration} hours</div>
+                    <div className="font-medium">
+                      {typeof event.duration === 'object' && event.duration !== null
+                        ? `${event.duration.hours ?? 0}h ${event.duration.minutes ?? 0}m`
+                        : `${event.duration} hours`}
+                    </div>
                   </div>
                   <div className="flex items-center justify-center">
                     <Button
