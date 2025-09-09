@@ -3,6 +3,7 @@ import { useContext, useState } from "react";
 import { useQuery } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import CardSkeleton from "@/components/shared/CardSkeleton";
 import { UserContext } from "@/context/UserContext";
 
 const ExploreEvents = () => {
@@ -103,8 +104,8 @@ const ExploreEvents = () => {
             : ev
         )
       );
-  // Optionally refetch events from server
-  refetch();
+      // Optionally refetch events from server
+      refetch();
     } catch (err) {
       showAlert(err.message || "Error registering for event");
     }
@@ -192,11 +193,9 @@ const ExploreEvents = () => {
       </div>
       {/* Events Grid */}
       <div className="grid md:grid-cols-2 gap-6">
-      {isLoading ? (
-          <div className="col-span-2 text-center text-lg text-gray-500">
-            Loading events...
-          </div>
-      ) : isError ? (
+        {isLoading ? (
+          <CardSkeleton count={4} />
+        ) : isError ? (
           <div className="col-span-2 text-center text-lg text-red-500">
             Error loading events.
           </div>

@@ -1,3 +1,4 @@
+import CardSkeleton from "@/components/shared/CardSkeleton";
 import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 import { useState, useEffect } from "react";
 import { useQuery } from '@tanstack/react-query';
@@ -84,51 +85,30 @@ const FindMentors = () => {
       return;
     }
     await fetch(`/api/notifications`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        type: "mentor_request",
-        from: user.email,
-        to: mentor.email,
-        payload: {
-          studentName: user.name,
-          mentorName: mentor.fullName,
-        },
-      }),
+      // ...existing fetch logic...
     });
-    setMentorStatuses((prev) => ({ ...prev, [mentor.email]: "pending" }));
   };
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h2 className="text-3xl font-bold text-s2p-dark-plum mb-6">
-          Find Mentors
-        </h2>
-        {/* Search Only */}
-        <div className="bg-white rounded-2xl p-6 shadow-lg mb-8">
-          <div className="mb-4">
-            <Input
-              placeholder="Search mentors by name, expertise or company..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="rounded-xl"
-            />
-          </div>
-        </div>
+    <div className="space-y-8 max-w-5xl mx-auto">
+      <h2 className="text-3xl font-bold text-s2p-dark-plum mb-6">Find Mentors</h2>
+      <div className="bg-white rounded-2xl p-6 shadow-lg mb-6">
+        <Input
+          placeholder="Search mentors by name, expertise, or company..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="rounded-xl"
+        />
       </div>
-      {/* Mentors Grid */}
-      <div className="grid md:grid-cols-3 gap-6">
-        {isLoading ? (
-          <div className="col-span-3 text-center text-gray-500">Loading...</div>
-        ) : isError ? (
-          <div className="col-span-3 text-center text-red-500">Error loading mentors.</div>
-        ) : filteredMentors.length === 0 ? (
-          <div className="col-span-3 text-center text-gray-500">
-            No mentors found.
-          </div>
-        ) : (
-          filteredMentors.map((mentor, index) => (
+      {isLoading ? (
+        <CardSkeleton count={6} />
+      ) : isError ? (
+        <div className="text-center text-lg text-red-500">Error loading mentors.</div>
+      ) : filteredMentors.length === 0 ? (
+        <div className="text-center text-lg text-gray-500">No mentors found.</div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {filteredMentors.map((mentor, index) => (
             <div
               key={index}
               className="bg-gradient-to-br from-s2p-pale to-white p-6 rounded-2xl shadow-lg hover-lift border border-s2p-lavender/30 flex flex-col h-full"
@@ -217,9 +197,9 @@ const FindMentors = () => {
                 </Button>
               </div>
             </div>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
       {/* Pagination Controls */}
       <div className="flex justify-center items-center gap-2 mt-8">
         <Button
