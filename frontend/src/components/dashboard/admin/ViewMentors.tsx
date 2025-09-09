@@ -101,7 +101,7 @@ const ViewMentors = () => {
   const [showRemove, setShowRemove] = useState(false);
   const [removingMentor, setRemovingMentor] = useState<Mentor | null>(null);
 
-  const statusOptions = ["Active", "Inactive", "Rejected"];
+  const statusOptions = ["Active", "Inactive"];
 
   // React Query for mentors
   type MentorsResponse = { mentors: Mentor[]; totalPages: number };
@@ -130,7 +130,7 @@ const ViewMentors = () => {
   // Only filter by search term, backend already filters by status
   const filteredMentors = mentors.filter((mentor) => {
     const status = mentor.status?.toLowerCase();
-    if (status === "pending" || status === "approval pending") return false;
+    if (status === "pending" || status === "approval pending" || status === "rejected") return false;
     return true;
   });
 

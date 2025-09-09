@@ -43,14 +43,21 @@ const FindMentors = () => {
   const mentorsList = mentors.length > 0 ? mentors : (typedMentorsData?.mentors || []);
   const totalPages = typedMentorsData?.totalPages || 1;
 
-  // Only hide mentors with 'active' status, show 'pending' and new mentors
+  // Wait for both mentors and mentorStatuses to be loaded before rendering
+  const [mentorStatusesLoaded, setMentorStatusesLoaded] = useState(false);
+  useEffect(() => {
+    // Only set loaded to true after mentorStatuses is set at least once
+    if (user?.email && Object.keys(mentorStatuses).length > 0) {
+      setMentorStatusesLoaded(true);
+    }
+  }, [mentorStatuses, user?.email]);
+
   const filteredMentors = mentorsList
     // Exclude inactive mentors
-    .filter(
-      (mentor) => !mentor.status || mentor.status.toLowerCase() !== "inactive"
-    )
-    // Only hide mentors with 'active' status, show 'pending' and new mentors
+    .filter((mentor) => !mentor.status || mentor.status.toLowerCase() !== "inactive")
+    // Exclude mentors who are already in mymentors with 'active' status
     .filter((mentor) => mentorStatuses[mentor.email] !== "active")
+    // Search filter
     .filter((mentor) => {
       const term = searchTerm.toLowerCase();
       return (
@@ -100,7 +107,7 @@ const FindMentors = () => {
           className="rounded-xl"
         />
       </div>
-      {isLoading ? (
+      {isLoading || !mentorStatusesLoaded ? (
         <CardSkeleton count={6} />
       ) : isError ? (
         <div className="text-center text-lg text-red-500">Error loading mentors.</div>

@@ -3,7 +3,6 @@ import { useContext, useState } from "react";
 import { useQuery } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import CardSkeleton from "@/components/shared/CardSkeleton";
 import { UserContext } from "@/context/UserContext";
 
 const ExploreEvents = () => {
@@ -194,7 +193,7 @@ const ExploreEvents = () => {
       {/* Events Grid */}
       <div className="grid md:grid-cols-2 gap-6">
         {isLoading ? (
-          <CardSkeleton count={4} />
+          null
         ) : isError ? (
           <div className="col-span-2 text-center text-lg text-red-500">
             Error loading events.

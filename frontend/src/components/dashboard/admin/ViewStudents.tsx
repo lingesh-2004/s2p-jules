@@ -122,7 +122,7 @@ const ViewStudents = () => {
   const students = data?.students || [];
   const totalPages = data?.totalPages || 1;
 
-  const statusOptions = ["Active", "Inactive", "Graduated"];
+  const statusOptions = ["Active", "Inactive"];
 
 
   // Only filter out students with status not matching filter (backend already filters by status)
@@ -137,8 +137,6 @@ const ViewStudents = () => {
         return "bg-green-100 text-green-800";
       case "inactive":
         return "bg-yellow-100 text-yellow-800";
-      case "graduated":
-        return "bg-blue-100 text-blue-800";
       default:
         return "bg-gray-100 text-gray-800";
     }
@@ -148,7 +146,6 @@ const ViewStudents = () => {
   const totalStudents = students.length;
   const activeCount = students.filter((s) => s.status?.toLowerCase() === "active").length;
   const inactiveCount = students.filter((s) => s.status?.toLowerCase() === "inactive").length;
-  const graduatedCount = students.filter((s) => s.status?.toLowerCase() === "graduated").length;
 
   // Remove GPA/progress, show joined date, show profile image, popups for profile/remove
   return (
@@ -351,8 +348,7 @@ const ViewStudents = () => {
           <div className="text-lg font-semibold text-gray-700 mt-2">Inactive</div>
         </div>
         <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
-          <div className="text-3xl font-bold text-blue-600">{graduatedCount}</div>
-          <div className="text-lg font-semibold text-gray-700 mt-2">Graduated</div>
+           {/* Graduated count removed */}
         </div>
       </div>
     </div>

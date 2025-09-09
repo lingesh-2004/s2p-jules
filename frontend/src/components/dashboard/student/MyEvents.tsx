@@ -170,16 +170,19 @@ const MyEvents = () => {
                             body: JSON.stringify({ email: user.email }),
                           }
                         );
-                        if (!res.ok)
-                          throw new Error("Failed to cancel registration");
-                        // Remove event from UI
-                        setRegisteredEvents((prev) =>
-                          prev.filter((ev) => ev._id !== event._id)
-                        );
+                        if (!res.ok) {
+                          const data = await res.json().catch(() => ({}));
+                          showAlert(data.error || "Failed to cancel registration");
+                        } else {
+                          // Remove event from UI only after success
+                          setRegisteredEvents((prev) =>
+                            prev.filter((ev) => ev._id !== event._id)
+                          );
+                          // Refetch events to sync state
+                          refetch();
+                        }
                       } catch (err) {
-                        showAlert(
-                          err.message || "Error cancelling registration"
-                        );
+                        showAlert(err.message || "Error cancelling registration");
                       }
                     }}
                   >

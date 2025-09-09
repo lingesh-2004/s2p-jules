@@ -1,3 +1,13 @@
+import { useLocation } from "react-router-dom";
+
+// Scroll to top on route change
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  React.useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
 import { Toaster } from "@/components/ui/toaster";
 import React, { useEffect, useState } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -148,6 +158,7 @@ const App = () => (
           <Sonner />
           <GlobalJoinUsPopup />
           <BrowserRouter>
+            <ScrollToTop />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/Events" element={<EventsPage />} />
@@ -236,6 +247,15 @@ const App = () => (
                 }
               />
               <Route path="/reset-password/:token" element={<ResetPassword />} />
+              <Route path="/admin/student-profile/:email"
+                element={
+                  <>
+                    <AdminHeader />
+                    <StudentProfileViewOnlyRoute />
+                    <Footer />
+                  </>
+                }
+              />
               <Route path="/admin/*" element={<AdminDashboard />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
