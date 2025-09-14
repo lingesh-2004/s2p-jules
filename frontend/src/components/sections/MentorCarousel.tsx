@@ -2,6 +2,7 @@ import React, { useEffect, useState, useContext } from "react";
 import { UserContext } from "@/context/UserContext";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 const MentorCarousel = () => {
   const { user } = useContext(UserContext);
@@ -59,7 +60,7 @@ const MentorCarousel = () => {
   if (loading) {
     return (
       <section className="py-20 gradient-purple text-center text-white">
-        Loading mentors...
+        <LoadingSpinner />
       </section>
     );
   }

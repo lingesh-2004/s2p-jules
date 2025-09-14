@@ -8,7 +8,7 @@ router.get("/", async (req, res) => {
   try {
     const { status, search } = req.query;
     const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
+    const limit = parseInt(req.query.limit) || 12;
     const skip = (page - 1) * limit;
     // Build MongoDB query
     const query = {};
@@ -28,38 +28,43 @@ router.get("/", async (req, res) => {
         { expertise: { $regex: s, $options: "i" } },
       ];
     }
-    let mentors = await Mentor.find(query)
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit);
+    // Fetch all mentors matching the initial query filters
+    const allMentors = await Mentor.find(query).sort({ createdAt: -1 });
+
     // Get all user records for these mentors by email
-    const emails = mentors.map((m) => m.email);
+    const emails = allMentors.map((m) => m.email);
     const users = await User.find({ email: { $in: emails } });
+
     // Map email to user status
     const userStatusMap = {};
     users.forEach((u) => {
       userStatusMap[u.email] = u.status;
     });
+
     // Merge status into mentors
-    let merged = mentors.map((m) => ({
+    let merged = allMentors.map((m) => ({
       ...m.toObject(),
       status: userStatusMap[m.email] || m.status || "Active",
     }));
+
     // Filter by status if provided (case-insensitive)
     if (status && status.toLowerCase() !== "all") {
       merged = merged.filter(
         (m) => m.status && m.status.toLowerCase() === status.toLowerCase()
       );
     }
+
     // Always exclude approval pending mentors from the list
     merged = merged.filter(
       (m) =>
         m.status?.toLowerCase() !== "approval pending" &&
         m.status?.toLowerCase() !== "pending"
     );
-  const total = await Mentor.countDocuments(query);
-  const totalPages = Math.ceil(total / limit) || 1;
-  res.json({ mentors: merged, totalPages });
+
+    const total = merged.length;
+    const paginatedMentors = merged.slice(skip, skip + limit);
+
+    res.json({ mentors: paginatedMentors, total });
   } catch (err) {
     res.status(500).json({ error: "Failed to fetch mentors" });
   }

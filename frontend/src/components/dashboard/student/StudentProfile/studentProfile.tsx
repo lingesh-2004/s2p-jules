@@ -3,6 +3,7 @@ import React, { useState, useContext } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { UserContext } from '@/context/UserContext';
 import ProfileHeader from './ProfileHeader.tsx';
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import ProfileProgress from './ProfileProgress';
 import ResumeSection from './ResumeSection';
 import EducationSection from './EducationSection';
@@ -49,6 +50,22 @@ const StudentProfile: React.FC = () => {
   const certificates: Certificate[] = studentData?.certificates || [];
   
   const resumeUploaded = resumeData.type !== null;
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <LoadingSpinner />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <p className="text-red-500">Failed to load profile data.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">

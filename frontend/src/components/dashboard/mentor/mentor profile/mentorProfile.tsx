@@ -2,6 +2,7 @@ import React, { useContext, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { UserContext } from "@/context/UserContext";
 import MentorProfileHeader from "./MentorProfileHeader";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import MentorProfileProgress from "./MentorProfileProgress";
 import EducationCertificatesSection from "./EducationCertificatesSection";
 import MentorCertificatesSection from "./MentorCertificatesSection";
@@ -20,130 +21,54 @@ import {
 
 const MentorProfile: React.FC = () => {
   const { user } = useContext(UserContext);
-  const [mentorData, setMentorData] = useState<MentorData>({
-    name: "",
-    email: "",
-    phone: "",
-    designation: "",
-    institution: "",
-    yearsOfExperience: 0,
-    bio: "",
-    expertise: [],
-    mentorshipAreas: [],
-    linkedinUrl: "",
-    calendlyUrl: "",
-    hourlyRate: 0,
-    currency: "USD",
-    languages: [],
-    location: "",
-    timeZone: "",
-    profileImage: "",
-    bannerImage: "",
+
+  const {
+    data: mentorData,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<MentorData>({
+    queryKey: ["mentorProfile", user?.email],
+    queryFn: async () => {
+      if (!user?.email) return null;
+      const res = await fetch(
+        `/api/mentors/by-email/${encodeURIComponent(user.email)}`
+      );
+      if (!res.ok) throw new Error("Failed to fetch mentor data");
+      return res.json();
+    },
+    enabled: !!user?.email,
   });
 
-  // Fetch mentor data from backend and update all profile sections
-  const fetchMentorData = async () => {
-    if (!user?.email) return;
-    const res = await fetch(
-      `/api/mentors/by-email/${encodeURIComponent(user.email)}`
-    );
-    if (!res.ok) return;
-    const data = await res.json();
-    setMentorData({
-      name: data.fullName || "",
-      email: data.email || "",
-      phone: data.phone || "",
-      designation: data.designation || "",
-      institution: data.institution || "",
-      yearsOfExperience: Number(data.yearsOfExperience) || 0,
-      bio: data.about || data.bio || "",
-      expertise: Array.isArray(data.expertise)
-        ? data.expertise
-        : data.expertise
-        ? [data.expertise]
-        : [],
-      mentorshipAreas: Array.isArray(data.mentorshipAreas)
-        ? data.mentorshipAreas
-        : [],
-      linkedinUrl: data.linkedin || "",
-      calendlyUrl: data.calendlyUrl || "",
-      hourlyRate: data.hourlyRate || 0,
-      currency: data.currency || "USD",
-      languages: data.languages
-        ? Array.isArray(data.languages)
-          ? data.languages
-          : [data.languages]
-        : [],
-      location: data.location || "",
-      timeZone: data.timeZone || "",
-      profileImage: data.profileImage || "",
-      bannerImage: data.bannerImage || "",
-    });
-    // Also update experience, education, certificates, highlights
-    if (Array.isArray(data.professionalExperience))
-      setExperienceData(data.professionalExperience);
-    if (Array.isArray(data.education)) setEducationData(data.education);
-    if (Array.isArray(data.certificates)) setCertificates(data.certificates);
-    setHighlights(
-      Array.isArray(data.professionalHighlights)
-        ? data.professionalHighlights
-        : []
-    );
-  };
-
-  useEffect(() => {
-    fetchMentorData();
-  }, [user]);
-
-  const [experienceData, setExperienceData] = useState<
-    ProfessionalExperienceType[]
-  >([]);
-
-  useEffect(() => {
-    if (!user?.email) return;
-    fetch(`/api/mentors/by-email/${encodeURIComponent(user.email)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!data) return;
-        // Debug: log backend data
-        console.log("Mentor backend data:", data);
-        // Professional Experience
-        if (Array.isArray(data.professionalExperience)) {
-          setExperienceData(data.professionalExperience);
-        }
-        // Education
-        if (Array.isArray(data.education)) {
-          setEducationData(data.education);
-        }
-        // Certificates
-        if (Array.isArray(data.certificates)) {
-          setCertificates(data.certificates);
-        }
-        // Professional Highlights
-        setHighlights(
-          Array.isArray(data.professionalHighlights)
-            ? data.professionalHighlights
-            : []
-        );
-      });
-  }, [user]);
-
-  const [educationData, setEducationData] = useState<Education[]>([]);
-
-  const [certificates, setCertificates] = useState<Certificate[]>([]);
-
-  const [highlights, setHighlights] = useState<MentorHighlight[]>([]);
-
-  // Removed availabilityData state and its initialization
+  const experienceData = mentorData?.professionalExperience || [];
+  const educationData = mentorData?.education || [];
+  const certificates = mentorData?.certificates || [];
+  const highlights = mentorData?.professionalHighlights || [];
 
   const profileCompleted = !!(
-    mentorData.profileImage &&
-    mentorData.bio &&
+    mentorData?.profileImage &&
+    mentorData?.bio &&
     experienceData.length > 0 &&
     certificates.length > 0
   );
 
   // Loading and error UI can be handled with local state if needed
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <LoadingSpinner />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <p className="text-red-500">Failed to load profile data.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -153,7 +78,7 @@ const MentorProfile: React.FC = () => {
           <div className="lg:col-span-3 space-y-8">
             <MentorProfileHeader
               mentorData={mentorData}
-              onUpdateMentor={fetchMentorData}
+              onUpdateMentor={refetch}
             />
             <ProfessionalExperience
               experienceData={experienceData}
@@ -167,7 +92,7 @@ const MentorProfile: React.FC = () => {
                     body: JSON.stringify({ professionalExperience: newExp }),
                   }
                 );
-                fetchMentorData();
+                refetch();
               }}
             />
             <EducationCertificatesSection
@@ -183,7 +108,7 @@ const MentorProfile: React.FC = () => {
                     body: JSON.stringify({ education: newEdu }),
                   }
                 );
-                fetchMentorData();
+                refetch();
               }}
               onUpdateCertificates={() => {}}
             />
@@ -225,7 +150,7 @@ const MentorProfile: React.FC = () => {
                     }),
                   }
                 );
-                fetchMentorData();
+                refetch();
               }}
             />
             <MentorHighlightsSection
@@ -276,7 +201,7 @@ const MentorProfile: React.FC = () => {
                     }),
                   }
                 );
-                fetchMentorData();
+                refetch();
               }}
             />
           </div>

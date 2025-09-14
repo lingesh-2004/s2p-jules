@@ -67,6 +67,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import AdminHeader from "@/components/dashboard/admin/AdminHeader";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 interface Student {
   _id: string;
@@ -93,7 +94,7 @@ const ViewStudents = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [page, setPage] = useState(1);
-  const limit = 10;
+  const limit = 12;
   const [showProfile, setShowProfile] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [showRemove, setShowRemove] = useState(false);
@@ -101,7 +102,7 @@ const ViewStudents = () => {
   const [removing, setRemoving] = useState(false);
 
   // React Query for students
-  type StudentsResponse = { students: Student[]; totalPages: number };
+  type StudentsResponse = { students: Student[]; total: number };
   const {
     data,
     isLoading,
@@ -111,7 +112,7 @@ const ViewStudents = () => {
   } = useQuery<StudentsResponse, Error>({
     queryKey: ["admin-students", statusFilter, page, limit, searchTerm],
     queryFn: async () => {
-      let url = `/api/admin/students?page=${page}&limit=${limit}`;
+      let url = `/api/admin/students?page=${page}&limit=${limit}&status=${statusFilter}`;
       if (searchTerm.trim()) {
         url += `&search=${encodeURIComponent(searchTerm.trim())}`;
       }
@@ -121,20 +122,10 @@ const ViewStudents = () => {
     },
   });
   const students = data?.students || [];
-  const totalPages = data?.totalPages || 1;
+  const totalStudents = data?.total || 0;
+  const totalPages = Math.ceil(totalStudents / limit);
 
-  const statusOptions = ["All", "Active", "Inactive"];
-
-  // Only filter out students with status not matching filter (backend already filters by status)
-  const filteredStudents = students.filter((student) => {
-    const status = (student.status || '').toLowerCase();
-    if (["pending", "approval pending", "rejected"].includes(status)) return false;
-    if (statusFilter === "All") {
-      return status === "active" || status === "inactive";
-    }
-    // Always compare lowercased status
-    return status === statusFilter.toLowerCase();
-});
+  const statusOptions = ["All", "Active", "Inactive", "Graduated"];
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -148,7 +139,6 @@ const ViewStudents = () => {
   };
 
   // Dynamic statistics
-  const totalStudents = students.length;
   const activeCount = students.filter((s) => s.status?.toLowerCase() === "active").length;
   const inactiveCount = students.filter((s) => s.status?.toLowerCase() === "inactive").length;
 
@@ -190,13 +180,15 @@ const ViewStudents = () => {
         {/* Students Grid */}
         <div className="grid md:grid-cols-3 gap-6">
           {isLoading ? (
-            <div className="col-span-3 text-center text-gray-500">Loading...</div>
+            <div className="col-span-3 text-center">
+              <LoadingSpinner />
+            </div>
           ) : isError ? (
             <div className="col-span-3 text-center text-red-500">{(error as Error).message}</div>
-          ) : filteredStudents.length === 0 && !isLoading ? (
+          ) : students.length === 0 && !isLoading ? (
             <div className="col-span-3 text-center text-gray-500">No students found.</div>
           ) : (
-            filteredStudents.map((student) => (
+            students.map((student) => (
                   <div
                     key={student._id}
                     className="bg-gradient-to-br from-s2p-pale to-white p-6 rounded-2xl shadow-lg border border-s2p-lavender/30 text-left flex flex-col h-full"
@@ -311,50 +303,37 @@ const ViewStudents = () => {
       )}
 
       {/* Pagination Controls (ExploreEvents style with numbered buttons) */}
-      <div className="flex justify-center items-center gap-2 mt-8">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setPage((p) => Math.max(1, p - 1))}
-          disabled={page === 1}
-        >
-          Prev
-        </Button>
-        {Array.from({ length: totalPages }, (_, i) => (
+      {totalPages > 1 && (
+        <div className="flex justify-center items-center gap-2 mt-8">
           <Button
-            key={i}
-            variant={page === i + 1 ? "default" : "outline"}
+            variant="outline"
             size="sm"
-            onClick={() => setPage(i + 1)}
-            className={page === i + 1 ? "font-bold" : ""}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page === 1}
           >
-            {i + 1}
+            Prev
           </Button>
-        ))}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-          disabled={page === totalPages}
-        >
-          Next
-        </Button>
-      </div>
-      {/* Statistics */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
-        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
-          <div className="text-3xl font-bold text-s2p-primary">{totalStudents}</div>
-          <div className="text-lg font-semibold text-gray-700 mt-2">Total Students</div>
+          {Array.from({ length: totalPages }, (_, i) => (
+            <Button
+              key={i}
+              variant={page === i + 1 ? "default" : "outline"}
+              size="sm"
+              onClick={() => setPage(i + 1)}
+              className={page === i + 1 ? "font-bold" : ""}
+            >
+              {i + 1}
+            </Button>
+          ))}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page === totalPages}
+          >
+            Next
+          </Button>
         </div>
-        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
-          <div className="text-3xl font-bold text-green-600">{activeCount}</div>
-          <div className="text-lg font-semibold text-gray-700 mt-2">Active</div>
-        </div>
-        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
-          <div className="text-3xl font-bold text-yellow-600">{inactiveCount}</div>
-          <div className="text-lg font-semibold text-gray-700 mt-2">Inactive</div>
-        </div>
-      </div>
+      )}
     </div>
   );
 };

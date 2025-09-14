@@ -35,9 +35,6 @@ router.get('/', async (req, res) => {
     res.json({
       mentors: paginatedMentors,
       total,
-      page: pageNum,
-      limit: limitNum,
-      totalPages
     });
   } catch (err) {
     res.status(500).json({ error: err.message });

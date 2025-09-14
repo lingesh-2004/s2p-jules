@@ -2,6 +2,7 @@ import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 import { AlertTriangle } from "lucide-react";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 type PendingMentor = {
   _id: string;
   fullName?: string;
@@ -30,7 +31,7 @@ const PendingMentors = () => {
   const [processing, setProcessing] = useState(false);
   // Pagination state
   const [page, setPage] = useState(1);
-  const limit = 10;
+  const limit = 12;
 
   const queryClient = useQueryClient();
 
@@ -118,7 +119,9 @@ const PendingMentors = () => {
       {/* Applications */}
       <div className="space-y-6">
         {isLoading ? (
-          <div className="text-center text-gray-500">Loading...</div>
+          <div className="text-center">
+            <LoadingSpinner />
+          </div>
         ) : isError ? (
           <div className="text-center text-red-500">{(error as Error)?.message}</div>
         ) : pendingMentors.length === 0 ? (

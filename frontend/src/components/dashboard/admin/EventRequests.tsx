@@ -3,6 +3,7 @@ import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 const EventRequests = () => {
   // Helper to format legacy duration object
@@ -182,8 +183,8 @@ const EventRequests = () => {
   });
   if (isLoading) {
     return (
-      <div className="text-center py-10 text-lg text-gray-500">
-        Loading event requests...
+      <div className="text-center py-10">
+        <LoadingSpinner />
       </div>
     );
   }

@@ -6,7 +6,7 @@ const User = require('../../models/User');
 // GET /mentor/students - get all active students for mentor dashboard
 router.get('/', async (req, res) => {
   try {
-    const { search, page = 1, limit = 10 } = req.query;
+    const { search, page = 1, limit = 12 } = req.query;
     const skip = (parseInt(page) - 1) * parseInt(limit);
     // Build MongoDB query
     let studentQuery = {};
@@ -39,8 +39,7 @@ router.get('/', async (req, res) => {
     }));
     // Pagination: count total active students
     const total = await Student.countDocuments(activeStudentQuery);
-    const totalPages = Math.ceil(total / parseInt(limit)) || 1;
-    res.json({ students: result, totalPages });
+    res.json({ students: result, total });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

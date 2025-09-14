@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useUser } from "@/context/UserContext";
 import { Button } from "@/components/ui/button";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 interface Notification {
   _id: string;
@@ -61,7 +62,7 @@ const StudentNotifications = () => {
 
   // Pagination state
   const [page, setPage] = useState(1);
-  const [limit] = useState(10); // notifications per page
+  const [limit] = useState(12); // notifications per page
   // totalPages now comes from React Query data
 
   // Helper to normalize notifications: ensure payload, mentorName, studentName always exist
@@ -156,7 +157,9 @@ const StudentNotifications = () => {
       </div>
       <div className="space-y-4">
         {isLoading ? (
-          <div>Loading notifications...</div>
+          <div className="text-center">
+            <LoadingSpinner />
+          </div>
         ) : isError ? (
           <div className="text-red-500">Error loading notifications.</div>
         ) : notificationsList.length === 0 ? (

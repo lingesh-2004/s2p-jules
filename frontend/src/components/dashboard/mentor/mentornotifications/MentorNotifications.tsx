@@ -54,7 +54,7 @@ const MentorNotifications = () => {
   const { user } = useUser();
   const [successMessage, setSuccessMessage] = useState("");
   const [page, setPage] = useState(1);
-  const limit = 10; // Set a limit for notifications per page
+  const limit = 12; // Set a limit for notifications per page
 
   // React Query for notifications
   const {

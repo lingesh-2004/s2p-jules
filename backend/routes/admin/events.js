@@ -41,12 +41,28 @@ router.get("/", async (req, res) => {
   try {
     // Pagination params
     const page = parseInt(req.query.page, 10) || 1;
-    const limit = parseInt(req.query.limit, 10) || 10;
+    const limit = parseInt(req.query.limit, 10) || 12;
     const skip = (page - 1) * limit;
+    const { status, search } = req.query;
+
+    // Build query
+    const query = {};
+    if (status && status.toLowerCase() !== "all") {
+      query.status = status;
+    }
+    if (req.query.eventType && req.query.eventType.toLowerCase() !== "all") {
+      query.eventType = req.query.eventType;
+    }
+    if (search) {
+      query.$or = [
+        { eventTitle: { $regex: search, $options: "i" } },
+        { hostMentor: { $regex: search, $options: "i" } },
+      ];
+    }
 
     // Get total count for pagination
-    const total = await Event.countDocuments();
-    const events = await Event.find()
+    const total = await Event.countDocuments(query);
+    const events = await Event.find(query)
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit);
@@ -54,9 +70,6 @@ router.get("/", async (req, res) => {
     res.json({
       events,
       total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit)
     });
   } catch (err) {
     res

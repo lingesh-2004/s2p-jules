@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 interface Mentor {
   _id: string;
@@ -90,10 +91,8 @@ function RemoveMentorDialog(props: RemoveMentorDialogProps) {
 
 const ViewMentors = () => {
   const { showAlert } = useGlobalAlert();
-  // (Removed duplicate state declarations)
-  // Pagination/filter/search state
   const [page, setPage] = useState(1);
-  const limit = 10;
+  const limit = 12;
   const [statusFilter, setStatusFilter] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedMentor, setSelectedMentor] = useState<Mentor | null>(null);
@@ -104,7 +103,7 @@ const ViewMentors = () => {
   const statusOptions = ["All", "Active", "Inactive"];
 
   // React Query for mentors
-  type MentorsResponse = { mentors: Mentor[]; totalPages: number };
+  type MentorsResponse = { mentors: Mentor[]; total: number };
   const {
     data,
     isLoading,
@@ -128,20 +127,8 @@ const ViewMentors = () => {
     },
   });
   const mentors = data?.mentors || [];
-  const totalPages = data?.totalPages || 1;
-
-  // Remove approval pending mentors from client-side filtering as well (for safety)
-  // Only filter by search term, backend already filters by status
-  // Remove approval pending/rejected mentors from client-side filtering as well (for safety)
-  // For 'All', show both active and inactive; for others, show only the selected status
-  const filteredMentors = mentors.filter((mentor) => {
-    const status = mentor.status?.toLowerCase();
-    if (status === "pending" || status === "approval pending" || status === "rejected") return false;
-    if (statusFilter === "All") {
-      return status === "active" || status === "inactive";
-    }
-    return status === statusFilter.toLowerCase();
-  });
+  const totalMentors = data?.total || 0;
+  const totalPages = Math.ceil(totalMentors / limit);
 
   const getStatusColor = (status: string) => {
     switch (status?.toLowerCase()) {
@@ -153,11 +140,6 @@ const ViewMentors = () => {
         return "bg-gray-100 text-gray-800";
     }
   };
-
-  // Dynamic statistics
-  const totalMentors = mentors.length;
-  const activeCount = mentors.filter((m) => m.status?.toLowerCase() === "active").length;
-  const inactiveCount = mentors.filter((m) => m.status?.toLowerCase() === "inactive").length;
 
   return (
     <div className="space-y-8">
@@ -198,13 +180,15 @@ const ViewMentors = () => {
       {/* Mentors Grid */}
       <div className="grid md:grid-cols-3 gap-6">
         {isLoading ? (
-          <div className="col-span-3 text-center text-gray-500">Loading...</div>
+          <div className="col-span-3 text-center">
+            <LoadingSpinner />
+          </div>
         ) : isError ? (
           <div className="col-span-3 text-center text-red-500">{(error as Error).message}</div>
-        ) : filteredMentors.length === 0 ? (
+        ) : mentors.length === 0 && !isLoading ? (
           <div className="col-span-3 text-center text-gray-500">No mentors found.</div>
         ) : (
-          filteredMentors.map((mentor) => (
+          mentors.map((mentor) => (
             <div
               key={mentor._id}
               className="bg-gradient-to-br from-s2p-pale to-white p-6 rounded-2xl shadow-lg hover-lift border border-s2p-lavender/30 text-left flex flex-col"
@@ -404,51 +388,38 @@ const ViewMentors = () => {
 
 
       {/* Pagination Controls (ExploreEvents style with numbered buttons) */}
-      <div className="flex justify-center items-center gap-2 mt-8">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setPage((p) => Math.max(1, p - 1))}
-          disabled={page === 1}
-        >
-          Prev
-        </Button>
-        {Array.from({ length: totalPages }, (_, i) => (
+      {totalPages > 1 && (
+        <div className="flex justify-center items-center gap-2 mt-8">
           <Button
-            key={i}
-            variant={page === i + 1 ? "default" : "outline"}
+            variant="outline"
             size="sm"
-            onClick={() => setPage(i + 1)}
-            className={page === i + 1 ? "font-bold" : ""}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page === 1}
           >
-            {i + 1}
+            Prev
           </Button>
-        ))}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-          disabled={page === totalPages}
-        >
-          Next
-        </Button>
-      </div>
+          {Array.from({ length: totalPages }, (_, i) => (
+            <Button
+              key={i}
+              variant={page === i + 1 ? "default" : "outline"}
+              size="sm"
+              onClick={() => setPage(i + 1)}
+              className={page === i + 1 ? "font-bold" : ""}
+            >
+              {i + 1}
+            </Button>
+          ))}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page === totalPages}
+          >
+            Next
+          </Button>
+        </div>
+      )}
 
-      {/* Statistics */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
-        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
-          <div className="text-3xl font-bold text-s2p-primary">{totalMentors}</div>
-          <div className="text-lg font-semibold text-gray-700 mt-2">Total Mentors</div>
-        </div>
-        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
-          <div className="text-3xl font-bold text-green-600">{activeCount}</div>
-          <div className="text-lg font-semibold text-gray-700 mt-2">Active</div>
-        </div>
-        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
-          <div className="text-3xl font-bold text-yellow-600">{inactiveCount}</div>
-          <div className="text-lg font-semibold text-gray-700 mt-2">Inactive</div>
-        </div>
-      </div>
     </div>
   );
 };

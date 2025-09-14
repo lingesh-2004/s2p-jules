@@ -8,6 +8,7 @@ import OtpDialog from "./OtpDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 const JoinUsSection = () => {
   const { setUser } = useUser();
@@ -575,7 +576,7 @@ const JoinUsSection = () => {
                 type="submit"
                 disabled={studentLoading}
               >
-                {studentLoading ? "Sending..." : "Join as Student"}
+                {studentLoading ? <LoadingSpinner /> : "Join as Student"}
               </Button>
           </form>
         );
@@ -691,7 +692,7 @@ const JoinUsSection = () => {
               type="submit"
               disabled={mentorLoading}
             >
-              {mentorLoading ? "Sending..." : "Apply as Mentor"}
+              {mentorLoading ? <LoadingSpinner /> : "Apply as Mentor"}
             </Button>
           </form>
         );
@@ -764,7 +765,7 @@ const JoinUsSection = () => {
               type="submit"
               disabled={partnerLoading}
             >
-              {partnerLoading ? "Sending..." : "Partner with Us"}
+              {partnerLoading ? <LoadingSpinner /> : "Partner with Us"}
             </Button>
           </form>
         );

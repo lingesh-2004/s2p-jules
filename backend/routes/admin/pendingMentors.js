@@ -8,7 +8,7 @@ const bcrypt = require("bcryptjs");
 router.get("/", async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
+    const limit = parseInt(req.query.limit) || 12;
     const skip = (page - 1) * limit;
     const [mentors, total] = await Promise.all([
       Mentor.find({ status: "approval pending" })

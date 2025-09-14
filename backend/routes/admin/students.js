@@ -6,7 +6,7 @@ const User = require('../../models/User');
 // Get all students with status (including graduated)
 router.get('/', async (req, res) => {
   try {
-    const { status, search, page = 1, limit = 10 } = req.query;
+    const { status, search, page = 1, limit = 12 } = req.query;
     const skip = (parseInt(page) - 1) * parseInt(limit);
     // Build MongoDB query
     const query = {};
@@ -26,24 +26,28 @@ router.get('/', async (req, res) => {
         query.status = status.toLowerCase();
       }
     }
-    let students = await Student.find(query)
+    const allStudents = await Student.find(query)
       .select('fullName email university field status profileImage areasOfInterest createdAt graduationYear mymentors registeredevents')
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(parseInt(limit));
+      .sort({ createdAt: -1 });
+
     const now = new Date();
-    let result = students.map(s => {
+    let result = allStudents.map(s => {
       let statusVal = s.status || 'inactive';
       if (s.graduationYear && s.graduationYear < now.getFullYear()) statusVal = 'graduated';
       return { ...s.toObject(), status: statusVal };
     });
+
     // Graduation filter (handled after merging)
     if (status && status.toLowerCase() === 'graduated') {
       result = result.filter(s => s.status === 'graduated');
+    } else if (status && status.toLowerCase() !== 'all') {
+      result = result.filter(s => s.status === status.toLowerCase());
     }
-    const total = await Student.countDocuments(query);
-    const totalPages = Math.ceil(total / parseInt(limit)) || 1;
-    res.json({ students: result, totalPages });
+
+    const total = result.length;
+    const paginatedStudents = result.slice(skip, skip + parseInt(limit));
+
+    res.json({ students: paginatedStudents, total });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

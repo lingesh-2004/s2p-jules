@@ -3,6 +3,7 @@ import { useContext, useState } from "react";
 import { useQuery } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { UserContext } from "@/context/UserContext";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 const MyEvents = () => {
   const { showAlert } = useGlobalAlert();
@@ -57,8 +58,8 @@ const MyEvents = () => {
           Upcoming Events
         </h3>
         {isLoading ? (
-          <div className="text-center text-lg text-gray-500">
-            Loading events...
+          <div className="text-center">
+            <LoadingSpinner />
           </div>
         ) : isError ? (
           <div className="text-center text-lg text-red-500">
@@ -201,8 +202,8 @@ const MyEvents = () => {
           Past Events
         </h3>
         {isLoading ? (
-          <div className="text-center text-lg text-gray-500">
-            Loading events...
+          <div className="text-center">
+            <LoadingSpinner />
           </div>
         ) : isError ? (
           <div className="text-center text-lg text-red-500">

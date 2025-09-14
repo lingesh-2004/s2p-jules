@@ -48,9 +48,9 @@ router.post("/", async (req, res) => {
 // Get notifications for a user (to)
 router.get("/to/:to", async (req, res) => {
   try {
-    const { page = 1, limit = 10 } = req.query;
+    const { page = 1, limit = 12 } = req.query;
     const pageNum = parseInt(page, 10) || 1;
-    const limitNum = parseInt(limit, 10) || 10;
+    const limitNum = parseInt(limit, 10) || 12;
     const total = await Notification.countDocuments({ to: req.params.to });
     const totalPages = Math.ceil(total / limitNum);
     const notifications = await Notification.find({ to: req.params.to })
@@ -72,7 +72,7 @@ router.get("/to/:to", async (req, res) => {
 // Fetch notifications for a specific user (student)
 router.get("/", async (req, res) => {
   try {
-    const { to, page = 1, limit = 10 } = req.query;
+    const { to, page = 1, limit = 12 } = req.query;
     if (!to) {
       return res.status(400).json({ error: "'to' query param required" });
     }
