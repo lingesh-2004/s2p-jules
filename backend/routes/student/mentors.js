@@ -11,8 +11,8 @@ router.get('/', async (req, res) => {
     let mentorQuery = { status: 'active' };
     if (search && search.trim() !== '') {
       mentorQuery.$or = [
-        { fullName: { $regex: search, $options: 'i' } },
-        { expertise: { $regex: search, $options: 'i' } }
+          { fullName: { $regex: `^${search}`, $options: 'i' } },
+          { expertise: { $regex: `^${search}`, $options: 'i' } }
       ];
     }
     // Get total count for pagination
@@ -43,5 +43,7 @@ router.get('/', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+    // Consider indexing the fields used in the search query for better performance.
+    // Also, evaluate if pagination can be optimized further by using a more efficient method.
 
 module.exports = router;

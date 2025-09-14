@@ -77,6 +77,8 @@ const MentorSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now },
 });
 
+MentorSchema.index({ status: 1 });
+
 // Keep name and fullName in sync
 
 module.exports = mongoose.model("Mentor", MentorSchema);
