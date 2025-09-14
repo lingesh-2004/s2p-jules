@@ -198,81 +198,84 @@ const ViewMentors = () => {
           filteredMentors.map((mentor) => (
             <div
               key={mentor._id}
-              className="bg-gradient-to-br from-s2p-pale to-white p-6 rounded-2xl shadow-lg hover-lift border border-s2p-lavender/30 text-left"
+              className="bg-gradient-to-br from-s2p-pale to-white p-6 rounded-2xl shadow-lg hover-lift border border-s2p-lavender/30 text-left flex flex-col"
+              style={{ minHeight: '370px' }}
             >
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex items-center">
-                  {mentor.profileImage ? (
-                    <img
-                      src={mentor.profileImage}
-                      alt={mentor.fullName || mentor.name}
-                      className="w-16 h-16 rounded-full object-cover mr-4 border"
-                    />
-                  ) : (
-                    <div className="w-16 h-16 bg-s2p-dark-plum rounded-full flex items-center justify-center mr-4">
-                      <span className="text-2xl text-white">
-                        {(mentor.fullName || mentor.name || "?")
-                          .charAt(0)
-                          .toUpperCase()}
-                      </span>
+              <div className="flex-1 flex flex-col">
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-center">
+                    {mentor.profileImage ? (
+                      <img
+                        src={mentor.profileImage}
+                        alt={mentor.fullName || mentor.name}
+                        className="w-16 h-16 rounded-full object-cover mr-4 border"
+                      />
+                    ) : (
+                      <div className="w-16 h-16 bg-s2p-dark-plum rounded-full flex items-center justify-center mr-4">
+                        <span className="text-2xl text-white">
+                          {(mentor.fullName || mentor.name || "?")
+                            .charAt(0)
+                            .toUpperCase()}
+                        </span>
+                      </div>
+                    )}
+                    <div>
+                      <h3 className="font-bold text-s2p-dark-plum text-lg">
+                        {mentor.fullName || mentor.name}
+                      </h3>
+                      <p className="text-blue-500 font-medium">
+                        {mentor.jobTitle || mentor.position}
+                      </p>
+                      <p className="text-gray-600 text-sm">{mentor.company}</p>
                     </div>
-                  )}
+                  </div>
+                  <span
+                    className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(
+                      mentor.status || ""
+                    )}`}
+                  >
+                    {mentor.status
+                      ? mentor.status.charAt(0).toUpperCase() +
+                        mentor.status.slice(1)
+                      : "-"}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
                   <div>
-                    <h3 className="font-bold text-s2p-dark-plum text-lg">
-                      {mentor.fullName || mentor.name}
-                    </h3>
-                    <p className="text-blue-500 font-medium">
-                      {mentor.jobTitle || mentor.position}
-                    </p>
-                    <p className="text-gray-600 text-sm">{mentor.company}</p>
+                    <span className="text-gray-600">Students:</span>
+                    <div className="font-bold text-purple-600">
+                      {Array.isArray(mentor.mystudents)
+                        ? mentor.mystudents.length
+                        : "-"}
+                    </div>
                   </div>
-                </div>
-                <span
-                  className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(
-                    mentor.status || ""
-                  )}`}
-                >
-                  {mentor.status
-                    ? mentor.status.charAt(0).toUpperCase() +
-                      mentor.status.slice(1)
-                    : "-"}
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
-                <div>
-                  <span className="text-gray-600">Students:</span>
-                  <div className="font-bold text-purple-600">
-                    {Array.isArray(mentor.mystudents)
-                      ? mentor.mystudents.length
-                      : "-"}
+                  <div>
+                    <span className="text-gray-600">Events:</span>
+                    <div className="font-bold text-orange-600">
+                      {Array.isArray(mentor.myevents)
+                        ? mentor.myevents.length
+                        : "-"}
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <span className="text-gray-600">Events:</span>
-                  <div className="font-bold text-orange-600">
-                    {Array.isArray(mentor.myevents)
-                      ? mentor.myevents.length
-                      : "-"}
+                  <div>
+                    <span className="text-gray-600">Joined:</span>
+                    <div className="font-bold text-gray-700">
+                      {mentor.createdAt
+                        ? new Date(mentor.createdAt).toLocaleDateString()
+                        : "-"}
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <span className="text-gray-600">Joined:</span>
-                  <div className="font-bold text-gray-700">
-                    {mentor.createdAt
-                      ? new Date(mentor.createdAt).toLocaleDateString()
-                      : "-"}
-                  </div>
-                </div>
-                <div>
-                  <span className="text-gray-600">Expertise:</span>
-                  <div className="font-bold text-s2p-primary">
-                    {Array.isArray(mentor.expertise)
-                      ? mentor.expertise.join(", ")
-                      : mentor.expertise || "-"}
+                  <div>
+                    <span className="text-gray-600">Expertise:</span>
+                    <div className="font-bold text-s2p-primary">
+                      {Array.isArray(mentor.expertise)
+                        ? mentor.expertise.join(", ")
+                        : mentor.expertise || "-"}
+                    </div>
                   </div>
                 </div>
               </div>
-              <div className="flex space-x-2">
+              <div className="flex space-x-2 mt-auto">
                 <Button
                   size="sm"
                   className="flex-1 bg-s2p-primary hover:bg-s2p-medium text-white"
@@ -390,7 +393,6 @@ const ViewMentors = () => {
         />
       )}
 
-// RemoveMentorDialog component
 
       {/* Pagination Controls (ExploreEvents style with numbered buttons) */}
       <div className="flex justify-center items-center gap-2 mt-8">

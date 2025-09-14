@@ -53,8 +53,6 @@ const FindMentors = () => {
   }, [mentorStatuses, user?.email]);
 
   const filteredMentors = mentorsList
-    // Exclude inactive mentors
-    .filter((mentor) => !mentor.status || mentor.status.toLowerCase() !== "inactive")
     // Exclude mentors who are already in mymentors with 'active' status
     .filter((mentor) => mentorStatuses[mentor.email] !== "active")
     // Search filter

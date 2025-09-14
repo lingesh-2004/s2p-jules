@@ -18,31 +18,22 @@ router.get('/', async (req, res) => {
         { field: { $regex: s, $options: "i" } },
       ];
     }
-    // Get all users with role student
-    const users = await User.find({ role: 'student' });
-    const userStatusMap = Object.fromEntries(users.map(u => [u.email, u.status]));
     // Apply status filter in query if not 'all'
     if (status && status.toLowerCase() !== 'all') {
-      // Find all emails with matching status
-      let statusEmails = Object.entries(userStatusMap)
-        .filter(([email, s]) => {
-          if (status.toLowerCase() === 'graduated') return false; // handled after
-          return s && s.toLowerCase() === status.toLowerCase();
-        })
-        .map(([email]) => email);
-      if (statusEmails.length > 0) {
-        query.email = { $in: statusEmails };
+      if (status.toLowerCase() === 'graduated') {
+        // Graduation filter handled after fetching
       } else {
-        query.email = { $in: [] };
+        query.status = status.toLowerCase();
       }
     }
     let students = await Student.find(query)
+      .select('fullName email university field status profileImage areasOfInterest createdAt graduationYear mymentors registeredevents')
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(parseInt(limit));
     const now = new Date();
     let result = students.map(s => {
-      let statusVal = userStatusMap[s.email] || 'inactive';
+      let statusVal = s.status || 'inactive';
       if (s.graduationYear && s.graduationYear < now.getFullYear()) statusVal = 'graduated';
       return { ...s.toObject(), status: statusVal };
     });

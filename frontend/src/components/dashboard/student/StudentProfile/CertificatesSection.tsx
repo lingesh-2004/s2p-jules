@@ -15,6 +15,7 @@ const CertificatesSection: React.FC<CertificatesSectionProps> = ({
 }) => {
   const [newCertTitle, setNewCertTitle] = useState('');
   const [pendingImage, setPendingImage] = useState<string | null>(null);
+  const [previewImg, setPreviewImg] = useState<string | null>(null);
 
   const addCertificateImage = () => {
     if (pendingImage && newCertTitle.trim()) {
@@ -103,7 +104,7 @@ const CertificatesSection: React.FC<CertificatesSectionProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {certificates.map((cert) => (
               <div key={cert.id} className="relative group">
-                <div className="aspect-[4/3] rounded-lg overflow-hidden bg-muted border">
+                <div className="aspect-[4/3] rounded-lg overflow-hidden bg-muted border cursor-pointer" onClick={() => setPreviewImg(cert.imageUrl)}>
                   <img
                     src={cert.imageUrl}
                     alt={cert.title}
@@ -118,6 +119,7 @@ const CertificatesSection: React.FC<CertificatesSectionProps> = ({
                   variant="destructive"
                   size="sm"
                   className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                  onClickCapture={e => e.stopPropagation()}
                 >
                   <X className="w-4 h-4" />
                 </Button>
@@ -135,6 +137,31 @@ const CertificatesSection: React.FC<CertificatesSectionProps> = ({
             <Award className="w-12 h-12 mx-auto mb-3 opacity-50" />
             <p>No certificates added yet</p>
             <p className="text-sm">Upload images or paste links to your certificates</p>
+          </div>
+        )}
+        {/* Image Preview Modal */}
+        {previewImg && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
+            onClick={() => setPreviewImg(null)}
+          >
+            <div
+              className="relative bg-transparent"
+              onClick={e => e.stopPropagation()}
+            >
+              <img
+                src={previewImg}
+                alt="preview"
+                className="max-w-[90vw] max-h-[80vh] rounded shadow-lg border-2 border-white"
+              />
+              <button
+                className="absolute top-2 right-2 bg-white/80 hover:bg-white text-black rounded-full p-1 shadow"
+                onClick={() => setPreviewImg(null)}
+                aria-label="Close preview"
+              >
+                ×
+              </button>
+            </div>
           </div>
         )}
       </CardContent>

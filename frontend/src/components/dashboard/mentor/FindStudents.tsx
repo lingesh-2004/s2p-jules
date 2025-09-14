@@ -77,8 +77,6 @@ const FindStudents = () => {
         : student._id?.toString();
     if (myStudents.includes(studentId) || myStudents.includes(student.email))
       return false;
-    // Filter out inactive students (assume active if status missing)
-    if (student.status && student.status !== "active") return false;
     const term = searchTerm.toLowerCase();
     return (
       (student.fullName || "").toLowerCase().includes(term) ||
