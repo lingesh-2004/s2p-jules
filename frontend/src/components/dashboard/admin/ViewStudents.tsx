@@ -91,7 +91,7 @@ interface Student {
 const ViewStudents = () => {
   const { showAlert } = useGlobalAlert();
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("Active");
+  const [statusFilter, setStatusFilter] = useState("All");
   const [page, setPage] = useState(1);
   const limit = 10;
   const [showProfile, setShowProfile] = useState(false);
@@ -111,7 +111,7 @@ const ViewStudents = () => {
   } = useQuery<StudentsResponse, Error>({
     queryKey: ["admin-students", statusFilter, page, limit, searchTerm],
     queryFn: async () => {
-      let url = `/api/admin/students?status=${encodeURIComponent(statusFilter.toLowerCase())}&page=${page}&limit=${limit}`;
+      let url = `/api/admin/students?page=${page}&limit=${limit}`;
       if (searchTerm.trim()) {
         url += `&search=${encodeURIComponent(searchTerm.trim())}`;
       }
@@ -123,14 +123,18 @@ const ViewStudents = () => {
   const students = data?.students || [];
   const totalPages = data?.totalPages || 1;
 
-  const statusOptions = ["Active", "Inactive"];
-
+  const statusOptions = ["All", "Active", "Inactive"];
 
   // Only filter out students with status not matching filter (backend already filters by status)
   const filteredStudents = students.filter((student) => {
-    const matchesStatus = student.status?.toLowerCase() === statusFilter.toLowerCase();
-    return matchesStatus;
-  });
+    const status = (student.status || '').toLowerCase();
+    if (["pending", "approval pending", "rejected"].includes(status)) return false;
+    if (statusFilter === "All") {
+      return status === "active" || status === "inactive";
+    }
+    // Always compare lowercased status
+    return status === statusFilter.toLowerCase();
+});
 
   const getStatusColor = (status: string) => {
     switch (status) {

@@ -94,14 +94,14 @@ const ViewMentors = () => {
   // Pagination/filter/search state
   const [page, setPage] = useState(1);
   const limit = 10;
-  const [statusFilter, setStatusFilter] = useState("Active");
+  const [statusFilter, setStatusFilter] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedMentor, setSelectedMentor] = useState<Mentor | null>(null);
   const [showProfile, setShowProfile] = useState(false);
   const [showRemove, setShowRemove] = useState(false);
   const [removingMentor, setRemovingMentor] = useState<Mentor | null>(null);
 
-  const statusOptions = ["Active", "Inactive"];
+  const statusOptions = ["All", "Active", "Inactive"];
 
   // React Query for mentors
   type MentorsResponse = { mentors: Mentor[]; totalPages: number };
@@ -114,7 +114,11 @@ const ViewMentors = () => {
   } = useQuery<MentorsResponse, Error>({
     queryKey: ["admin-mentors", statusFilter, page, limit, searchTerm],
     queryFn: async () => {
-      let url = `/api/admin/mentors?status=${encodeURIComponent(statusFilter.toLowerCase())}&page=${page}&limit=${limit}`;
+      let url = `/api/admin/mentors?page=${page}&limit=${limit}`;
+      // For 'All', fetch both active and inactive
+      if (statusFilter !== "All") {
+        url += `&status=${encodeURIComponent(statusFilter.toLowerCase())}`;
+      }
       if (searchTerm.trim()) {
         url += `&search=${encodeURIComponent(searchTerm.trim())}`;
       }
@@ -128,10 +132,15 @@ const ViewMentors = () => {
 
   // Remove approval pending mentors from client-side filtering as well (for safety)
   // Only filter by search term, backend already filters by status
+  // Remove approval pending/rejected mentors from client-side filtering as well (for safety)
+  // For 'All', show both active and inactive; for others, show only the selected status
   const filteredMentors = mentors.filter((mentor) => {
     const status = mentor.status?.toLowerCase();
     if (status === "pending" || status === "approval pending" || status === "rejected") return false;
-    return true;
+    if (statusFilter === "All") {
+      return status === "active" || status === "inactive";
+    }
+    return status === statusFilter.toLowerCase();
   });
 
   const getStatusColor = (status: string) => {
