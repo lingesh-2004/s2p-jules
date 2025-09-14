@@ -1,4 +1,3 @@
-import CardSkeleton from "@/components/shared/CardSkeleton";
 import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 import { useState, useEffect } from "react";
 import { useQuery } from '@tanstack/react-query';
@@ -106,7 +105,7 @@ const FindMentors = () => {
         />
       </div>
       {isLoading || !mentorStatusesLoaded ? (
-        <CardSkeleton count={6} />
+        <div className="text-center text-lg text-gray-400">Loading mentors...</div>
       ) : isError ? (
         <div className="text-center text-lg text-red-500">Error loading mentors.</div>
       ) : filteredMentors.length === 0 ? (
