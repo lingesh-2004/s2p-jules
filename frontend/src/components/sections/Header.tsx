@@ -113,21 +113,7 @@ const Header = () => {
             >
               Events
             </button>
-            <button
-              onClick={() => {
-                setHomeDropdown(false);
-                setActiveSection("mentors");
-                navigate("/Mentors");
-              }}
-              className={`text-lg font-semibold transition-colors hover:text-s2p-pale ${
-                activeSection === "mentors" ||
-                window.location.pathname.toLowerCase() === "/mentors"
-                  ? "text-s2p-pale border-b-2 border-s2p-pale pb-1"
-                  : "text-white/80"
-              }`}
-            >
-              Mentors
-            </button>
+            {/* Mentors button removed */}
             <button
               onClick={() => {
                 setHomeDropdown(false);
@@ -198,16 +184,7 @@ const Header = () => {
               >
                 Events
               </button>
-              <button
-                onClick={() => {
-                  setIsOpen(false);
-                  setActiveSection("mentors");
-                  navigate("/Mentors");
-                }}
-                className="text-left py-3 px-5 text-base font-semibold text-white hover:bg-white/10 transition-colors"
-              >
-                Mentors
-              </button>
+              {/* Mentors button removed from mobile */}
               <button
                 onClick={() => {
                   setIsOpen(false);

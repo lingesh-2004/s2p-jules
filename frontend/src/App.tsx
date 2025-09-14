@@ -130,7 +130,6 @@ import Header from "@/components/sections/Header";
 import Footer from "@/components/sections/Footer";
 import JoinUsPage from "@/pages/JoinUs";
 import EventsPage from "@/pages/Events";
-import MentorsPage from "@/pages/Mentors";
 
 import JoinUsPopup from "@/components/sections/JoinUsPopup";
 
@@ -162,7 +161,6 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/Events" element={<EventsPage />} />
-              <Route path="/Mentors" element={<MentorsPage />} />
               <Route path="/JoinUs" element={<JoinUsPage />} />
               <Route
                 path="/PrivacyPolicy"

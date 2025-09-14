@@ -554,7 +554,7 @@ const JoinUsSection = () => {
               />
             </div>
             <Textarea
-              placeholder="Tell us about yourself and your career goals..."
+              placeholder="Tell us about your career goals and interests..."
               className="rounded-xl min-h-[120px]"
               name="goals"
               value={studentForm.goals}
