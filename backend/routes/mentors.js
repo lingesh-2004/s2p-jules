@@ -136,7 +136,7 @@ router.post("/resend-otp", async (req, res) => {
       return res.status(404).json({ error: "Mentor not found." });
     }
     // Generate new OTP
-  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
     const otpHash = await bcryptjs.hash(otp, 8);
     await Otp.findOneAndUpdate(
       { email },
@@ -319,15 +319,10 @@ router.post("/", async (req, res) => {
 
     // Check for duplicate email in User collection only (do not check Mentor collection)
     const existingUser = await User.findOne({ email });
-<<<<<<< HEAD
     if (existingMentor || existingUser) {
       return res
         .status(409)
-        .json({ error: "A mentor with this email already exists." });
-=======
-    if (existingUser) {
-      return res.status(409).json({ error: "A user with this email already exists." });
->>>>>>> a7118fa7733568df2df3a076d321756156955ec5
+        .json({ error: "A mentor or user with this email already exists." });
     }
 
     // Hash the password before saving
@@ -362,7 +357,7 @@ router.post("/", async (req, res) => {
     await user.save();
 
     // Generate OTP and send email
-  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
     const otpHash = await bcryptjs.hash(otp, 8);
     await Otp.findOneAndUpdate(
       { email },

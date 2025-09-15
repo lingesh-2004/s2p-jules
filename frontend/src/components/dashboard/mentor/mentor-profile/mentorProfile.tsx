@@ -48,36 +48,7 @@ const MentorProfile: React.FC = () => {
     );
     if (!res.ok) return;
     const data = await res.json();
-    setMentorData({
-      name: data.fullName || "",
-      email: data.email || "",
-      phone: data.phone || "",
-      designation: data.designation || "",
-      institution: data.institution || "",
-      yearsOfExperience: Number(data.yearsOfExperience) || 0,
-      bio: data.about || data.bio || "",
-      expertise: Array.isArray(data.expertise)
-        ? data.expertise
-        : data.expertise
-        ? [data.expertise]
-        : [],
-      mentorshipAreas: Array.isArray(data.mentorshipAreas)
-        ? data.mentorshipAreas
-        : [],
-      linkedinUrl: data.linkedinUrl || data.linkedin || "",
-      calendlyUrl: data.calendlyUrl || "",
-      hourlyRate: data.hourlyRate || 0,
-      currency: data.currency || "USD",
-      languages: data.languages
-        ? Array.isArray(data.languages)
-          ? data.languages
-          : [data.languages]
-        : [],
-      location: data.location || "",
-      timeZone: data.timeZone || "",
-      profileImage: data.profileImage || "",
-      bannerImage: data.bannerImage || "",
-    });
+    // No setMentorData: React Query manages mentorData state
     // Also update experience, education, certificates, highlights
     if (Array.isArray(data.professionalExperience))
       setExperienceData(data.professionalExperience);
@@ -168,7 +139,7 @@ const MentorProfile: React.FC = () => {
           <div className="flex-1 space-y-8">
             <MentorProfileHeader
               mentorData={mentorData}
-              onUpdateMentor={refetch}
+              onUpdateMentor={() => refetch()}
             />
             <ProfessionalExperience
               experienceData={experienceData}

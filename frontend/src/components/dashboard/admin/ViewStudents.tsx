@@ -103,36 +103,14 @@ const ViewStudents = () => {
   const [removing, setRemoving] = useState(false);
 
   // React Query for students
-<<<<<<< HEAD
-  type StudentsResponse = {
-    students: Student[];
-    totalPages: number;
-    total: number;
-    totalActive: number;
-    totalInactive: number;
-  };
+  type StudentsResponse = { students: Student[]; total: number };
   const { data, isLoading, isError, error, refetch } = useQuery<
     StudentsResponse,
     Error
   >({
     queryKey: ["admin-students", statusFilter, page, limit, searchTerm],
     queryFn: async () => {
-      let url = `/api/admin/students?status=${encodeURIComponent(
-        statusFilter.toLowerCase()
-      )}&page=${page}&limit=${limit}`;
-=======
-  type StudentsResponse = { students: Student[]; total: number };
-  const {
-    data,
-    isLoading,
-    isError,
-    error,
-    refetch,
-  } = useQuery<StudentsResponse, Error>({
-    queryKey: ["admin-students", statusFilter, page, limit, searchTerm],
-    queryFn: async () => {
       let url = `/api/admin/students?page=${page}&limit=${limit}&status=${statusFilter}`;
->>>>>>> a7118fa7733568df2df3a076d321756156955ec5
       if (searchTerm.trim()) {
         url += `&search=${encodeURIComponent(searchTerm.trim())}`;
       }
@@ -142,22 +120,11 @@ const ViewStudents = () => {
     },
   });
   const students = data?.students || [];
-<<<<<<< HEAD
-  const totalPages = data?.totalPages || 1;
-  const statusOptions = ["Active", "Inactive", "Graduated"];
-  // Only filter out students with status not matching filter (backend already filters by status)
-  const filteredStudents = students.filter((student) => {
-    const matchesStatus =
-      student.status?.toLowerCase() === statusFilter.toLowerCase();
-    return matchesStatus;
-  });
-=======
   const totalStudents = data?.total || 0;
   const totalPages = Math.ceil(totalStudents / limit);
 
-  const statusOptions = ["All", "Active", "Inactive", "Graduated"];
+  const statusOptions = ["All", "Active", "Inactive"];
 
->>>>>>> a7118fa7733568df2df3a076d321756156955ec5
   const getStatusColor = (status: string) => {
     switch (status) {
       case "active":
@@ -168,72 +135,66 @@ const ViewStudents = () => {
         return "bg-gray-100 text-gray-800";
     }
   };
-<<<<<<< HEAD
-  // Dynamic statistics from backend
-  const activeCount = data?.totalActive ?? 0;
-  const inactiveCount = data?.totalInactive ?? 0;
-  const totalStudents = activeCount + inactiveCount;
-  const graduatedCount = students.filter(
-    (s) => s.status?.toLowerCase() === "graduated"
-  ).length;
-=======
 
   // Dynamic statistics
-  const activeCount = students.filter((s) => s.status?.toLowerCase() === "active").length;
-  const inactiveCount = students.filter((s) => s.status?.toLowerCase() === "inactive").length;
->>>>>>> a7118fa7733568df2df3a076d321756156955ec5
+  const activeCount = students.filter(
+    (s) => s.status?.toLowerCase() === "active"
+  ).length;
+  const inactiveCount = students.filter(
+    (s) => s.status?.toLowerCase() === "inactive"
+  ).length;
 
   // Remove GPA/progress, show joined date, show profile image, popups for profile/remove
   return (
-      <div className="space-y-8">
-        <AdminHeader />
-        <div className="flex justify-between items-center">
-          <h2 className="text-3xl font-bold text-s2p-dark-plum">All Students</h2>
+    <div className="space-y-8">
+      <AdminHeader />
+      <div className="flex justify-between items-center">
+        <h2 className="text-3xl font-bold text-s2p-dark-plum">All Students</h2>
+      </div>
+      {/* Search and Filters */}
+      <div className="bg-white rounded-2xl p-6 shadow-lg">
+        <div className="grid md:grid-cols-2 gap-4 mb-4">
+          <Input
+            placeholder="Search students by name, university, or field..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="rounded-xl"
+          />
         </div>
-        {/* Search and Filters */}
-        <div className="bg-white rounded-2xl p-6 shadow-lg">
-          <div className="grid md:grid-cols-2 gap-4 mb-4">
-            <Input
-              placeholder="Search students by name, university, or field..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="rounded-xl"
-            />
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {statusOptions.map((status) => (
-              <Button
-                key={status}
-                variant={statusFilter === status ? "default" : "outline"}
-                size="sm"
-                onClick={() => setStatusFilter(status)}
-                className={`rounded-full border-s2p-dark-plum ${
-                  statusFilter === status
-                    ? "bg-s2p-dark-plum text-white border-s2p-dark-plum"
-                    : "text-s2p-dark-plum hover:bg-s2p-dark-plum/10"
-                }`}
-              >
-                {status}
-              </Button>
-            ))}
-          </div>
+        <div className="flex flex-wrap gap-2">
+          {statusOptions.map((status) => (
+            <Button
+              key={status}
+              variant={statusFilter === status ? "default" : "outline"}
+              size="sm"
+              onClick={() => setStatusFilter(status)}
+              className={`rounded-full border-s2p-dark-plum ${
+                statusFilter === status
+                  ? "bg-s2p-dark-plum text-white border-s2p-dark-plum"
+                  : "text-s2p-dark-plum hover:bg-s2p-dark-plum/10"
+              }`}
+            >
+              {status}
+            </Button>
+          ))}
         </div>
-<<<<<<< HEAD
       </div>
       {/* Students Grid */}
       <div className="grid md:grid-cols-3 gap-6">
         {isLoading ? (
-          <div className="col-span-3 text-center text-gray-500">Loading...</div>
+          <div className="col-span-3 text-center">
+            <LoadingSpinner />
+          </div>
         ) : isError ? (
           <div className="col-span-3 text-center text-red-500">
             {(error as Error).message}
           </div>
-        ) : filteredStudents.length === 0 ? (
+        ) : students.length === 0 && !isLoading ? (
           <div className="col-span-3 text-center text-gray-500">
             No students found.
           </div>
         ) : (
-          filteredStudents.map((student) => (
+          students.map((student) => (
             <div
               key={student._id}
               className="bg-gradient-to-br from-s2p-pale to-white p-6 rounded-2xl shadow-lg border border-s2p-lavender/30 text-left flex flex-col h-full"
@@ -251,65 +212,35 @@ const ViewStudents = () => {
                       <div className="w-16 h-16 bg-s2p-dark-plum rounded-full flex items-center justify-center mr-4">
                         <span className="text-2xl text-white">
                           {(student.fullName || "?").charAt(0).toUpperCase()}
-=======
-        {/* Students Grid */}
-        <div className="grid md:grid-cols-3 gap-6">
-          {isLoading ? (
-            <div className="col-span-3 text-center">
-              <LoadingSpinner />
-            </div>
-          ) : isError ? (
-            <div className="col-span-3 text-center text-red-500">{(error as Error).message}</div>
-          ) : students.length === 0 && !isLoading ? (
-            <div className="col-span-3 text-center text-gray-500">No students found.</div>
-          ) : (
-            students.map((student) => (
-                  <div
-                    key={student._id}
-                    className="bg-gradient-to-br from-s2p-pale to-white p-6 rounded-2xl shadow-lg border border-s2p-lavender/30 text-left flex flex-col h-full"
-                  >
-                    <div>
-                      <div className="flex justify-between items-start mb-4">
-                        <div className="flex items-center">
-                          {student.profileImage ? (
-                            <img
-                              src={student.profileImage}
-                              alt={student.fullName}
-                              className="w-16 h-16 rounded-full object-cover mr-4 border"
-                            />
-                          ) : (
-                            <div className="w-16 h-16 bg-s2p-dark-plum rounded-full flex items-center justify-center mr-4">
-                              <span className="text-2xl text-white">
-                                {(student.fullName || "?").charAt(0).toUpperCase()}
-                              </span>
-                            </div>
-                          )}
-                          <div>
-                            <h3 className="font-bold text-s2p-dark-plum text-lg">
-                              {student.fullName}
-                            </h3>
-                            <p className="text-blue-500 font-medium">
-                              {student.field}
-                            </p>
-                            <p className="text-gray-600 text-sm">
-                              {student.university}
-                            </p>
-                          </div>
-                        </div>
-                        <span
-                          className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(
-                            student.status || ""
-                          )}`}
-                        >
-                          {student.status || "-"}
->>>>>>> a7118fa7733568df2df3a076d321756156955ec5
                         </span>
                       </div>
-                      <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
-                        <div>
+                    )}
+                    <div>
+                      <h3 className="font-bold text-s2p-dark-plum text-lg">
+                        {student.fullName}
+                      </h3>
+                      <p className="text-blue-500 font-medium">
+                        {student.field}
+                      </p>
+                      <p className="text-gray-600 text-sm">
+                        {student.university}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(
+                      student.status || ""
+                    )}`}
+                  >
+                    {student.status || "-"}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
+                  <div>
                     <span className="text-gray-600">Areas of Interest:</span>
                     <div className="font-bold text-s2p-primary">
-                      {Array.isArray(student.areasOfInterest) && student.areasOfInterest.length > 0
+                      {Array.isArray(student.areasOfInterest) &&
+                      student.areasOfInterest.length > 0
                         ? student.areasOfInterest.join(", ")
                         : "-"}
                     </div>
@@ -408,54 +339,61 @@ const ViewStudents = () => {
           >
             Next
           </Button>
-<<<<<<< HEAD
-        ))}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-          disabled={page === totalPages}
-        >
-          Next
-        </Button>
-      </div>
-      {/* Statistics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-10">
-        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
-          <div className="text-3xl font-bold text-s2p-primary">
-            {totalStudents}
-          </div>
-          <div className="text-lg font-semibold text-gray-700 mt-2">
-            Total Students
-          </div>
-        </div>
-        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
-          <div className="text-3xl font-bold text-green-600">{activeCount}</div>
-          <div className="text-lg font-semibold text-gray-700 mt-2">Active</div>
-        </div>
-        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
-          <div className="text-3xl font-bold text-yellow-600">
-            {inactiveCount}
-          </div>
-          <div className="text-lg font-semibold text-gray-700 mt-2">
-            Inactive
-          </div>
-        </div>
-        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
-          <div className="text-3xl font-bold text-blue-600">
-            {graduatedCount}
-          </div>
-          <div className="text-lg font-semibold text-gray-700 mt-2">
-            Graduated
-          </div>
-        </div>
-      </div>
-=======
         </div>
       )}
->>>>>>> a7118fa7733568df2df3a076d321756156955ec5
     </div>
   );
 };
 
-export default ViewStudents;
+// ...existing code...
+
+// Student statistics UI
+const StudentStatistics = () => {
+  const { data, isLoading, isError } = useQuery<
+    { total: number; active: number; inactive: number },
+    Error
+  >({
+    queryKey: ["student-statistics"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/students/statistics");
+      if (!res.ok) throw new Error("Failed to fetch student statistics");
+      return res.json();
+    },
+  });
+  if (isLoading)
+    return (
+      <div className="text-center mt-8">
+        <LoadingSpinner />
+      </div>
+    );
+  if (isError || !data) return null;
+  return (
+    <div className="mt-12 bg-white rounded-2xl shadow-lg p-6 flex flex-wrap justify-center gap-8">
+      <div className="text-center">
+        <div className="text-3xl font-bold text-s2p-dark-plum">
+          {data.total}
+        </div>
+        <div className="text-gray-600">Total Students</div>
+      </div>
+      <div className="text-center">
+        <div className="text-3xl font-bold text-green-700">{data.active}</div>
+        <div className="text-gray-600">Active Students</div>
+      </div>
+      <div className="text-center">
+        <div className="text-3xl font-bold text-yellow-600">
+          {data.inactive}
+        </div>
+        <div className="text-gray-600">Inactive Students</div>
+      </div>
+    </div>
+  );
+};
+
+const ViewStudentsWithStats = () => (
+  <>
+    <ViewStudents />
+    <StudentStatistics />
+  </>
+);
+
+export default ViewStudentsWithStats;
