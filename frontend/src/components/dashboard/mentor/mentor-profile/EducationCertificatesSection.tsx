@@ -190,10 +190,10 @@ const EducationCertificatesSection: React.FC<
                     <li key={edu.id} className="mb-8 ml-4 relative">
                       <span className="absolute -left-7 top-2 w-4 h-4 bg-primary rounded-full shadow" />
                       <div className="bg-card p-4 rounded-lg shadow-md">
-                        <div className="font-semibold text-lg mb-1">
+                        <div className="font-semibold text-lg mb-1 text-safe">
                           {edu.degree}
                         </div>
-                        <div className="text-sm text-muted-foreground mb-1">
+                        <div className="text-sm text-muted-foreground mb-1 text-safe">
                           {edu.institution}
                         </div>
                         <div className="text-sm text-muted-foreground mb-1">
@@ -201,7 +201,7 @@ const EducationCertificatesSection: React.FC<
                         </div>
                         {/* Removed CGPA/grade/gradeType display */}
                         {edu.highlights && (
-                          <div className="text-sm mt-2">{edu.highlights}</div>
+                          <div className="text-sm mt-2 text-safe">{edu.highlights}</div>
                         )}
                       </div>
                     </li>

@@ -18,21 +18,22 @@ router.get('/', async (req, res) => {
         { field: { $regex: s, $options: "i" } },
       ];
     }
-    // Apply status filter in query if not 'all'
-    if (status && status.toLowerCase() !== 'all') {
-      if (status.toLowerCase() === 'graduated') {
-        // Graduation filter handled after fetching
-      } else {
-        query.status = status.toLowerCase();
-      }
-    }
+    // Do not filter by status in Student collection, will merge from User
     const allStudents = await Student.find(query)
       .select('fullName email university field status profileImage areasOfInterest createdAt graduationYear mymentors registeredevents')
       .sort({ createdAt: -1 });
 
+    // Merge User status
+    const emails = allStudents.map((s) => s.email);
+    const users = await User.find({ email: { $in: emails }, role: 'student' });
+    const userStatusMap = {};
+    users.forEach((u) => {
+      userStatusMap[u.email] = u.status;
+    });
+
     const now = new Date();
     let result = allStudents.map(s => {
-      let statusVal = s.status || 'inactive';
+      let statusVal = userStatusMap[s.email] || s.status || 'inactive';
       if (s.graduationYear && s.graduationYear < now.getFullYear()) statusVal = 'graduated';
       return { ...s.toObject(), status: statusVal };
     });

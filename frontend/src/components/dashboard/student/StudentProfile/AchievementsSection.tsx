@@ -341,7 +341,7 @@ const AchievementsSection: React.FC<AchievementsSectionProps> = ({
                             <span
                               className={`px-2 py-1 rounded-full text-xs font-medium ${getTypeColor(
                                 achievement.type
-                              )}`}
+                              )} text-safe`}
                             >
                               {achievement.type}
                             </span>
@@ -356,7 +356,7 @@ const AchievementsSection: React.FC<AchievementsSectionProps> = ({
                               </a>
                             )}
                           </div>
-                          <h3 className="text-lg font-semibold text-foreground mb-2">
+                          <h3 className="text-lg font-semibold text-foreground mb-2 text-safe">
                             {achievement.title}
                           </h3>
                           <div className="flex items-center gap-1 text-sm text-muted-foreground mb-3">
@@ -365,7 +365,7 @@ const AchievementsSection: React.FC<AchievementsSectionProps> = ({
                               {new Date(achievement.date).toLocaleDateString()}
                             </span>
                           </div>
-                          <p className="text-sm text-muted-foreground line-clamp-3">
+                          <p className="text-sm text-muted-foreground line-clamp-3 text-safe">
                             {achievement.description}
                           </p>
                         </div>

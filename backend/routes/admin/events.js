@@ -7,13 +7,23 @@ router.post("/", async (req, res) => {
   try {
     // Convert startDate to Date object
     const startDate = req.body.startDate ? new Date(req.body.startDate) : null;
+
+    // Handle time format
+    let { startTime, endTime, startPeriod, endPeriod } = req.body;
+    if (startTime && startPeriod) {
+      startTime = `${startTime}${startPeriod}`;
+    }
+    if (endTime && endPeriod) {
+      endTime = `${endTime}${endPeriod}`;
+    }
+
     const event = new Event({
       eventType: req.body.eventType,
       eventTitle: req.body.eventTitle,
       hostMentor: req.body.hostMentor,
       startDate,
-      startTime: req.body.startTime,
-      endTime: req.body.endTime,
+      startTime,
+      endTime,
       duration: req.body.duration,
       maxParticipants: req.body.maxParticipants,
       description: req.body.description,
@@ -83,6 +93,15 @@ router.put("/:id", async (req, res) => {
   try {
     const eventId = req.params.id;
     const update = { ...req.body };
+
+    // Handle time format
+    if (update.startTime && update.startPeriod) {
+      update.startTime = `${update.startTime}${update.startPeriod}`;
+    }
+    if (update.endTime && update.endPeriod) {
+      update.endTime = `${update.endTime}${update.endPeriod}`;
+    }
+
     if (update.startDate) {
       update.startDate = new Date(update.startDate);
     }

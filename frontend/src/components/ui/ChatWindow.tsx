@@ -78,7 +78,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ recipient, onClose }) => {
                   : "bg-white border"
               }`}
             >
-              <div>{msg.content}</div>
+              <div className="text-safe">{msg.content}</div>
               <div className="text-xs text-gray-400 mt-1">
                 {msg.timestamp
                   ? new Date(msg.timestamp).toLocaleTimeString([], {

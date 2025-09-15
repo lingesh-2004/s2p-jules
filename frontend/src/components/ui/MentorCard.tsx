@@ -30,13 +30,13 @@ const MentorCard = ({
           className="w-16 h-16 rounded-full object-cover mr-4 shadow-lg"
         />
         <div className="flex-1">
-          <h3 className="font-bold text-s2p-dark-plum text-lg">{name}</h3>
-          <p className="text-s2p-primary font-medium text-sm">{title}</p>
-          {company && <p className="text-gray-600 text-xs">{company}</p>}
+          <h3 className="font-bold text-s2p-dark-plum text-lg text-safe">{name}</h3>
+          <p className="text-s2p-primary font-medium text-sm text-safe">{title}</p>
+          {company && <p className="text-gray-600 text-xs text-safe">{company}</p>}
         </div>
       </div>
 
-      <p className="text-gray-700 text-sm leading-relaxed mb-4 flex-1">{bio}</p>
+      <p className="text-gray-700 text-sm leading-relaxed mb-4 flex-1 text-safe">{bio}</p>
 
       <div className="flex justify-between items-center pt-4 border-t border-gray-100">
         {rating && (

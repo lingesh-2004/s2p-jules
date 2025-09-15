@@ -42,6 +42,8 @@ module.exports = function(app) {
 
   // Admin students route
   app.use("/api/admin/students", require("./routes/admin/students"));
+  // Student statistics route
+  app.use("/api/admin/students", require("./routes/admin/studentStatistics"));
 
   // Admin partners route
   app.use("/api/admin/partners", require("./routes/admin/partners"));
@@ -51,6 +53,8 @@ module.exports = function(app) {
 
   // Admin mentors route
   app.use("/api/admin/mentors", require("./routes/admin/mentors"));
+  // Mentor statistics route
+  app.use("/api/admin/mentors", require("./routes/admin/mentorStatistics"));
 
   // Mentor students route
   app.use("/api/mentor/students", require("./routes/mentor/students"));

@@ -200,7 +200,7 @@ const MentorProfileProgress: React.FC<MentorProfileProgressProps> = ({
       <div className="bg-gradient-secondary p-4 rounded-lg mb-6">
         <div className="flex items-center gap-2">
           <Star className="w-5 h-5 text-primary" />
-          <p className="text-sm font-medium text-foreground">
+          <p className="text-sm font-medium text-foreground text-safe">
             {getMotivationalMessage()}
           </p>
         </div>
@@ -225,7 +225,7 @@ const MentorProfileProgress: React.FC<MentorProfileProgressProps> = ({
               <span
                 className={`text-sm font-medium ${
                   item.completed ? "text-foreground" : "text-muted-foreground"
-                }`}
+                } text-safe`}
               >
                 {item.label}
               </span>
@@ -281,8 +281,8 @@ const MentorProfileProgress: React.FC<MentorProfileProgressProps> = ({
             key={stat.key}
             className="text-center p-3 bg-muted/30 rounded-lg"
           >
-            <div className="text-lg font-bold text-primary">{stat.value}</div>
-            <div className="text-xs text-muted-foreground">{stat.label}</div>
+            <div className="text-lg font-bold text-primary text-safe">{stat.value}</div>
+            <div className="text-xs text-muted-foreground text-safe">{stat.label}</div>
           </div>
         ))}
       </div>

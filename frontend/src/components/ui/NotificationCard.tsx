@@ -40,7 +40,7 @@ const NotificationCard = ({ message, date, type }: NotificationCardProps) => {
       <div className="flex items-start space-x-3">
         <span className="mr-2">{getTypeIcon(type)}</span>
         <div className="flex-1">
-          <p className="text-gray-800 leading-relaxed mb-2">{message}</p>
+          <p className="text-gray-800 leading-relaxed mb-2 text-safe">{message}</p>
           <p className="text-sm text-gray-500">{date}</p>
         </div>
       </div>

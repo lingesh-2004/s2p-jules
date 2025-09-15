@@ -424,4 +424,47 @@ const ViewMentors = () => {
   );
 };
 
-export default ViewMentors;
+// ...existing code...
+
+// Mentor statistics UI
+const MentorStatistics = () => {
+  const { data, isLoading, isError } = useQuery<{ total: number; active: number; inactive: number; pending: number }, Error>({
+    queryKey: ["mentor-statistics"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/mentors/statistics");
+      if (!res.ok) throw new Error("Failed to fetch mentor statistics");
+      return res.json();
+    },
+  });
+  if (isLoading) return <div className="text-center mt-8"><LoadingSpinner /></div>;
+  if (isError || !data) return null;
+  return (
+    <div className="mt-12 bg-white rounded-2xl shadow-lg p-6 flex flex-wrap justify-center gap-8">
+      <div className="text-center">
+        <div className="text-3xl font-bold text-s2p-dark-plum">{data.total}</div>
+        <div className="text-gray-600">Total Mentors</div>
+      </div>
+      <div className="text-center">
+        <div className="text-3xl font-bold text-green-700">{data.active}</div>
+        <div className="text-gray-600">Active Mentors</div>
+      </div>
+      <div className="text-center">
+        <div className="text-3xl font-bold text-yellow-600">{data.inactive}</div>
+        <div className="text-gray-600">Inactive Mentors</div>
+      </div>
+      <div className="text-center">
+        <div className="text-3xl font-bold text-blue-700">{data.pending}</div>
+        <div className="text-gray-600">Pending Mentors</div>
+      </div>
+    </div>
+  );
+};
+
+const ViewMentorsWithStats = () => (
+  <>
+    <ViewMentors />
+    <MentorStatistics />
+  </>
+);
+
+export default ViewMentorsWithStats;

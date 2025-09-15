@@ -581,7 +581,7 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
             <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
               <div className="w-full">
                 <div className="flex items-center justify-between mb-2">
-                  <h1 className="text-3xl font-bold text-foreground">
+                  <h1 className="text-3xl font-bold text-foreground text-safe">
                     {mentorData.name}
                   </h1>
                   <div className="text-2xl font-bold text-primary ml-4">
@@ -589,18 +589,18 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2">
-                  <p className="text-xl text-primary font-semibold">
+                  <p className="text-xl text-primary font-semibold text-safe">
                     {mentorData.designation}
                   </p>
-                  <p className="text-base text-muted-foreground">
+                  <p className="text-base text-muted-foreground text-safe">
                     {mentorData.institution}
                   </p>
-                  <p className="text-base text-muted-foreground">
+                  <p className="text-base text-muted-foreground text-safe">
                     <Mail className="inline w-4 h-4 mr-1" />
                     {mentorData.email}
                   </p>
                   {mentorData.phone && (
-                    <p className="text-base text-muted-foreground">
+                    <p className="text-base text-muted-foreground text-safe">
                       <Phone className="inline w-4 h-4 mr-1" />
                       {mentorData.phone}
                     </p>
@@ -620,7 +620,7 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
                     <Badge
                       key={index}
                       variant="secondary"
-                      className="bg-primary/10 text-primary"
+                      className="bg-primary/10 text-primary text-safe"
                     >
                       {area}
                     </Badge>
@@ -639,7 +639,7 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
                     <Badge
                       key={area.id}
                       variant="outline"
-                      className="border-primary text-primary"
+                      className="border-primary text-primary text-safe"
                     >
                       #{area.name}
                     </Badge>
@@ -651,7 +651,7 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
             {mentorData.bio && (
               <div className="mb-6">
                 <h3 className="font-semibold text-foreground mb-3">About</h3>
-                <p className="text-muted-foreground leading-relaxed">
+                <p className="text-muted-foreground leading-relaxed text-safe">
                   {mentorData.bio}
                 </p>
               </div>
@@ -670,17 +670,17 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
                         key={highlight.id}
                         className="flex flex-col md:flex-row md:items-center md:gap-4"
                       >
-                        <span className="font-medium text-primary">
+                        <span className="font-medium text-primary text-safe">
                           {highlight.title}
                         </span>
-                        <span className="text-muted-foreground">
+                        <span className="text-muted-foreground text-safe">
                           {highlight.description}
                         </span>
-                        <span className="text-muted-foreground">
+                        <span className="text-muted-foreground text-safe">
                           {highlight.date}
                         </span>
                         {highlight.tags && highlight.tags.length > 0 && (
-                          <span className="text-muted-foreground">
+                          <span className="text-muted-foreground text-safe">
                             Tags: {highlight.tags.join(", ")}
                           </span>
                         )}

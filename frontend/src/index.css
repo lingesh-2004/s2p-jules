@@ -125,4 +125,8 @@
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
+
+  .text-safe {
+    overflow-wrap: break-word;
+  }
 }    

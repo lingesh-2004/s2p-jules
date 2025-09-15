@@ -256,7 +256,7 @@ const ProfessionalExperienceSection: React.FC<
 
                       <div className="flex-1 pb-8">
                         <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-2">
-                          <h3 className="text-lg font-semibold text-foreground">
+                          <h3 className="text-lg font-semibold text-foreground text-safe">
                             {exp.position}
                           </h3>
                           <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -268,7 +268,7 @@ const ProfessionalExperienceSection: React.FC<
 
                         <div className="flex items-center gap-2 mb-3">
                           <Building className="w-4 h-4 text-muted-foreground" />
-                          <span className="text-primary font-medium">
+                          <span className="text-primary font-medium text-safe">
                             {exp.company}
                           </span>
                           {exp.current && (
@@ -291,7 +291,7 @@ const ProfessionalExperienceSection: React.FC<
                                 {exp.responsibilities
                                   .filter((resp) => resp.trim())
                                   .map((resp, idx) => (
-                                    <li key={idx}>{resp}</li>
+                                    <li key={idx} className="text-safe">{resp}</li>
                                   ))}
                               </ul>
                             </div>
@@ -304,7 +304,7 @@ const ProfessionalExperienceSection: React.FC<
                             </h4>
                             <ul className="list-disc list-inside space-y-1 text-sm text-primary">
                               {exp.achievements.map((achievement, idx) => (
-                                <li key={idx}>{achievement}</li>
+                                <li key={idx} className="text-safe">{achievement}</li>
                               ))}
                             </ul>
                           </div>
