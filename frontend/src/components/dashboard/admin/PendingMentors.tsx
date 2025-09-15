@@ -3,6 +3,8 @@ import { AlertTriangle } from "lucide-react";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
+import { CustomPagination } from "@/components/ui/CustomPagination";
+
 type PendingMentor = {
   _id: string;
   fullName?: string;
@@ -64,7 +66,7 @@ const PendingMentors = () => {
       return res.json();
     },
     onSuccess: () => {
-      refetch();
+      queryClient.invalidateQueries({ queryKey: ["pending-mentors"] });
     },
     onError: () => {
       showAlert("Failed to update mentor status.");
@@ -82,7 +84,7 @@ const PendingMentors = () => {
       return res.json();
     },
     onSuccess: () => {
-      refetch();
+      queryClient.invalidateQueries({ queryKey: ["pending-mentors"] });
     },
     onError: () => {
       showAlert("Failed to update mentor status.");
@@ -261,36 +263,13 @@ const PendingMentors = () => {
             ))
         )}
       </div>
-      {/* Pagination Controls (ExploreEvents style with numbered buttons) */}
-      <div className="flex justify-center items-center gap-2 mt-8">
-        <button
-          className="border rounded px-3 py-1 text-sm"
-          onClick={() => setPage((p) => Math.max(1, p - 1))}
-          disabled={page === 1 || isLoading}
-        >
-          Prev
-        </button>
-        {Array.from({ length: totalPages }, (_, i) => (
-          <button
-            key={i}
-            className={`border rounded px-3 py-1 text-sm ${
-              page === i + 1
-                ? "bg-s2p-primary text-white font-bold"
-                : "bg-white"
-            }`}
-            onClick={() => setPage(i + 1)}
-            disabled={page === i + 1 || isLoading}
-          >
-            {i + 1}
-          </button>
-        ))}
-        <button
-          className="border rounded px-3 py-1 text-sm"
-          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-          disabled={page === totalPages || isLoading}
-        >
-          Next
-        </button>
+      {/* Pagination Controls */}
+      <div className="mt-8">
+        <CustomPagination
+          page={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+        />
       </div>
       {/* Confirmation Popup */}
       {actionMentor && actionType && (

@@ -1,48 +1,46 @@
 const express = require('express');
 const router = express.Router();
+const Event = require('../models/Event');
 
-// Example static events data. Replace with DB query in production.
-const events = [
-  {
-    title: "React Development Workshop",
-    type: "Webinars",
-    date: "Dec 28, 2024",
-    description: "Learn advanced React patterns and best practices from industry experts."
-  },
-  {
-    title: "AI/ML Hackathon 2024",
-    type: "Hackathons",
-    date: "Jan 15, 2025",
-    description: "48-hour intensive hackathon focusing on artificial intelligence solutions."
-  },
-  {
-    title: "Frontend Developer Internship",
-    type: "Internships",
-    date: "Ongoing",
-    description: "3-month paid internship opportunity with top tech companies."
-  },
-  {
-    title: "Mobile App Development",
-    type: "Freelance",
-    date: "Dec 30, 2024",
-    description: "Freelance project opportunity for building mobile applications."
-  },
-  {
-    title: "DevOps Masterclass",
-    type: "Webinars",
-    date: "Jan 5, 2025",
-    description: "Comprehensive guide to modern DevOps practices and tools."
-  },
-  {
-    title: "Startup Pitch Competition",
-    type: "Hackathons",
-    date: "Feb 10, 2025",
-    description: "Present your startup idea to a panel of investors and industry experts."
+// GET /api/events - Get all events (paginated)
+router.get('/', async (req, res) => {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
+
+    try {
+        const events = await Event.find().skip(skip).limit(limit);
+        const totalEvents = await Event.countDocuments();
+        const totalPages = Math.ceil(totalEvents / limit);
+        res.json({ events, totalPages });
+    } catch (error) {
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
+// POST /api/events/my-events - Get paginated events for a student
+router.post('/my-events', async (req, res) => {
+  const { eventIds } = req.body;
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 10;
+  const skip = (page - 1) * limit;
+
+  if (!eventIds || !Array.isArray(eventIds)) {
+    return res.status(400).json({ message: 'eventIds are required' });
   }
-];
 
-router.get('/events', (req, res) => {
-  res.json(events);
+  try {
+    const events = await Event.find({ _id: { $in: eventIds } })
+      .skip(skip)
+      .limit(limit);
+
+    const totalEvents = await Event.countDocuments({ _id: { $in: eventIds } });
+    const totalPages = Math.ceil(totalEvents / limit);
+
+    res.json({ events, totalPages });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error' });
+  }
 });
 
 module.exports = router;

@@ -1,11 +1,10 @@
 import { Check, X } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 const EventRequests = () => {
+  const queryClient = useQueryClient();
   // Helper to format legacy duration object
   const formatLegacyDuration = (duration) => {
     if (!duration || typeof duration !== 'object') return null;
@@ -147,7 +146,7 @@ const EventRequests = () => {
       return res.json();
     },
     onSuccess: () => {
-      refetch();
+      queryClient.invalidateQueries({ queryKey: ["event-requests-admin"] });
     },
   });
 
@@ -178,7 +177,7 @@ const EventRequests = () => {
       return res.json();
     },
     onSuccess: () => {
-      refetch();
+      queryClient.invalidateQueries({ queryKey: ["event-requests-admin"] });
     },
   });
   if (isLoading) {

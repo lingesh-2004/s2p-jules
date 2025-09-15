@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useState } from "react";
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -58,7 +59,6 @@ const getNotificationBg = (type: string) => {
 
 const StudentNotifications = () => {
   const { user } = useUser();
-  const [notifications, setNotifications] = useState<Notification[]>([]); // for local updates only
 
   // Pagination state
   const [page, setPage] = useState(1);
@@ -79,7 +79,16 @@ const StudentNotifications = () => {
 
   // Accept/Reject button logic for mentor_connect notification
   const handleAcceptMentorOffer = async (notification: Notification) => {
-    // 1. Send notification to mentor
+    // 1. Mark the mentor_connect notification as responded (response: true)
+    if (notification.type === "mentor_connect") {
+      await fetch(`/api/notifications/${notification._id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ response: true }),
+      });
+      await refetch();
+    }
+    // 2. Send notification to mentor
     await fetch(`/api/notifications`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -95,23 +104,32 @@ const StudentNotifications = () => {
         },
       }),
     });
-    // 2. Add mentor to student's mymentors
+    // 3. Add mentor to student's mymentors
     await fetch(`/api/students/add-mentor`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ studentEmail: user?.email, mentorEmail: notification.from }),
     });
-    // 3. Add student to mentor's mystudents
+    // 4. Add student to mentor's mystudents
     await fetch(`/api/mentor_students/add-student`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ mentorEmail: notification.from, studentEmail: user?.email }),
     });
-    // 4. Remove notification from UI
-    setNotifications((prev) => prev.filter((n) => n._id !== notification._id));
+    await refetch();
   };
 
   const handleRejectMentorOffer = async (notification: Notification) => {
+    // 1. Mark the mentor_connect notification as responded (response: true)
+    if (notification.type === "mentor_connect") {
+      await fetch(`/api/notifications/${notification._id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ response: true }),
+      });
+      await refetch();
+    }
+    // 2. Send notification to mentor
     await fetch(`/api/notifications`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -127,7 +145,7 @@ const StudentNotifications = () => {
         },
       }),
     });
-    setNotifications((prev) => prev.filter((n) => n._id !== notification._id));
+    await refetch();
   };
 
   // React Query for notifications
@@ -147,7 +165,23 @@ const StudentNotifications = () => {
     enabled: !!user?.email,
   });
 
-  const notificationsList = notifications.length > 0 ? notifications : (notificationsData?.notifications || []);
+  // Filter out notifications with response true
+  const notificationsList = (notificationsData?.notifications || []).filter(n => n.response !== true);
+
+  // Mark all unread notifications as read when notifications are loaded
+  useEffect(() => {
+    if (notificationsList.length > 0) {
+      notificationsList.forEach((notification) => {
+        if (!notification.read) {
+          fetch(`/api/notifications/${notification._id}/read`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ read: true }),
+          });
+        }
+      });
+    }
+  }, [notificationsList]);
   const totalPages = notificationsData?.totalPages || 1;
 
   return (

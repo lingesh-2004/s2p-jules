@@ -4,15 +4,15 @@ import { useQuery } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { UserContext } from "@/context/UserContext";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
+import { CustomPagination } from "@/components/ui/CustomPagination";
 
 const MyEvents = () => {
   const { showAlert } = useGlobalAlert();
   const { user } = useContext(UserContext);
-  const [registeredEvents, setRegisteredEvents] = useState([]); // for local UI updates only
-  const [pastEvents, setPastEvents] = useState([]); // for local UI updates only
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
   const [detailsModalEvent, setDetailsModalEvent] = useState(null);
-
+  const [page, setPage] = useState(1);
+  const limit = 5; //
   // React Query for student and events
   const {
     data: eventsData,
@@ -20,33 +20,45 @@ const MyEvents = () => {
     isError,
     refetch,
   } = useQuery({
-    queryKey: ["myEvents", user?.email],
+    queryKey: ["myEvents", user?.email, page, limit],
     queryFn: async () => {
-      if (!user?.email) return { registeredEvents: [], pastEvents: [] };
+      if (!user?.email) return { registeredEvents: [], pastEvents: [], totalPages: 1 };
+      // Fetch student data to get registered event IDs
       const studentRes = await fetch(`/api/students/by-email/${user.email}`);
       const student = studentRes.ok ? await studentRes.json() : null;
-      if (!student || !student.registeredevents) return { registeredEvents: [], pastEvents: [] };
-      const eventRes = await fetch(`/api/admin/events`);
-      const allEventsObj = eventRes.ok ? await eventRes.json() : { events: [] };
-      const allEvents = Array.isArray(allEventsObj.events) ? allEventsObj.events : allEventsObj;
-      const registeredEvents = allEvents.filter(
-        (ev) =>
-          student.registeredevents.includes(ev._id) &&
-          ev.status !== "completed" &&
-          ev.status !== "cancelled"
+      if (!student || !student.registeredevents) return { registeredEvents: [], pastEvents: [], totalPages: 1 };
+
+      // Fetch paginated events
+      const eventRes = await fetch(`/api/events/my-events?page=${page}&limit=${limit}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ eventIds: student.registeredevents }),
+      });
+
+      if (!eventRes.ok) {
+        throw new Error('Failed to fetch events');
+      }
+
+      const { events, totalPages } = await eventRes.json();
+
+      // Separate events into registered and past
+      const registeredEvents = events.filter(
+        (ev) => ev.status !== "completed" && ev.status !== "cancelled"
       );
-      const pastEvents = allEvents.filter(
-        (ev) =>
-          student.registeredevents.includes(ev._id) &&
-          ev.status === "completed"
+      const pastEvents = events.filter(
+        (ev) => ev.status === "completed"
       );
-      return { registeredEvents, pastEvents };
+
+      return { registeredEvents, pastEvents, totalPages };
     },
     enabled: !!user?.email,
   });
 
-  const registeredEventsList = registeredEvents.length > 0 ? registeredEvents : (eventsData?.registeredEvents || []);
-  const pastEventsList = pastEvents.length > 0 ? pastEvents : (eventsData?.pastEvents || []);
+  const registeredEventsList = eventsData?.registeredEvents || [];
+  const pastEventsList = eventsData?.pastEvents || [];
+  const totalPages = eventsData?.totalPages || 1;
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto">
@@ -114,52 +126,44 @@ const MyEvents = () => {
                     <span className="text-gray-600 text-sm">Time:</span>
                     <div className="font-medium">
                       {typeof event.startTime === 'object' && event.startTime !== null
-                        ? `${event.startTime.hours ?? 0}:${event.startTime.minutes?.toString().padStart(2, '0') ?? '00'}`
+                        ? `${event.startTime.hours ?? 0}:${event.startTime.minutes?.toString().padStart(2, '0') ?? '00'} - ${event.endTime.hours ?? 0}:${event.endTime.minutes?.toString().padStart(2, '0') ?? '00'}`
                         : event.startTime}
                     </div>
                   </div>
-                  <div>
-                    <span className="text-gray-600 text-sm">Duration:</span>
-                    <div className="font-medium">
-                      {typeof event.duration === 'object' && event.duration !== null
-                        ? `${event.duration.hours ?? 0}h ${event.duration.minutes ?? 0}m`
-                        : `${event.duration} hours`}
+
+                  {event.eventType !== 'Internship' && (
+                    <div>
+                      <span className="text-gray-600 text-sm">Duration:</span>
+                      <div className="font-medium">
+                        {typeof event.duration === 'object' && event.duration !== null
+                          ? `${event.duration.hours ?? 0}h ${event.duration.minutes ?? 0}m`
+                          : `${event.duration} hours`}
+                      </div>
+
                     </div>
-                  </div>
-                  <div className="flex items-center justify-center">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="border-s2p-primary text-s2p-primary"
-                      onClick={() => {
-                        setDetailsModalEvent(event);
-                        setDetailsModalOpen(true);
-                      }}
-                    >
-                      View Details
-                    </Button>
-                  </div>
+                  )}
                 </div>
-                <div className="flex space-x-3 mt-2">
+
+                <div className="flex flex-wrap gap-2 mt-4">
+
                   {event.eventLink ? (
                     <a
                       href={event.eventLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-block bg-s2p-primary hover:bg-s2p-medium text-white px-4 py-2 rounded-xl text-sm font-semibold text-center min-w-[140px]"
-                      style={{ minWidth: "140px", textAlign: "center" }}
+                      className="flex-1 text-center bg-s2p-primary hover:bg-s2p-medium text-white px-4 py-2 rounded-xl text-sm font-semibold"
                     >
                       Join Event
                     </a>
                   ) : (
-                    <span className="text-gray-400 italic inline-block min-w-[140px] text-center">
+                    <span className="flex-1 text-center text-gray-400 italic px-4 py-2 rounded-xl text-sm">
                       Link Coming Soon
                     </span>
                   )}
                   <Button
                     size="sm"
                     variant="outline"
-                    className="border-red-300 text-red-600 hover:bg-red-50"
+                    className="flex-1 border-red-300 text-red-600 hover:bg-red-50"
                     onClick={async () => {
                       if (!user?.email) return;
                       try {
@@ -175,10 +179,6 @@ const MyEvents = () => {
                           const data = await res.json().catch(() => ({}));
                           showAlert(data.error || "Failed to cancel registration");
                         } else {
-                          // Remove event from UI only after success
-                          setRegisteredEvents((prev) =>
-                            prev.filter((ev) => ev._id !== event._id)
-                          );
                           // Refetch events to sync state
                           refetch();
                         }
@@ -188,6 +188,17 @@ const MyEvents = () => {
                     }}
                   >
                     Cancel Registration
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="flex-1 border-s2p-primary text-s2p-primary"
+                    onClick={() => {
+                      setDetailsModalEvent(event);
+                      setDetailsModalOpen(true);
+                    }}
+                  >
+                    View Details
                   </Button>
                 </div>
               </div>
@@ -314,6 +325,13 @@ const MyEvents = () => {
           </div>
         </div>
       )}
+       <div className="mt-8">
+        <CustomPagination
+          page={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+        />
+      </div>
     </div>
   );
 };

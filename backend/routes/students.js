@@ -125,17 +125,20 @@ router.get("/mystudents/:mentorEmail", async (req, res) => {
   }
 });
 
-// POST /students/add-mentor - Add mentor to student's mymentors array
-router.post("/add-mentor", async (req, res) => {
+// PATCH /students/add-mentor - Add mentor to student's mymentors array
+router.patch("/add-mentor", async (req, res) => {
   try {
-    const { studentId, mentorId } = req.body;
-    if (!studentId || !mentorId) {
-      return res.status(400).json({ error: "studentId and mentorId required" });
+    const { studentEmail, mentorEmail } = req.body;
+    if (!studentEmail || !mentorEmail) {
+      return res.status(400).json({ error: "studentEmail and mentorEmail required" });
     }
-    const student = await Student.findById(studentId);
+    const student = await Student.findOne({ email: studentEmail });
     if (!student) return res.status(404).json({ error: "Student not found" });
-    if (!student.mymentors.includes(mentorId)) {
-      student.mymentors.push(mentorId);
+    const mentor = await Mentor.findOne({ email: mentorEmail });
+    if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+
+    if (!student.mymentors.includes(mentor._id)) {
+      student.mymentors.push(mentor._id);
       await student.save();
     }
     res.json({ message: "Mentor added to student's mymentors", mymentors: student.mymentors });
