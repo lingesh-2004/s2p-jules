@@ -111,11 +111,19 @@ const MyEvents = () => {
                   </div>
                   <div>
                     <span className="text-gray-600 text-sm">Time:</span>
-                    <div className="font-medium">{event.startTime}</div>
+                    <div className="font-medium">
+                      {typeof event.startTime === 'object' && event.startTime !== null
+                        ? `${event.startTime.hours ?? 0}:${event.startTime.minutes?.toString().padStart(2, '0') ?? '00'}`
+                        : event.startTime}
+                    </div>
                   </div>
                   <div>
                     <span className="text-gray-600 text-sm">Duration:</span>
-                    <div className="font-medium">{event.duration} hours</div>
+                    <div className="font-medium">
+                      {typeof event.duration === 'object' && event.duration !== null
+                        ? `${event.duration.hours ?? 0}h ${event.duration.minutes ?? 0}m`
+                        : `${event.duration} hours`}
+                    </div>
                   </div>
                   <div className="flex items-center justify-center">
                     <Button
@@ -162,16 +170,19 @@ const MyEvents = () => {
                             body: JSON.stringify({ email: user.email }),
                           }
                         );
-                        if (!res.ok)
-                          throw new Error("Failed to cancel registration");
-                        // Remove event from UI
-                        setRegisteredEvents((prev) =>
-                          prev.filter((ev) => ev._id !== event._id)
-                        );
+                        if (!res.ok) {
+                          const data = await res.json().catch(() => ({}));
+                          showAlert(data.error || "Failed to cancel registration");
+                        } else {
+                          // Remove event from UI only after success
+                          setRegisteredEvents((prev) =>
+                            prev.filter((ev) => ev._id !== event._id)
+                          );
+                          // Refetch events to sync state
+                          refetch();
+                        }
                       } catch (err) {
-                        showAlert(
-                          err.message || "Error cancelling registration"
-                        );
+                        showAlert(err.message || "Error cancelling registration");
                       }
                     }}
                   >

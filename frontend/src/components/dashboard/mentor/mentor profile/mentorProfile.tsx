@@ -65,7 +65,7 @@ const MentorProfile: React.FC = () => {
       mentorshipAreas: Array.isArray(data.mentorshipAreas)
         ? data.mentorshipAreas
         : [],
-      linkedinUrl: data.linkedin || "",
+      linkedinUrl: data.linkedinUrl || data.linkedin || "",
       calendlyUrl: data.calendlyUrl || "",
       hourlyRate: data.hourlyRate || 0,
       currency: data.currency || "USD",
@@ -148,9 +148,9 @@ const MentorProfile: React.FC = () => {
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <div className="flex flex-col lg:flex-row gap-8">
           {/* Main Content */}
-          <div className="lg:col-span-3 space-y-8">
+          <div className="flex-1 space-y-8">
             <MentorProfileHeader
               mentorData={mentorData}
               onUpdateMentor={fetchMentorData}
@@ -282,18 +282,8 @@ const MentorProfile: React.FC = () => {
           </div>
 
           {/* Sidebar */}
-          <div className="lg:col-span-1">
+          <div className="w-full lg:w-80 flex-shrink-0">
             <div className="sticky top-8 flex flex-col items-center">
-              {/* Sticky profile photo */}
-              {mentorData.profileImage && (
-                <div className="mb-6">
-                  <img
-                    src={mentorData.profileImage}
-                    alt="Profile"
-                    className="w-24 h-24 rounded-full object-cover border-4 border-primary shadow-lg"
-                  />
-                </div>
-              )}
               <MentorProfileProgress
                 mentorData={mentorData}
                 experienceCount={experienceData.length}

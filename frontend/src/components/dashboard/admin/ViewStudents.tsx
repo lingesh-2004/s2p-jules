@@ -37,7 +37,8 @@ function RemoveStudentDialog(props: RemoveStudentDialogProps) {
             Are you sure you want to delete this user?
           </h3>
           <p className="text-gray-600 mb-6">
-            This will set their status to inactive and they will not be able to login anymore.
+            This will set their status to inactive and they will not be able to
+            login anymore.
           </p>
           <div className="flex justify-center gap-4">
             <Button
@@ -100,17 +101,22 @@ const ViewStudents = () => {
   const [removing, setRemoving] = useState(false);
 
   // React Query for students
-  type StudentsResponse = { students: Student[]; totalPages: number };
-  const {
-    data,
-    isLoading,
-    isError,
-    error,
-    refetch,
-  } = useQuery<StudentsResponse, Error>({
+  type StudentsResponse = {
+    students: Student[];
+    totalPages: number;
+    total: number;
+    totalActive: number;
+    totalInactive: number;
+  };
+  const { data, isLoading, isError, error, refetch } = useQuery<
+    StudentsResponse,
+    Error
+  >({
     queryKey: ["admin-students", statusFilter, page, limit, searchTerm],
     queryFn: async () => {
-      let url = `/api/admin/students?status=${encodeURIComponent(statusFilter.toLowerCase())}&page=${page}&limit=${limit}`;
+      let url = `/api/admin/students?status=${encodeURIComponent(
+        statusFilter.toLowerCase()
+      )}&page=${page}&limit=${limit}`;
       if (searchTerm.trim()) {
         url += `&search=${encodeURIComponent(searchTerm.trim())}`;
       }
@@ -121,16 +127,13 @@ const ViewStudents = () => {
   });
   const students = data?.students || [];
   const totalPages = data?.totalPages || 1;
-
   const statusOptions = ["Active", "Inactive", "Graduated"];
-
-
   // Only filter out students with status not matching filter (backend already filters by status)
   const filteredStudents = students.filter((student) => {
-    const matchesStatus = student.status?.toLowerCase() === statusFilter.toLowerCase();
+    const matchesStatus =
+      student.status?.toLowerCase() === statusFilter.toLowerCase();
     return matchesStatus;
   });
-
   const getStatusColor = (status: string) => {
     switch (status) {
       case "active":
@@ -143,12 +146,13 @@ const ViewStudents = () => {
         return "bg-gray-100 text-gray-800";
     }
   };
-
-  // Dynamic statistics
-  const totalStudents = students.length;
-  const activeCount = students.filter((s) => s.status?.toLowerCase() === "active").length;
-  const inactiveCount = students.filter((s) => s.status?.toLowerCase() === "inactive").length;
-  const graduatedCount = students.filter((s) => s.status?.toLowerCase() === "graduated").length;
+  // Dynamic statistics from backend
+  const activeCount = data?.totalActive ?? 0;
+  const inactiveCount = data?.totalInactive ?? 0;
+  const totalStudents = activeCount + inactiveCount;
+  const graduatedCount = students.filter(
+    (s) => s.status?.toLowerCase() === "graduated"
+  ).length;
 
   // Remove GPA/progress, show joined date, show profile image, popups for profile/remove
   return (
@@ -190,9 +194,13 @@ const ViewStudents = () => {
         {isLoading ? (
           <div className="col-span-3 text-center text-gray-500">Loading...</div>
         ) : isError ? (
-          <div className="col-span-3 text-center text-red-500">{(error as Error).message}</div>
+          <div className="col-span-3 text-center text-red-500">
+            {(error as Error).message}
+          </div>
         ) : filteredStudents.length === 0 ? (
-          <div className="col-span-3 text-center text-gray-500">No students found.</div>
+          <div className="col-span-3 text-center text-gray-500">
+            No students found.
+          </div>
         ) : (
           filteredStudents.map((student) => (
             <div
@@ -339,20 +347,32 @@ const ViewStudents = () => {
       {/* Statistics */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-10">
         <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
-          <div className="text-3xl font-bold text-s2p-primary">{totalStudents}</div>
-          <div className="text-lg font-semibold text-gray-700 mt-2">Total Students</div>
+          <div className="text-3xl font-bold text-s2p-primary">
+            {totalStudents}
+          </div>
+          <div className="text-lg font-semibold text-gray-700 mt-2">
+            Total Students
+          </div>
         </div>
         <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
           <div className="text-3xl font-bold text-green-600">{activeCount}</div>
           <div className="text-lg font-semibold text-gray-700 mt-2">Active</div>
         </div>
         <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
-          <div className="text-3xl font-bold text-yellow-600">{inactiveCount}</div>
-          <div className="text-lg font-semibold text-gray-700 mt-2">Inactive</div>
+          <div className="text-3xl font-bold text-yellow-600">
+            {inactiveCount}
+          </div>
+          <div className="text-lg font-semibold text-gray-700 mt-2">
+            Inactive
+          </div>
         </div>
         <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
-          <div className="text-3xl font-bold text-blue-600">{graduatedCount}</div>
-          <div className="text-lg font-semibold text-gray-700 mt-2">Graduated</div>
+          <div className="text-3xl font-bold text-blue-600">
+            {graduatedCount}
+          </div>
+          <div className="text-lg font-semibold text-gray-700 mt-2">
+            Graduated
+          </div>
         </div>
       </div>
     </div>

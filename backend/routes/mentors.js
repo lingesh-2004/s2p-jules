@@ -6,6 +6,123 @@ const User = require("../models/User");
 const Mentor = require("../models/Mentor");
 const Student = require("../models/Student");
 
+// GET /api/mentors/by-email/:email/experience - Get mentor's professional experience by email
+router.get("/by-email/:email/experience", async (req, res) => {
+  try {
+    const mentor = await Mentor.findOne({ email: req.params.email }).select(
+      "professionalExperience"
+    );
+    if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+    res.json(mentor.professionalExperience || []);
+  } catch (err) {
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// GET /api/mentors/by-email/:email/education - Get mentor's education by email
+router.get("/by-email/:email/education", async (req, res) => {
+  try {
+    const mentor = await Mentor.findOne({ email: req.params.email }).select(
+      "education"
+    );
+    if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+    res.json(mentor.education || []);
+  } catch (err) {
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// GET /api/mentors/by-email/:email/certificates - Get mentor's certificates by email
+router.get("/by-email/:email/certificates", async (req, res) => {
+  try {
+    const mentor = await Mentor.findOne({ email: req.params.email }).select(
+      "certificates"
+    );
+    if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+    res.json(mentor.certificates || []);
+  } catch (err) {
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// GET /api/mentors/by-email/:email/highlights - Get mentor's professional highlights by email
+router.get("/by-email/:email/highlights", async (req, res) => {
+  try {
+    const mentor = await Mentor.findOne({ email: req.params.email }).select(
+      "professionalHighlights"
+    );
+    if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+    res.json(mentor.professionalHighlights || []);
+  } catch (err) {
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// GET /api/mentors/:mentorId - Get mentor by MongoDB _id
+router.get("/:mentorId", async (req, res) => {
+  try {
+    const mentor = await Mentor.findById(req.params.mentorId).select(
+      "-password"
+    );
+    if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+    res.json(mentor);
+  } catch (err) {
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// GET /api/mentors/:mentorId/experience - Get mentor's professional experience by _id
+router.get("/:mentorId/experience", async (req, res) => {
+  try {
+    const mentor = await Mentor.findById(req.params.mentorId).select(
+      "professionalExperience"
+    );
+    if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+    res.json(mentor.professionalExperience || []);
+  } catch (err) {
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// GET /api/mentors/:mentorId/education - Get mentor's education by _id
+router.get("/:mentorId/education", async (req, res) => {
+  try {
+    const mentor = await Mentor.findById(req.params.mentorId).select(
+      "education"
+    );
+    if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+    res.json(mentor.education || []);
+  } catch (err) {
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// GET /api/mentors/:mentorId/certificates - Get mentor's certificates by _id
+router.get("/:mentorId/certificates", async (req, res) => {
+  try {
+    const mentor = await Mentor.findById(req.params.mentorId).select(
+      "certificates"
+    );
+    if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+    res.json(mentor.certificates || []);
+  } catch (err) {
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// GET /api/mentors/:mentorId/highlights - Get mentor's professional highlights by _id
+router.get("/:mentorId/highlights", async (req, res) => {
+  try {
+    const mentor = await Mentor.findById(req.params.mentorId).select(
+      "professionalHighlights"
+    );
+    if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+    res.json(mentor.professionalHighlights || []);
+  } catch (err) {
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
 // POST /api/mentors/resend-otp - Resend OTP to mentor email
 router.post("/resend-otp", async (req, res) => {
   const { email } = req.body;
@@ -204,7 +321,9 @@ router.post("/", async (req, res) => {
     const existingMentor = await Mentor.findOne({ email });
     const existingUser = await User.findOne({ email });
     if (existingMentor || existingUser) {
-      return res.status(409).json({ error: "A mentor with this email already exists." });
+      return res
+        .status(409)
+        .json({ error: "A mentor with this email already exists." });
     }
 
     // Hash the password before saving
@@ -255,9 +374,13 @@ router.post("/", async (req, res) => {
       console.error("Failed to send mentor OTP email:", err);
     }
 
-    res.status(201).json({ message: "Mentor application submitted. OTP sent to your email." });
+    res.status(201).json({
+      message: "Mentor application submitted. OTP sent to your email.",
+    });
   } catch (err) {
-  res.status(500).json({ error: err.message || "Server error.", stack: err.stack });
+    res
+      .status(500)
+      .json({ error: err.message || "Server error.", stack: err.stack });
   }
 });
 
@@ -284,7 +407,9 @@ router.post("/verify-otp", async (req, res) => {
   try {
     const otpRecord = await Otp.findOne({ email });
     if (!otpRecord) {
-      return res.status(400).json({ error: "OTP expired or not found. Please register again." });
+      return res
+        .status(400)
+        .json({ error: "OTP expired or not found. Please register again." });
     }
     const isMatch = await bcryptjs.compare(otp, otpRecord.otpHash);
     if (!isMatch) {
@@ -334,9 +459,15 @@ router.get("/approved", async (req, res) => {
         m.status?.toLowerCase() !== "inactive" &&
         userStatusMap[m.email]?.toLowerCase() !== "inactive"
     );
-    res.json(filtered);
+    // Ensure _id is present in response
+    const filteredWithId = filtered.map((mentor) => ({
+      ...mentor.toObject(),
+      _id: mentor._id,
+    }));
+    res.json(filteredWithId);
   } catch (err) {
-    res.status(500).json({ error: "Server error" });
+    console.error("/mentors/approved error:", err);
+    res.status(500).json({ error: "Server error", details: err.message });
   }
 });
 

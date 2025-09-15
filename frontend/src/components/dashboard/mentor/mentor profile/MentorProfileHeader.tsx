@@ -46,6 +46,7 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
         expertise: editData.expertise,
         mentorshipAreas: editData.mentorshipAreas,
         linkedinUrl: editData.linkedinUrl,
+        linkedin: editData.linkedinUrl, // Add this line for backend compatibility
         calendlyUrl: editData.calendlyUrl,
         hourlyRate: editData.hourlyRate,
         currency: editData.currency,
@@ -71,7 +72,7 @@ const MentorProfileHeader: React.FC<MentorProfileHeaderProps> = ({
       );
       if (res.ok) {
         const latest = await res.json();
-        console.log("[MentorProfileHeader] PUT response:", latest);
+        console.log("[MentorProfileHeader] PUT response:", latest); // Debug backend response
         onUpdateMentor({
           name: latest.fullName || "",
           email: latest.email || "",

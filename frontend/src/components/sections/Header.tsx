@@ -141,7 +141,7 @@ const Header = () => {
                   : "text-white/80"
               }`}
             >
-              Join Us
+              Contact Us
             </button>
             {/* Privacy Policy link removed */}
           </nav>
@@ -216,7 +216,7 @@ const Header = () => {
                 }}
                 className="text-left py-3 px-5 text-base font-semibold text-white hover:bg-white/10 transition-colors"
               >
-                Join Us
+                Contact Us
               </button>
               {/* Login button only if not logged in */}
               {!user && (

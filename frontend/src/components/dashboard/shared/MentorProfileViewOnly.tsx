@@ -1,497 +1,565 @@
-import React from "react";
-import { GraduationCap, Briefcase, Star, FileBadge } from "lucide-react";
+import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-
-// --- MentorProfileHeader (view-only, inlined) ---
-function MentorProfileHeader({ mentorData }) {
-  return (
-    <div className="section-card mb-8" style={{ marginTop: "1.75rem" }}>
-      <div className="relative -mx-6 mb-6">
-        <div className="h-48 rounded-t-xl bg-gradient-to-r from-s2p-primary to-s2p-lavender"></div>
-        <div className="absolute -bottom-16 left-8">
-          <div className="relative">
-            <div className="w-32 h-32 rounded-full bg-background shadow-strong overflow-hidden border-4 border-background">
-              {mentorData.profileImage ? (
-                <img
-                  src={mentorData.profileImage}
-                  alt="Profile"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full gradient-secondary flex items-center justify-center text-2xl font-bold text-primary">
-                  {mentorData.name?.charAt(0)}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className="pt-16">
-        <h1 className="text-3xl font-bold text-primary mb-2">
-          {mentorData.name}
-        </h1>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-muted-foreground mb-4">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold">{mentorData.designation}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span>{mentorData.institution}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span>{mentorData.email}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span>{mentorData.phone}</span>
-          </div>
-        </div>
-        {mentorData.bio && (
-          <div className="mb-4">
-            <h3 className="font-medium text-foreground mb-2">About</h3>
-            <p className="text-muted-foreground">{mentorData.bio}</p>
-          </div>
-        )}
-        {mentorData.expertise?.length > 0 && (
-          <div className="mb-4">
-            <h3 className="font-medium text-foreground mb-2">Expertise</h3>
-            <div className="flex flex-wrap gap-2">
-              {mentorData.expertise.map((area, idx) => (
-                <span key={idx} className="tag-style">
-                  {area}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-        {mentorData.mentorshipAreas?.length > 0 && (
-          <div className="mb-4">
-            <h3 className="font-medium text-foreground mb-2">
-              Mentorship Areas
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {mentorData.mentorshipAreas.map((area, idx) => (
-                <span key={idx} className="tag-style">
-                  {area}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// --- ProfessionalExperience (view-only, inlined) ---
-function ProfessionalExperience({ experienceData }) {
-  return (
-    <div className="section-card">
-      <h2 className="text-xl font-bold mb-4">Professional Experience</h2>
-      {experienceData && experienceData.length > 0 ? (
-        <div className="space-y-6">
-          {experienceData
-            .sort(
-              (a, b) =>
-                new Date(b.startDate).getTime() -
-                new Date(a.startDate).getTime()
-            )
-            .map((exp, idx) => (
-              <div key={exp.id || idx} className="flex flex-row items-start">
-                {/* Timeline indicator */}
-                <div className="flex flex-col items-center mr-4 pt-2">
-                  <div className="w-3 h-3 bg-s2p-primary rounded-full" />
-                  {idx < experienceData.length - 1 && (
-                    <div className="w-0.5 flex-1 bg-border mt-2" />
-                  )}
-                </div>
-                {/* Content */}
-                <div className="flex-1 pb-8">
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-2">
-                    <h3 className="text-lg font-semibold text-foreground">
-                      {exp.position}
-                    </h3>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      {exp.startDate} - {exp.current ? "Present" : exp.endDate}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="text-primary font-medium">
-                      {exp.company}
-                    </span>
-                  </div>
-                  {exp.responsibilities?.length > 0 &&
-                    exp.responsibilities[0] && (
-                      <div className="mb-3">
-                        <h4 className="text-sm font-medium text-foreground mb-2">
-                          Key Responsibilities:
-                        </h4>
-                        <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
-                          {exp.responsibilities
-                            .filter((resp) => resp.trim())
-                            .map((resp, idx) => (
-                              <li key={idx}>{resp}</li>
-                            ))}
-                        </ul>
-                      </div>
-                    )}
-                  {exp.achievements && exp.achievements.length > 0 && (
-                    <div>
-                      <h4 className="text-sm font-medium text-foreground mb-2">
-                        Key Achievements:
-                      </h4>
-                      <ul className="list-disc list-inside space-y-1 text-sm text-primary">
-                        {exp.achievements.map((achievement, idx) => (
-                          <li key={idx}>{achievement}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
-        </div>
-      ) : (
-        <div className="flex flex-col items-center justify-center py-12 text-muted-foreground min-h-[120px]">
-          <Briefcase className="w-10 h-10 mb-2" />
-          <p className="text-center">No professional experience added yet.</p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// --- EducationCertificatesSection (view-only, inlined) ---
-function EducationSection({ educationData }) {
-  return (
-    <div className="section-card">
-      <h2 className="text-xl font-bold mb-4">Education</h2>
-      {educationData && educationData.length > 0 ? (
-        <div className="space-y-6">
-          {educationData
-            .sort((a, b) => (b.year || "").localeCompare(a.year || ""))
-            .map((edu, idx) => (
-              <div key={edu.id || idx} className="flex flex-row items-start">
-                {/* Timeline indicator: cap icon */}
-                <div className="flex flex-col items-center mr-4 pt-2">
-                  <GraduationCap className="w-6 h-6 text-s2p-primary bg-white rounded-full shadow p-1" />
-                  {idx < educationData.length - 1 && (
-                    <div className="w-0.5 flex-1 bg-border mt-2" />
-                  )}
-                </div>
-                {/* Content */}
-                <div className="flex-1 pb-8">
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-2">
-                    <h3 className="text-lg font-semibold text-foreground">
-                      {edu.degree}
-                    </h3>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      {edu.year}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="text-primary font-medium">
-                      {edu.institution}
-                    </span>
-                  </div>
-                  {edu.highlights && (
-                    <div className="text-sm text-muted-foreground mt-2">
-                      {edu.highlights}
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
-        </div>
-      ) : (
-        <div className="flex flex-col items-center justify-center py-12 text-muted-foreground min-h-[120px]">
-          <GraduationCap className="w-10 h-10 mb-2" />
-          <p className="text-center">No education data.</p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// --- MentorCertificatesSection (view-only, inlined) ---
-function MentorCertificatesSection({ certificates }) {
-  const [previewImg, setPreviewImg] = React.useState(null);
-  return (
-    <div className="section-card">
-      <h2 className="text-xl font-bold mb-4">Mentor Certificate Gallery</h2>
-      {certificates && certificates.length > 0 ? (
-        <>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {certificates.map((cert) => (
-              <div key={cert.id} className="border rounded p-2">
-                <img
-                  src={cert.imageUrl || "/placeholder.svg"}
-                  alt={cert.title}
-                  className="w-full h-32 object-cover rounded cursor-pointer"
-                  onClick={() =>
-                    setPreviewImg(cert.imageUrl || "/placeholder.svg")
-                  }
-                />
-                <div className="font-semibold mt-2">{cert.title}</div>
-                <div className="text-muted-foreground">{cert.issuer}</div>
-              </div>
-            ))}
-          </div>
-          {previewImg && (
-            <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
-              onClick={() => setPreviewImg(null)}
-            >
-              <div
-                className="relative bg-transparent"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <img
-                  src={previewImg}
-                  alt="preview"
-                  className="max-w-[90vw] max-h-[80vh] rounded shadow-lg border-2 border-white"
-                />
-                <button
-                  className="absolute top-2 right-2 bg-white/80 hover:bg-white text-black rounded-full p-1 shadow"
-                  onClick={() => setPreviewImg(null)}
-                  aria-label="Close preview"
-                >
-                  ×
-                </button>
-              </div>
-            </div>
-          )}
-        </>
-      ) : (
-        <div className="flex flex-col items-center justify-center py-12 text-muted-foreground min-h-[120px]">
-          <FileBadge className="w-10 h-10 mb-2" />
-          <p className="text-center">No certificates uploaded yet.</p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// --- MentorHighlightsSection (view-only, inlined) ---
-function MentorHighlightsSection({ highlights }) {
-  return (
-    <div className="section-card">
-      <h2 className="text-xl font-bold mb-4">Professional Highlights</h2>
-      {highlights && highlights.length > 0 ? (
-        <div className="space-y-6">
-          {highlights
-            .sort(
-              (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-            )
-            .map((h, idx) => (
-              <div key={h.id || idx} className="flex flex-row items-start">
-                {/* Timeline indicator: dot icon */}
-                <div className="flex flex-col items-center mr-4 pt-2">
-                  <div className="w-3 h-3 bg-s2p-primary rounded-full" />
-                  {idx < highlights.length - 1 && (
-                    <div className="w-0.5 flex-1 bg-border mt-2" />
-                  )}
-                </div>
-                {/* Content */}
-                <div className="flex-1 pb-8">
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-2">
-                    <h3 className="text-lg font-semibold text-foreground">
-                      {h.title}
-                    </h3>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      {h.date}
-                    </div>
-                  </div>
-                  <div className="text-muted-foreground text-sm mb-2">
-                    {h.description}
-                  </div>
-                  {h.tags?.length > 0 && (
-                    <div className="mt-1">
-                      <strong>Tags:</strong> {h.tags.join(", ")}
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
-        </div>
-      ) : (
-        <div className="flex flex-col items-center justify-center py-12 text-muted-foreground min-h-[120px]">
-          <Star className="w-10 h-10 mb-2" />
-          <p className="text-center">No professional highlights added yet.</p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// --- Type definitions (simplified, adjust as needed) ---
-type MentorData = {
-  name: string;
-  email: string;
-  phone: string;
-  designation: string;
-  institution: string;
-  yearsOfExperience: number;
-  bio: string;
-  expertise: string[];
-  mentorshipAreas: string[];
-  linkedinUrl: string;
-  calendlyUrl: string;
-  hourlyRate: number;
-  currency: string;
-  languages: string[];
-  location: string;
-  timeZone: string;
-  profileImage: string;
-  bannerImage: string;
-};
-type ProfessionalExperienceType = {
-  id: string;
-  position: string;
-  company: string;
-  startDate: string;
-  endDate: string;
-  current: boolean;
-  responsibilities: string[];
-  achievements: string[];
-};
-type Education = {
-  id: string;
-  degree: string;
-  institution: string;
-  year: string;
-  highlights?: string;
-};
-type Certificate = {
-  id: string;
-  title: string;
-  issuer: string;
-  issueDate: string;
-  imageUrl?: string;
-};
-type MentorHighlight = {
-  id: string;
-  title: string;
-  description: string;
-  date: string;
-  tags: string[];
-};
-
+import {
+  Mail,
+  Phone,
+  Briefcase,
+  Globe,
+  GraduationCap,
+  BookOpen,
+  Award,
+  Users,
+  Star,
+  Calendar,
+  MapPin,
+  Linkedin,
+  DollarSign,
+  Languages,
+  Clock,
+  User,
+} from "lucide-react";
+// Removed AvailabilitySection import
+import type {
+  MentorData,
+  ProfessionalExperience as ProfessionalExperienceType,
+  Education,
+  Certificate,
+  MentorHighlight,
+  MentorshipArea,
+} from "@/types/mentor";
 
 type MentorProfileViewOnlyProps = {
   mentorId: string;
 };
 
-const MentorProfileViewOnly = ({ mentorId }: MentorProfileViewOnlyProps) => {
-  // Fetch mentor profile
-  const {
-    data: mentorData,
-    isLoading: isMentorLoading,
-    isError: isMentorError,
-    error: mentorError,
-  } = useQuery<MentorData, Error>({
-    queryKey: ["mentor-profile", mentorId],
-    queryFn: async () => {
-      const res = await fetch(`/api/mentors/${mentorId}`);
-      if (!res.ok) throw new Error("Failed to fetch mentor profile");
-      return res.json();
-    },
-    enabled: !!mentorId,
+const MentorProfileViewOnly: React.FC<MentorProfileViewOnlyProps> = ({
+  mentorId,
+}) => {
+  const [mentorData, setMentorData] = useState<MentorData>({
+    name: "",
+    email: "",
+    phone: "",
+    designation: "",
+    institution: "",
+    yearsOfExperience: 0,
+    bio: "",
+    expertise: [],
+    mentorshipAreas: [],
+    linkedinUrl: "",
+    calendlyUrl: "",
+    hourlyRate: 0,
+    currency: "USD",
+    languages: [],
+    location: "",
+    timeZone: "",
+    profileImage: "",
+    bannerImage: "",
   });
 
-  // Fetch experience
-  const {
-    data: experienceData,
-    isLoading: isExpLoading,
-    isError: isExpError,
-    error: expError,
-  } = useQuery<ProfessionalExperienceType[], Error>({
-    queryKey: ["mentor-experience", mentorId],
-    queryFn: async () => {
-      const res = await fetch(`/api/mentors/${mentorId}/experience`);
-      if (!res.ok) throw new Error("Failed to fetch experience");
-      return res.json();
-    },
-    enabled: !!mentorId,
-  });
-
-  // Fetch education
-  const {
-    data: educationData,
-    isLoading: isEduLoading,
-    isError: isEduError,
-    error: eduError,
-  } = useQuery<Education[], Error>({
-    queryKey: ["mentor-education", mentorId],
-    queryFn: async () => {
-      const res = await fetch(`/api/mentors/${mentorId}/education`);
-      if (!res.ok) throw new Error("Failed to fetch education");
-      return res.json();
-    },
-    enabled: !!mentorId,
-  });
-
-  // Fetch certificates
-  const {
-    data: certificates,
-    isLoading: isCertLoading,
-    isError: isCertError,
-    error: certError,
-  } = useQuery<Certificate[], Error>({
-    queryKey: ["mentor-certificates", mentorId],
-    queryFn: async () => {
-      const res = await fetch(`/api/mentors/${mentorId}/certificates`);
-      if (!res.ok) throw new Error("Failed to fetch certificates");
-      return res.json();
-    },
-    enabled: !!mentorId,
-  });
-
-  // Fetch highlights
-  const {
-    data: highlights,
-    isLoading: isHighlightsLoading,
-    isError: isHighlightsError,
-    error: highlightsError,
-  } = useQuery<MentorHighlight[], Error>({
-    queryKey: ["mentor-highlights", mentorId],
-    queryFn: async () => {
-      const res = await fetch(`/api/mentors/${mentorId}/highlights`);
-      if (!res.ok) throw new Error("Failed to fetch highlights");
-      return res.json();
-    },
-    enabled: !!mentorId,
-  });
-
-  // Loading and error states
-  if (
-    isMentorLoading ||
-    isExpLoading ||
-    isEduLoading ||
-    isCertLoading ||
-    isHighlightsLoading
-  ) {
-    return <div className="text-center py-12 text-muted-foreground">Loading...</div>;
-  }
-  if (
-    isMentorError ||
-    isExpError ||
-    isEduError ||
-    isCertError ||
-    isHighlightsError
-  ) {
-    return (
-      <div className="text-center py-12 text-red-500">
-        {mentorError?.message || expError?.message || eduError?.message || certError?.message || highlightsError?.message}
-      </div>
+  // Fetch mentor data from backend by mentorId
+  const fetchMentorData = async () => {
+    if (!mentorId) return;
+    const res = await fetch(
+      `/api/mentors/by-email/${encodeURIComponent(mentorId)}`
     );
-  }
+    if (!res.ok) return;
+    const data = await res.json();
+    setMentorData({
+      name: data.fullName || "",
+      email: data.email || "",
+      phone: data.phone || "",
+      designation: data.designation || "",
+      institution: data.institution || "",
+      yearsOfExperience: Number(data.yearsOfExperience) || 0,
+      bio: data.about || data.bio || "",
+      expertise: Array.isArray(data.expertise)
+        ? data.expertise
+        : data.expertise
+        ? [data.expertise]
+        : [],
+      mentorshipAreas: Array.isArray(data.mentorshipAreas)
+        ? data.mentorshipAreas
+        : [],
+      linkedinUrl: data.linkedin || "",
+      calendlyUrl: data.calendlyUrl || "",
+      hourlyRate: data.hourlyRate || 0,
+      currency: data.currency || "USD",
+      languages: data.languages
+        ? Array.isArray(data.languages)
+          ? data.languages
+          : [data.languages]
+        : [],
+      location: data.location || "",
+      timeZone: data.timeZone || "",
+      profileImage: data.profileImage || "",
+      bannerImage: data.bannerImage || "",
+    });
+  };
+
+  useEffect(() => {
+    fetchMentorData();
+  }, [mentorId]);
+
+  const [experienceData, setExperienceData] = useState<
+    ProfessionalExperienceType[]
+  >([]);
+
+  // Fetch experience, education, certificates, highlights by mentorId
+  useEffect(() => {
+    if (!mentorId) return;
+    // Experience
+    fetch(`/api/mentors/by-email/${encodeURIComponent(mentorId)}/experience`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data)) setExperienceData(data);
+      });
+    // Education
+    fetch(`/api/mentors/by-email/${encodeURIComponent(mentorId)}/education`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data)) setEducationData(data);
+      });
+    // Certificates
+    fetch(`/api/mentors/by-email/${encodeURIComponent(mentorId)}/certificates`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data)) setCertificates(data);
+      });
+    // Highlights
+    fetch(`/api/mentors/by-email/${encodeURIComponent(mentorId)}/highlights`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data)) setHighlights(data);
+      });
+  }, [mentorId]);
+
+  const [educationData, setEducationData] = useState<Education[]>([]);
+
+  const [certificates, setCertificates] = useState<Certificate[]>([]);
+
+  const [highlights, setHighlights] = useState<MentorHighlight[]>([]);
+
+  // State for certificate modal
+  // Use 'any' to avoid type-only import error for now
+  const [selectedCert, setSelectedCert] = useState<any>(null);
+
+  const profileCompleted = !!(
+    mentorData.profileImage &&
+    mentorData.bio &&
+    experienceData.length > 0 &&
+    certificates.length > 0
+  );
+
+  // Loading and error UI can be handled with local state if needed
+
+  // Loading and error UI (simple, can be improved)
+  // TODO: Add loading state if needed
 
   return (
-    <div className="max-w-3xl mx-auto py-8">
-      {mentorData && <MentorProfileHeader mentorData={mentorData} />}
-      {experienceData && <ProfessionalExperience experienceData={experienceData} />}
-      {educationData && <EducationSection educationData={educationData} />}
-      {certificates && <MentorCertificatesSection certificates={certificates} />}
-      {highlights && <MentorHighlightsSection highlights={highlights} />}
+    <div className="min-h-screen bg-white pt-8">
+      <div className="flex justify-center items-start">
+        <div className="w-full max-w-4xl px-6 pb-12">
+          <div className="section-card mb-8" style={{ marginTop: "1.75rem" }}>
+            {/* Banner */}
+            <div className="relative -mx-6 mb-6">
+              <div className="h-48 rounded-t-xl bg-gradient-to-r from-s2p-primary to-s2p-lavender"></div>
+              {/* Profile Picture */}
+              <div className="absolute -bottom-16 left-8">
+                <div className="relative">
+                  <div className="w-32 h-32 rounded-full bg-background shadow-strong overflow-hidden border-4 border-background">
+                    {mentorData.profileImage ? (
+                      <img
+                        src={mentorData.profileImage}
+                        alt="Profile"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full gradient-secondary flex items-center justify-center text-2xl font-bold text-primary">
+                        {mentorData.name?.charAt(0) || (
+                          <User className="w-8 h-8" />
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+            {/* Profile Content */}
+            <div className="pt-16">
+              <h1 className="text-3xl font-bold text-primary mb-2">
+                {mentorData.name}
+              </h1>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-muted-foreground mb-4">
+                <div className="flex items-center gap-2">
+                  <Briefcase className="w-4 h-4 text-primary" />
+                  <span>{mentorData.designation}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <GraduationCap className="w-4 h-4 text-primary" />
+                  <span>{mentorData.institution}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Mail className="w-4 h-4 text-primary" />
+                  <span>{mentorData.email}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Phone className="w-4 h-4 text-primary" />
+                  <span>{mentorData.phone}</span>
+                </div>
+                {mentorData.linkedinUrl && (
+                  <div className="flex items-center gap-2">
+                    <Linkedin className="w-4 h-4 text-primary" />
+                    <a
+                      href={mentorData.linkedinUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:underline"
+                    >
+                      LinkedIn
+                    </a>
+                  </div>
+                )}
+                {mentorData.calendlyUrl && (
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-primary" />
+                    <a
+                      href={mentorData.calendlyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:underline"
+                    >
+                      Book a Call
+                    </a>
+                  </div>
+                )}
+                {mentorData.location && (
+                  <div className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-primary" />
+                    <span>{mentorData.location}</span>
+                  </div>
+                )}
+                {mentorData.languages && mentorData.languages.length > 0 && (
+                  <div className="flex items-center gap-2">
+                    <Languages className="w-4 h-4 text-primary" />
+                    <span>{mentorData.languages.join(", ")}</span>
+                  </div>
+                )}
+                {mentorData.hourlyRate > 0 && (
+                  <div className="flex items-center gap-2">
+                    <DollarSign className="w-4 h-4 text-primary" />
+                    <span>
+                      {mentorData.hourlyRate} {mentorData.currency}/hr
+                    </span>
+                  </div>
+                )}
+              </div>
+              {mentorData.bio && (
+                <div className="mb-4">
+                  <h3 className="font-medium text-foreground mb-2">About</h3>
+                  <p className="text-muted-foreground">{mentorData.bio}</p>
+                </div>
+              )}
+              {mentorData.expertise && mentorData.expertise.length > 0 && (
+                <div className="mb-4">
+                  <h3 className="font-medium text-foreground mb-2">
+                    Expertise
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {mentorData.expertise.map((area, idx) => (
+                      <span key={idx} className="tag-style">
+                        {area}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {mentorData.mentorshipAreas &&
+                mentorData.mentorshipAreas.length > 0 && (
+                  <div className="mb-4">
+                    <h3 className="font-medium text-foreground mb-2">
+                      Mentorship Areas
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {mentorData.mentorshipAreas.map((area, idx) => (
+                        <span key={idx} className="tag-style">
+                          {typeof area === "string" ? area : area.name}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+            </div>
+          </div>
+          {/* Experience Section */}
+          <div className="section-card mb-8">
+            <div className="flex items-center gap-3 mb-6">
+              <Briefcase className="w-8 h-8 text-primary" />
+              <h2 className="text-xl font-bold text-primary">
+                Professional Experience
+              </h2>
+            </div>
+            {experienceData.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                No experience added yet.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {experienceData.map((exp, idx) => (
+                  <div
+                    key={exp.id || idx}
+                    className="bg-secondary rounded-lg p-4"
+                  >
+                    <div className="flex justify-between items-start mb-2">
+                      <h4 className="font-medium text-foreground">
+                        {exp.position}
+                      </h4>
+                      <span className="text-sm text-muted-foreground">
+                        {exp.startDate} -{" "}
+                        {exp.current ? "Present" : exp.endDate}
+                      </span>
+                    </div>
+                    <p className="text-sm text-primary font-medium mb-1">
+                      {exp.company}
+                    </p>
+                    {exp.responsibilities &&
+                      exp.responsibilities.length > 0 && (
+                        <ul className="list-disc ml-5 text-sm text-muted-foreground mb-2">
+                          {exp.responsibilities.map((resp, i) => (
+                            <li key={i}>{resp}</li>
+                          ))}
+                        </ul>
+                      )}
+                    {exp.achievements && exp.achievements.length > 0 && (
+                      <div className="text-xs text-muted-foreground mt-2">
+                        <strong>Achievements:</strong>{" "}
+                        {exp.achievements.join(", ")}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          {/* Education Section */}
+          <div className="section-card mb-8">
+            <div className="flex items-center gap-3 mb-6">
+              <GraduationCap className="w-8 h-8 text-primary" />
+              <h2 className="text-xl font-bold text-primary">Education</h2>
+            </div>
+            {educationData.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                No education added yet.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {educationData.map((edu, idx) => (
+                  <div
+                    key={edu.id || idx}
+                    className="bg-secondary rounded-lg p-4"
+                  >
+                    <div className="flex justify-between items-start mb-2">
+                      <h4 className="font-medium text-foreground">
+                        {edu.degree}
+                      </h4>
+                      <span className="text-sm text-muted-foreground">
+                        {edu.year}
+                      </span>
+                    </div>
+                    <p className="text-sm text-primary font-medium mb-1">
+                      {edu.institution}
+                    </p>
+                    {edu.grade && (
+                      <p className="text-sm text-muted-foreground mb-2">
+                        Grade: {edu.grade}{" "}
+                        {edu.gradeType ? `(${edu.gradeType})` : ""}
+                      </p>
+                    )}
+                    {edu.highlights && (
+                      <p className="text-sm text-muted-foreground">
+                        {edu.highlights}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          {/* Certificates Section */}
+          <div className="section-card mb-8">
+            <div className="flex items-center gap-3 mb-6">
+              <Award className="w-8 h-8 text-primary" />
+              <h2 className="text-xl font-bold text-primary">Certificates</h2>
+            </div>
+            {certificates.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                No certificates added yet.
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                  {certificates.map((cert, idx) => (
+                    <div
+                      key={cert.id || idx}
+                      className="bg-secondary rounded-lg p-4 flex flex-col items-center"
+                    >
+                      {cert.imageUrl && (
+                        <img
+                          src={cert.imageUrl}
+                          alt={cert.title}
+                          className="w-40 h-32 object-contain rounded border mb-2 cursor-pointer"
+                          onClick={() => setSelectedCert(cert)}
+                          onError={(e) => {
+                            e.currentTarget.src = "/placeholder.svg";
+                          }}
+                        />
+                      )}
+                      <div className="flex justify-between items-start w-full mb-2">
+                        <h4 className="font-medium text-foreground">
+                          {cert.title}
+                        </h4>
+                        <span className="text-sm text-muted-foreground">
+                          {cert.issueDate}
+                        </span>
+                      </div>
+                      <p className="text-sm text-primary font-medium mb-1">
+                        {cert.issuer}
+                      </p>
+                      {cert.credentialId && (
+                        <p className="text-xs text-muted-foreground mb-1">
+                          Credential ID: {cert.credentialId}
+                        </p>
+                      )}
+                      {cert.verificationUrl && (
+                        <a
+                          href={cert.verificationUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs text-primary hover:underline block mb-1"
+                        >
+                          Verify
+                        </a>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                {/* Modal Popup for Certificate */}
+                {selectedCert && (
+                  <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60"
+                    onClick={() => setSelectedCert(null)}
+                  >
+                    <div
+                      className="bg-white rounded-lg shadow-lg p-4 max-w-lg w-full relative"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <button
+                        className="absolute top-2 right-2 text-gray-500 hover:text-gray-800"
+                        onClick={() => setSelectedCert(null)}
+                        aria-label="Close"
+                      >
+                        ×
+                      </button>
+                      {selectedCert.imageUrl && (
+                        <img
+                          src={selectedCert.imageUrl}
+                          alt={selectedCert.title}
+                          className="w-full h-64 object-contain rounded mb-4 border"
+                          onError={(e) => {
+                            e.currentTarget.src = "/placeholder.svg";
+                          }}
+                        />
+                      )}
+                      <div className="text-center">
+                        <h3 className="text-lg font-semibold mb-1">
+                          {selectedCert.title}
+                        </h3>
+                        <p className="text-sm text-muted-foreground mb-1">
+                          {selectedCert.issuer}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Issued: {selectedCert.issueDate}
+                        </p>
+                        {selectedCert.credentialId && (
+                          <p className="text-xs text-muted-foreground mb-1">
+                            Credential ID: {selectedCert.credentialId}
+                          </p>
+                        )}
+                        {selectedCert.verificationUrl && (
+                          <a
+                            href={selectedCert.verificationUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs text-primary hover:underline block mb-1"
+                          >
+                            Verify
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+          {/* Highlights Section */}
+          <div className="section-card mb-8">
+            <div className="flex items-center gap-3 mb-6">
+              <Star className="w-8 h-8 text-primary" />
+              <h2 className="text-xl font-bold text-primary">Highlights</h2>
+            </div>
+            {highlights.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                No highlights added yet.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {highlights.map((highlight, idx) => (
+                  <div
+                    key={highlight.id || idx}
+                    className="bg-secondary rounded-lg p-4"
+                  >
+                    <div className="flex justify-between items-start mb-2">
+                      <h4 className="font-medium text-foreground">
+                        {highlight.title}
+                      </h4>
+                      <span className="text-sm text-muted-foreground">
+                        {highlight.date}
+                      </span>
+                    </div>
+                    <p className="text-sm text-primary font-medium mb-1">
+                      {highlight.type}
+                    </p>
+                    {highlight.description && (
+                      <p className="text-sm text-muted-foreground">
+                        {highlight.description}
+                      </p>
+                    )}
+                    {highlight.tags && highlight.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {highlight.tags.map((tag, i) => (
+                          <span key={i} className="tag-style">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {highlight.link && (
+                      <a
+                        href={highlight.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary hover:underline block mt-2"
+                      >
+                        View More
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

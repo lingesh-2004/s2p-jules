@@ -446,8 +446,8 @@ function ViewCertificatesSection({ certificates }: { certificates: any[] }) {
           {collapsed ? "Expand" : "Collapse"}
         </button>
       </div>
-      {!collapsed &&
-        (certificates.length === 0 ? (
+      {!collapsed && (
+        certificates.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">
             No certificates added yet.
           </div>
@@ -477,8 +477,9 @@ function ViewCertificatesSection({ certificates }: { certificates: any[] }) {
               </div>
             ))}
           </div>
-        ))}
-      ){/* Image Preview Modal */}
+        )
+      )}
+      {/* Image Preview Modal */}
       {previewImg && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"

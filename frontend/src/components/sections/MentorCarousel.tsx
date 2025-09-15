@@ -142,23 +142,7 @@ const MentorCarousel = () => {
                     {mentor.yearsOfExperience || "-"} yrs exp
                   </div>
                 </div>
-                <div className="flex justify-end mt-4">
-                  <button
-                    className="px-4 py-2 rounded border border-s2p-primary text-s2p-primary bg-white hover:bg-s2p-pale transition-colors text-sm font-semibold"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (!user) {
-                        showAlert(
-                          "Please login to your s2p student account before viewing a mentor profile."
-                        );
-                        return;
-                      }
-                      // TODO: Add navigation to mentor profile if logged in
-                    }}
-                  >
-                    View Profile
-                  </button>
-                </div>
+                {/* View Profile button removed as requested */}
               </div>
             ))}
           </div>

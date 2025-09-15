@@ -120,7 +120,9 @@ const MentorHeader = () => {
                 title="Profile"
               >
                 <Avatar>
-                  {user?.profileImage ? (
+                  {user?.profileImage &&
+                  typeof user.profileImage === "string" &&
+                  user.profileImage.trim() !== "" ? (
                     <img
                       src={user.profileImage}
                       alt="Profile"
@@ -141,7 +143,7 @@ const MentorHeader = () => {
             {isOpen && (
               <div
                 className="lg:hidden absolute left-4 right-4 mt-2 rounded-xl shadow-xl z-50"
-                style={{ background: "rgba(91, 33, 182, 0.85)", top: '100%' }}
+                style={{ background: "rgba(91, 33, 182, 0.85)", top: "100%" }}
               >
                 <nav className="flex flex-col divide-y divide-white/10">
                   {mentorNavItems.map((item, idx) => (
@@ -151,7 +153,9 @@ const MentorHeader = () => {
                         setIsOpen(false);
                         navigate(item.path);
                       }}
-                      className={`text-left py-3 px-5 text-base font-semibold text-white hover:bg-white/10 transition-colors ${idx === 0 ? 'rounded-t-xl' : ''}`}
+                      className={`text-left py-3 px-5 text-base font-semibold text-white hover:bg-white/10 transition-colors ${
+                        idx === 0 ? "rounded-t-xl" : ""
+                      }`}
                     >
                       {item.label}
                     </button>

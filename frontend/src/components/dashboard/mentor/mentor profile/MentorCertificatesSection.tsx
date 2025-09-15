@@ -18,6 +18,9 @@ const MentorCertificatesSection: React.FC<MentorCertificatesSectionProps> = ({
   const [newCertTitle, setNewCertTitle] = useState("");
   const [pendingImage, setPendingImage] = useState<string | null>(null);
 
+  // State for modal popup
+  const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
+
   const addCertificateImage = () => {
     if (pendingImage && newCertTitle.trim()) {
       const newCert: Certificate = {
@@ -124,7 +127,8 @@ const MentorCertificatesSection: React.FC<MentorCertificatesSectionProps> = ({
                   <img
                     src={cert.imageUrl}
                     alt={cert.title}
-                    className="w-full h-full object-cover transition-transform group-hover:scale-105"
+                    className="w-full h-full object-cover transition-transform group-hover:scale-105 cursor-pointer"
+                    onClick={() => setSelectedCert(cert)}
                     onError={(e) => {
                       e.currentTarget.src = "/placeholder.svg";
                     }}
@@ -156,6 +160,46 @@ const MentorCertificatesSection: React.FC<MentorCertificatesSectionProps> = ({
             <p className="text-sm">
               Upload images or paste links to your certificates
             </p>
+          </div>
+        )}
+
+        {/* Modal Popup for Certificate */}
+        {selectedCert && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60"
+            onClick={() => setSelectedCert(null)}
+          >
+            <div
+              className="bg-white rounded-lg shadow-lg p-4 max-w-lg w-full relative"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                className="absolute top-2 right-2 text-gray-500 hover:text-gray-800"
+                onClick={() => setSelectedCert(null)}
+                aria-label="Close"
+              >
+                <X className="w-6 h-6" />
+              </button>
+              <img
+                src={selectedCert.imageUrl}
+                alt={selectedCert.title}
+                className="w-full h-64 object-contain rounded mb-4 border"
+                onError={(e) => {
+                  e.currentTarget.src = "/placeholder.svg";
+                }}
+              />
+              <div className="text-center">
+                <h3 className="text-lg font-semibold mb-1">
+                  {selectedCert.title}
+                </h3>
+                <p className="text-sm text-muted-foreground mb-1">
+                  {selectedCert.issuer}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Issued: {selectedCert.issueDate}
+                </p>
+              </div>
+            </div>
           </div>
         )}
       </CardContent>

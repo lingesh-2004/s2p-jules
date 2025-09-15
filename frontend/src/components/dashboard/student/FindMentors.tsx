@@ -1,6 +1,6 @@
 import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
 import { useState, useEffect } from "react";
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useUser } from "@/context/UserContext";
@@ -31,16 +31,17 @@ const FindMentors = () => {
   } = useQuery({
     queryKey: ["mentors", page, limit],
     queryFn: async () => {
-      const res = await fetch(`/api/student/mentors?page=${page}&limit=${limit}`);
+      const res = await fetch(
+        `/api/student/mentors?page=${page}&limit=${limit}`
+      );
       if (!res.ok) return { mentors: [], totalPages: 1 };
       return res.json();
-    }
+    },
   });
+  const totalPages = mentorsData?.totalPages || 1;
 
   // Use mentors from query, fallback to local for instant updates
-  const typedMentorsData = mentorsData as { mentors: any[]; totalPages: number } | undefined;
-  const mentorsList = mentors.length > 0 ? mentors : (typedMentorsData?.mentors || []);
-  const totalPages = typedMentorsData?.totalPages || 1;
+  const mentorsList = mentors.length > 0 ? mentors : mentorsData?.mentors || [];
 
   // Only hide mentors with 'active' status, show 'pending' and new mentors
   const filteredMentors = mentorsList
@@ -69,9 +70,7 @@ const FindMentors = () => {
         if (Array.isArray(mentors)) {
           const statusMap: Record<string, "pending" | "active"> = {};
           mentors.forEach((m) => {
-            if (m.mentorStatus === "pending" || m.mentorStatus === "active") {
-              statusMap[m.email] = m.mentorStatus;
-            }
+            statusMap[m.email] = m.mentorStatus;
           });
           setMentorStatuses(statusMap);
         }
@@ -122,7 +121,9 @@ const FindMentors = () => {
         {isLoading ? (
           <div className="col-span-3 text-center text-gray-500">Loading...</div>
         ) : isError ? (
-          <div className="col-span-3 text-center text-red-500">Error loading mentors.</div>
+          <div className="col-span-3 text-center text-red-500">
+            Error loading mentors.
+          </div>
         ) : filteredMentors.length === 0 ? (
           <div className="col-span-3 text-center text-gray-500">
             No mentors found.
@@ -207,11 +208,15 @@ const FindMentors = () => {
                 <Button
                   className="flex-1 border-s2p-primary text-s2p-primary"
                   variant="outline"
-                  onClick={() =>
-                    navigate(
-                      `/mentor-profile-view/${encodeURIComponent(mentor.email)}`
-                    )
-                  }
+                  onClick={() => {
+                    if (mentor.email) {
+                      navigate(
+                        `/mentor-profile-view/${encodeURIComponent(
+                          mentor.email
+                        )}`
+                      );
+                    }
+                  }}
                 >
                   View Profile
                 </Button>
