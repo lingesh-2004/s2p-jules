@@ -267,7 +267,7 @@ const MentorHighlightsSection: React.FC<MentorHighlightsSectionProps> = ({
 
                       <div className="flex-1 pb-8">
                         <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-2">
-                          <h3 className="text-lg font-semibold text-foreground">
+                          <h3 className="text-lg font-semibold text-foreground text-safe">
                             {highlight.title}
                           </h3>
                           <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -313,7 +313,7 @@ const MentorHighlightsSection: React.FC<MentorHighlightsSectionProps> = ({
                             <h4 className="text-sm font-medium text-foreground mb-2">
                               Description:
                             </h4>
-                            <p className="text-muted-foreground leading-relaxed">
+                            <p className="text-muted-foreground leading-relaxed text-safe">
                               {highlight.description}
                             </p>
                           </div>
@@ -325,7 +325,7 @@ const MentorHighlightsSection: React.FC<MentorHighlightsSectionProps> = ({
                               <Badge
                                 key={idx}
                                 variant="outline"
-                                className="text-xs"
+                                className="text-xs text-safe"
                               >
                                 #{tag}
                               </Badge>

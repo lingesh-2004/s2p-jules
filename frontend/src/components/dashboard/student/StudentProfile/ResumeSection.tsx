@@ -115,7 +115,7 @@ const ResumeSection: React.FC<ResumeSectionProps> = ({
                 <div className="flex items-center gap-3">
                   <FileText className="w-8 h-8 text-primary" />
                   <div>
-                    <h3 className="font-medium text-foreground">
+                    <h3 className="font-medium text-foreground text-safe">
                       {resumeData.fileName || "Resume.pdf"}
                     </h3>
                     <p className="text-sm text-muted-foreground">
@@ -165,14 +165,14 @@ const ResumeSection: React.FC<ResumeSectionProps> = ({
                 <div className="flex items-center gap-3">
                   <Github className="w-8 h-8 text-primary" />
                   <div>
-                    <h3 className="font-medium text-foreground">
+                    <h3 className="font-medium text-foreground text-safe">
                       GitHub Profile
                     </h3>
                     <a
                       href={links.github}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm text-blue-600 underline"
+                      className="text-sm text-blue-600 underline text-safe"
                     >
                       {links.github}
                     </a>
@@ -187,14 +187,14 @@ const ResumeSection: React.FC<ResumeSectionProps> = ({
                 <div className="flex items-center gap-3">
                   <Linkedin className="w-8 h-8 text-primary" />
                   <div>
-                    <h3 className="font-medium text-foreground">
+                    <h3 className="font-medium text-foreground text-safe">
                       LinkedIn Profile
                     </h3>
                     <a
                       href={links.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm text-blue-600 underline"
+                      className="text-sm text-blue-600 underline text-safe"
                     >
                       {links.linkedin}
                     </a>

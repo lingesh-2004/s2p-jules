@@ -21,10 +21,10 @@ const StudentCard = ({ name, email, course, image, university, year, skills }: S
           className="w-16 h-16 rounded-full object-cover mr-4 shadow-lg"
         />
         <div className="flex-1">
-          <h3 className="font-bold text-s2p-dark-plum text-lg">{name}</h3>
-          <p className="text-s2p-primary font-medium text-sm">{course}</p>
+          <h3 className="font-bold text-s2p-dark-plum text-lg text-safe">{name}</h3>
+          <p className="text-s2p-primary font-medium text-sm text-safe">{course}</p>
           {university && (
-            <p className="text-gray-600 text-xs">{university}</p>
+            <p className="text-gray-600 text-xs text-safe">{university}</p>
           )}
         </div>
       </div>
@@ -32,7 +32,7 @@ const StudentCard = ({ name, email, course, image, university, year, skills }: S
       <div className="space-y-3 mb-4">
         <div className="flex justify-between">
           <span className="text-gray-600 text-sm">Email:</span>
-          <span className="text-gray-800 font-medium text-sm">{email}</span>
+          <span className="text-gray-800 font-medium text-sm text-safe">{email}</span>
         </div>
         {year && (
           <div className="flex justify-between">
@@ -47,7 +47,7 @@ const StudentCard = ({ name, email, course, image, university, year, skills }: S
           <p className="text-gray-600 text-sm mb-2">Skills:</p>
           <div className="flex flex-wrap gap-1">
             {skills.slice(0, 3).map((skill, index) => (
-              <span key={index} className="bg-s2p-pale text-s2p-primary px-2 py-1 rounded-full text-xs">
+              <span key={index} className="bg-s2p-pale text-s2p-primary px-2 py-1 rounded-full text-xs text-safe">
                 {skill}
               </span>
             ))}

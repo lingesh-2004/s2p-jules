@@ -31,7 +31,7 @@ const MyProfileCard = ({ name, email, role, profileImage, bio, location, phone, 
       {bio && (
         <div className="mb-6">
           <h3 className="text-lg font-bold text-s2p-dark-plum mb-2">About</h3>
-          <p className="text-gray-700 leading-relaxed">{bio}</p>
+          <p className="text-gray-700 leading-relaxed text-safe">{bio}</p>
         </div>
       )}
       

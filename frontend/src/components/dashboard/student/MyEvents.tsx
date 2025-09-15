@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { UserContext } from "@/context/UserContext";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import { CustomPagination } from "@/components/ui/CustomPagination";
+import { formatDuration, formatTimeRange } from "@/lib/utils";
 
 const MyEvents = () => {
   const { showAlert } = useGlobalAlert();
@@ -125,23 +126,15 @@ const MyEvents = () => {
                   <div>
                     <span className="text-gray-600 text-sm">Time:</span>
                     <div className="font-medium">
-                      {typeof event.startTime === 'object' && event.startTime !== null
-                        ? `${event.startTime.hours ?? 0}:${event.startTime.minutes?.toString().padStart(2, '0') ?? '00'} - ${event.endTime.hours ?? 0}:${event.endTime.minutes?.toString().padStart(2, '0') ?? '00'}`
-                        : event.startTime}
+                      {formatTimeRange(event.startTime, event.endTime)}
                     </div>
                   </div>
-
-                  {event.eventType !== 'Internship' && (
-                    <div>
-                      <span className="text-gray-600 text-sm">Duration:</span>
-                      <div className="font-medium">
-                        {typeof event.duration === 'object' && event.duration !== null
-                          ? `${event.duration.hours ?? 0}h ${event.duration.minutes ?? 0}m`
-                          : `${event.duration} hours`}
-                      </div>
-
+                  <div>
+                    <span className="text-gray-600 text-sm">Duration:</span>
+                    <div className="font-medium">
+                      {formatDuration(event.duration)}
                     </div>
-                  )}
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap gap-2 mt-4">

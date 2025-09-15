@@ -124,7 +124,7 @@ const CertificatesSection: React.FC<CertificatesSectionProps> = ({
                   <X className="w-4 h-4" />
                 </Button>
                 <div className="mt-2">
-                  <p className="text-sm font-medium text-foreground truncate">{cert.title}</p>
+                  <p className="text-sm font-medium text-foreground truncate text-safe">{cert.title}</p>
                   <p className="text-xs text-muted-foreground">
                     {cert.type === 'upload' ? 'Uploaded' : 'Linked'}
                   </p>

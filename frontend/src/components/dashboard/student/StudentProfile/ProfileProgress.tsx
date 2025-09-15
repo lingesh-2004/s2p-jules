@@ -120,7 +120,7 @@ const ProfileProgress: React.FC<ProfileProgressProps> = ({
       <div className="bg-gradient-secondary p-4 rounded-lg mb-6">
         <div className="flex items-center gap-2">
           <Award className="w-5 h-5 text-primary" />
-          <p className="text-sm font-medium text-foreground">
+          <p className="text-sm font-medium text-foreground text-safe">
             {getMotivationalMessage()}
           </p>
         </div>
@@ -145,7 +145,7 @@ const ProfileProgress: React.FC<ProfileProgressProps> = ({
               <span
                 className={`font-medium ${
                   item.completed ? "text-foreground" : "text-muted-foreground"
-                }`}
+                } text-safe`}
               >
                 {item.label}
               </span>

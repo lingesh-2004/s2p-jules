@@ -125,7 +125,7 @@ const ViewStudents = () => {
   const totalStudents = data?.total || 0;
   const totalPages = Math.ceil(totalStudents / limit);
 
-  const statusOptions = ["All", "Active", "Inactive", "Graduated"];
+  const statusOptions = ["All", "Active", "Inactive"];
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -338,4 +338,43 @@ const ViewStudents = () => {
   );
 };
 
-export default ViewStudents;
+// ...existing code...
+
+// Student statistics UI
+const StudentStatistics = () => {
+  const { data, isLoading, isError } = useQuery<{ total: number; active: number; inactive: number }, Error>({
+    queryKey: ["student-statistics"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/students/statistics");
+      if (!res.ok) throw new Error("Failed to fetch student statistics");
+      return res.json();
+    },
+  });
+  if (isLoading) return <div className="text-center mt-8"><LoadingSpinner /></div>;
+  if (isError || !data) return null;
+  return (
+    <div className="mt-12 bg-white rounded-2xl shadow-lg p-6 flex flex-wrap justify-center gap-8">
+      <div className="text-center">
+        <div className="text-3xl font-bold text-s2p-dark-plum">{data.total}</div>
+        <div className="text-gray-600">Total Students</div>
+      </div>
+      <div className="text-center">
+        <div className="text-3xl font-bold text-green-700">{data.active}</div>
+        <div className="text-gray-600">Active Students</div>
+      </div>
+      <div className="text-center">
+        <div className="text-3xl font-bold text-yellow-600">{data.inactive}</div>
+        <div className="text-gray-600">Inactive Students</div>
+      </div>
+    </div>
+  );
+};
+
+const ViewStudentsWithStats = () => (
+  <>
+    <ViewStudents />
+    <StudentStatistics />
+  </>
+);
+
+export default ViewStudentsWithStats;

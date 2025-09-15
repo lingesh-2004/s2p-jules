@@ -461,26 +461,26 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
           </div>
         ) : (
           <div>
-            <h1 className="text-3xl font-bold text-foreground mb-2">
+            <h1 className="text-3xl font-bold text-foreground mb-2 text-safe">
               {profileData.name}
             </h1>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-muted-foreground mb-4">
               <div className="flex items-center gap-2">
                 <MapPin className="w-4 h-4" />
-                <span>{profileData.institution}</span>
+                <span className="text-safe">{profileData.institution}</span>
               </div>
               <div className="flex items-center gap-2">
                 <BookOpen className="w-4 h-4" />
-                <span>{profileData.course}</span>
+                <span className="text-safe">{profileData.course}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4" />
-                <span>{profileData.email}</span>
+                <span className="text-safe">{profileData.email}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4" />
-                <span>{profileData.phone}</span>
+                <span className="text-safe">{profileData.phone}</span>
               </div>
             </div>
 
@@ -491,7 +491,7 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {profileData.areasOfInterest.map((area, index) => (
-                    <span key={index} className="tag-style">
+                    <span key={index} className="tag-style text-safe">
                       {area}
                     </span>
                   ))}
@@ -502,14 +502,14 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
             {profileData.goals && (
               <div className="mb-4">
                 <h3 className="font-medium text-foreground mb-2">Goals</h3>
-                <p className="text-muted-foreground">{profileData.goals}</p>
+                <p className="text-muted-foreground text-safe">{profileData.goals}</p>
               </div>
             )}
 
             {profileData.about && (
               <div className="mb-4">
                 <h3 className="font-medium text-foreground mb-2">About</h3>
-                <p className="text-muted-foreground">{profileData.about}</p>
+                <p className="text-muted-foreground text-safe">{profileData.about}</p>
               </div>
             )}
 
@@ -522,21 +522,21 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                   {profileData.extracurriculars.map((extra) => (
                     <div key={extra.id} className="bg-secondary rounded-lg p-4">
                       <div className="flex justify-between items-start mb-2">
-                        <h4 className="font-medium text-foreground">
+                        <h4 className="font-medium text-foreground text-safe">
                           {extra.title}
                         </h4>
-                        <span className="text-sm text-muted-foreground">
+                        <span className="text-sm text-muted-foreground text-safe">
                           {extra.year}
                         </span>
                       </div>
-                      <p className="text-sm text-primary font-medium mb-1">
+                      <p className="text-sm text-primary font-medium mb-1 text-safe">
                         {extra.role}
                       </p>
-                      <p className="text-sm text-muted-foreground mb-2">
+                      <p className="text-sm text-muted-foreground mb-2 text-safe">
                         {extra.institution}
                       </p>
                       {extra.description && (
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm text-muted-foreground text-safe">
                           {extra.description}
                         </p>
                       )}

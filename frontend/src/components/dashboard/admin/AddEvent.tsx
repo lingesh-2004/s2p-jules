@@ -1,29 +1,20 @@
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useEventForm } from "@/hooks/useEventForm";
+import TimeInput from "../shared/TimeInput";
 
 const AddEvent = () => {
-  const [eventType, setEventType] = useState("Webinar");
-  const [eventTitle, setEventTitle] = useState("");
-  const [hostMentor, setHostMentor] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [startTime, setStartTime] = useState("");
-  const [endTime, setEndTime] = useState("");
-  const [durationMonths, setDurationMonths] = useState("");
-  const [durationWeeks, setDurationWeeks] = useState("");
-  const [durationHours, setDurationHours] = useState("");
-  const [durationMinutes, setDurationMinutes] = useState("");
-  const [maxParticipants, setMaxParticipants] = useState("");
-  const [description, setDescription] = useState("");
-  const [targetAudience, setTargetAudience] = useState("");
-  const [requirements, setRequirements] = useState("");
-  const [featured, setFeatured] = useState(false);
-  const [certificate, setCertificate] = useState(false);
-  const [eventLink, setEventLink] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState("");
-  const [errors, setErrors] = useState<any>({});
+  const { form, errors, loading, success, handleChange, handleSubmit, setForm } = useEventForm({
+    onSubmit: async (data) => {
+      const res = await fetch(`/api/admin/events`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to create event");
+    },
+  });
 
   const eventTypes = [
     "Webinar",
@@ -32,101 +23,6 @@ const AddEvent = () => {
     "Hackathon",
     "Internship",
   ];
-
-  const validate = () => {
-    let tempErrors: any = {};
-    if (!eventTitle) tempErrors.eventTitle = "Event title is required.";
-    if (!hostMentor) tempErrors.hostMentor = "Host mentor is required.";
-    if (!startDate) tempErrors.startDate = "Start date is required.";
-    if (["Webinar", "Workshop", "Bootcamp", "Hackathon"].includes(eventType)) {
-      if (!startTime) tempErrors.startTime = "Start time is required.";
-      if (!endTime) tempErrors.endTime = "End time is required.";
-    }
-    if (eventType === "Internship") {
-      if (!durationMonths && !durationWeeks) {
-        tempErrors.duration = "Duration in months or weeks is required.";
-      }
-    }
-    if (!maxParticipants) tempErrors.maxParticipants = "Max participants is required.";
-    if (!description) tempErrors.description = "Description is required.";
-    if (!targetAudience) tempErrors.targetAudience = "Target audience is required.";
-    if (!requirements) tempErrors.requirements = "Requirements are required.";
-
-    setErrors(tempErrors);
-    return Object.keys(tempErrors).length === 0;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (validate()) {
-      setLoading(true);
-      setSuccess("");
-      setErrors({});
-      try {
-        let payload: any = {
-          eventType,
-          eventTitle,
-          hostMentor,
-          startDate,
-          maxParticipants: Number(maxParticipants),
-          description,
-          targetAudience,
-          requirements,
-          featured,
-          certificate,
-          eventLink,
-        };
-        if (["Webinar", "Workshop", "Bootcamp", "Hackathon"].includes(eventType)) {
-          payload.startTime = startTime;
-          payload.endTime = endTime;
-          let durationMinutesCalc = 0;
-          if (startTime && endTime) {
-            const [startH, startM] = startTime.split(":").map(Number);
-            const [endH, endM] = endTime.split(":").map(Number);
-            let startTotal = startH * 60 + startM;
-            let endTotal = endH * 60 + endM;
-            if (endTotal < startTotal) endTotal += 24 * 60;
-            durationMinutesCalc = endTotal - startTotal;
-          }
-          payload.duration = {
-            hours: Math.floor(durationMinutesCalc / 60),
-            minutes: durationMinutesCalc % 60,
-          };
-        } else if (["Internship"].includes(eventType)) {
-          payload.duration = {
-            months: durationMonths,
-            weeks: durationWeeks,
-          };
-        }
-        const res = await fetch(`/api/admin/events`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (!res.ok) throw new Error("Failed to create event");
-        setSuccess("Event created successfully!");
-        setEventTitle("");
-        setHostMentor("");
-        setStartDate("");
-        setStartTime("");
-        setDurationMonths("");
-        setDurationWeeks("");
-        setDurationHours("");
-        setDurationMinutes("");
-        setMaxParticipants("");
-        setDescription("");
-        setTargetAudience("");
-        setRequirements("");
-        setFeatured(false);
-        setCertificate(false);
-        setEventLink("");
-      } catch (err: any) {
-        setErrors({ submit: err.message || "Error creating event" });
-      } finally {
-        setLoading(false);
-      }
-    }
-  };
 
   return (
     <div className="space-y-8">
@@ -150,10 +46,10 @@ const AddEvent = () => {
                 <Button
                   key={type}
                   type="button"
-                  variant={eventType === type ? "default" : "outline"}
-                  onClick={() => setEventType(type)}
+                  variant={form.eventType === type ? "default" : "outline"}
+                  onClick={() => handleChange("eventType", type)}
                   className={`${
-                    eventType === type
+                    form.eventType === type
                       ? "bg-s2p-primary text-white"
                       : "border-s2p-primary text-s2p-primary hover:bg-s2p-pale"
                   }`}
@@ -172,11 +68,8 @@ const AddEvent = () => {
               <Input
                 placeholder="Enter event title..."
                 className="rounded-xl"
-                value={eventTitle}
-                onChange={(e) => {
-                  setEventTitle(e.target.value);
-                  if (errors.eventTitle) validate();
-                }}
+                value={form.eventTitle}
+                onChange={(e) => handleChange("eventTitle", e.target.value)}
               />
               {errors.eventTitle && <p className="text-red-500 text-xs mt-1">{errors.eventTitle}</p>}
             </div>
@@ -188,11 +81,8 @@ const AddEvent = () => {
                 type="text"
                 placeholder="Enter host mentor name..."
                 className="rounded-xl"
-                value={hostMentor}
-                onChange={(e) => {
-                  setHostMentor(e.target.value);
-                  if (errors.hostMentor) validate();
-                }}
+                value={form.hostMentor}
+                onChange={(e) => handleChange("hostMentor", e.target.value)}
               />
               {errors.hostMentor && <p className="text-red-500 text-xs mt-1">{errors.hostMentor}</p>}
             </div>
@@ -206,28 +96,22 @@ const AddEvent = () => {
               <Input
                 type="date"
                 className="rounded-xl"
-                value={startDate}
-                onChange={(e) => {
-                  setStartDate(e.target.value);
-                  if (errors.startDate) validate();
-                }}
+                value={form.startDate}
+                onChange={(e) => handleChange("startDate", e.target.value)}
               />
               {errors.startDate && <p className="text-red-500 text-xs mt-1">{errors.startDate}</p>}
             </div>
-            {["Webinar", "Workshop", "Bootcamp", "Hackathon"].includes(eventType) && (
+            {["Webinar", "Workshop", "Bootcamp", "Hackathon"].includes(form.eventType) && (
               <>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Start Time
                   </label>
-                  <Input
-                    type="time"
-                    className="rounded-xl"
-                    value={startTime}
-                    onChange={(e) => {
-                      setStartTime(e.target.value);
-                      if (errors.startTime) validate();
-                    }}
+                  <TimeInput
+                    value={form.startTime}
+                    onChange={(value) => handleChange("startTime", value)}
+                    period={form.startPeriod}
+                    onPeriodChange={(period) => handleChange("startPeriod", period)}
                   />
                   {errors.startTime && <p className="text-red-500 text-xs mt-1">{errors.startTime}</p>}
                 </div>
@@ -235,20 +119,17 @@ const AddEvent = () => {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     End Time
                   </label>
-                  <Input
-                    type="time"
-                    className="rounded-xl"
-                    value={endTime}
-                    onChange={(e) => {
-                      setEndTime(e.target.value);
-                      if (errors.endTime) validate();
-                    }}
+                  <TimeInput
+                    value={form.endTime}
+                    onChange={(value) => handleChange("endTime", value)}
+                    period={form.endPeriod}
+                    onPeriodChange={(period) => handleChange("endPeriod", period)}
                   />
                   {errors.endTime && <p className="text-red-500 text-xs mt-1">{errors.endTime}</p>}
                 </div>
               </>
             )}
-            {eventType === "Internship" && (
+            {form.eventType === "Internship" && (
               <>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -259,11 +140,8 @@ const AddEvent = () => {
                     min="0"
                     placeholder="Months"
                     className="rounded-xl w-24"
-                    value={durationMonths}
-                    onChange={e => {
-                      setDurationMonths(e.target.value);
-                      if (errors.duration) validate();
-                    }}
+                    value={form.durationMonths}
+                    onChange={(e) => handleChange("durationMonths", e.target.value)}
                   />
                 </div>
                 <div>
@@ -275,16 +153,12 @@ const AddEvent = () => {
                     min="0"
                     placeholder="Weeks"
                     className="rounded-xl w-24"
-                    value={durationWeeks}
-                    onChange={e => {
-                      setDurationWeeks(e.target.value);
-                      if (errors.duration) validate();
-                    }}
+                    value={form.durationWeeks}
+                    onChange={(e) => handleChange("durationWeeks", e.target.value)}
                   />
                 </div>
               </>
             )}
-            {errors.duration && <p className="text-red-500 text-xs mt-1">{errors.duration}</p>}
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">
@@ -297,11 +171,8 @@ const AddEvent = () => {
                 placeholder="100"
                 min="1"
                 className="rounded-xl"
-                value={maxParticipants}
-                onChange={(e) => {
-                  setMaxParticipants(e.target.value);
-                  if (errors.maxParticipants) validate();
-                }}
+                value={form.maxParticipants}
+                onChange={(e) => handleChange("maxParticipants", e.target.value)}
               />
               {errors.maxParticipants && <p className="text-red-500 text-xs mt-1">{errors.maxParticipants}</p>}
             </div>
@@ -314,11 +185,8 @@ const AddEvent = () => {
             <Textarea
               placeholder="Provide detailed description of the event, learning outcomes, and expectations..."
               className="rounded-xl min-h-[120px]"
-              value={description}
-              onChange={(e) => {
-                setDescription(e.target.value);
-                if (errors.description) validate();
-              }}
+              value={form.description}
+              onChange={(e) => handleChange("description", e.target.value)}
             />
             {errors.description && <p className="text-red-500 text-xs mt-1">{errors.description}</p>}
           </div>
@@ -330,11 +198,8 @@ const AddEvent = () => {
                 placeholder="Who is this event for?"
                 className="rounded-xl"
                 rows={4}
-                value={targetAudience}
-                onChange={(e) => {
-                  setTargetAudience(e.target.value);
-                  if (errors.targetAudience) validate();
-                }}
+                value={form.targetAudience}
+                onChange={(e) => handleChange("targetAudience", e.target.value)}
               />
               {errors.targetAudience && <p className="text-red-500 text-xs mt-1">{errors.targetAudience}</p>}
             </div>
@@ -344,11 +209,8 @@ const AddEvent = () => {
                 placeholder="List requirements for participants..."
                 className="rounded-xl"
                 rows={4}
-                value={requirements}
-                onChange={(e) => {
-                  setRequirements(e.target.value);
-                  if (errors.requirements) validate();
-                }}
+                value={form.requirements}
+                onChange={(e) => handleChange("requirements", e.target.value)}
               />
               {errors.requirements && <p className="text-red-500 text-xs mt-1">{errors.requirements}</p>}
             </div>
@@ -365,8 +227,8 @@ const AddEvent = () => {
                     type="checkbox"
                     id="featured"
                     className="rounded"
-                    checked={featured}
-                    onChange={(e) => setFeatured(e.target.checked)}
+                    checked={form.featured}
+                    onChange={(e) => handleChange("featured", e.target.checked)}
                   />
                   <label htmlFor="featured" className="text-sm text-gray-700">
                     Feature on homepage
@@ -379,8 +241,8 @@ const AddEvent = () => {
                     type="checkbox"
                     id="certificate"
                     className="rounded"
-                    checked={certificate}
-                    onChange={(e) => setCertificate(e.target.checked)}
+                    checked={form.certificate}
+                    onChange={(e) => handleChange("certificate", e.target.checked)}
                   />
                   <label
                     htmlFor="certificate"

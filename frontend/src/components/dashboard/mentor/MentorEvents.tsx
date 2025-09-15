@@ -1,5 +1,5 @@
 import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
-
+import { parseTime } from "@/lib/time";
 import { useUser } from "@/context/UserContext";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -53,20 +53,21 @@ const MentorEvents = () => {
 
   // Helper to format duration from start/end time
   const formatTimeDuration = (startTime, endTime) => {
-    if (!startTime || !endTime) return null;
-    const [startH, startM] = startTime.split(':').map(Number);
-    const [endH, endM] = endTime.split(':').map(Number);
-    if (isNaN(startH) || isNaN(startM) || isNaN(endH) || isNaN(endM)) return null;
-    let start = startH * 60 + startM;
-    let end = endH * 60 + endM;
-    if (end < start) end += 24 * 60;
-    const diff = end - start;
+    const start = parseTime(startTime);
+    const end = parseTime(endTime);
+
+    if (start === null || end === null) return null;
+
+    let diff = end - start;
+    // Handle overnight events
+    if (diff < 0) diff += 24 * 60;
+
     const hours = Math.floor(diff / 60);
     const minutes = diff % 60;
     const parts = [];
-    if (hours) parts.push(`${hours} hour${hours > 1 ? 's' : ''}`);
-    if (minutes) parts.push(`${minutes} min${minutes > 1 ? 's' : ''}`);
-    return parts.length ? parts.join(', ') : null;
+    if (hours > 0) parts.push(`${hours} hour${hours > 1 ? 's' : ''}`);
+    if (minutes > 0) parts.push(`${minutes} min${minutes > 1 ? 's' : ''}`);
+    return parts.length ? parts.join(', ') : '0 min';
   };
 
   // Unified duration display
