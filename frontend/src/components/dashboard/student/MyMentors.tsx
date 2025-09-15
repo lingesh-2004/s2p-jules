@@ -4,6 +4,7 @@ import ChatDialog from "./ChatDialog";
 import { Input } from "@/components/ui/input";
 import { useUser } from "@/context/UserContext";
 import { Button } from "@/components/ui/button";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 interface Education {
   degree?: string;
@@ -101,7 +102,9 @@ const MyMentors = () => {
       </div>
 
       {isLoading ? (
-        <div>Loading mentors...</div>
+        <div className="text-center">
+          <LoadingSpinner />
+        </div>
       ) : isError ? (
         <div className="text-red-500">Error loading mentors.</div>
       ) : filteredMentors.length === 0 ? (

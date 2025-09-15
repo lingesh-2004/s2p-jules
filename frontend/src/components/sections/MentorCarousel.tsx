@@ -2,6 +2,7 @@ import React, { useEffect, useState, useContext } from "react";
 import { UserContext } from "@/context/UserContext";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useGlobalAlert } from "@/components/ui/GlobalAlertDialog";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 const MentorCarousel = () => {
   const { user } = useContext(UserContext);
@@ -59,7 +60,7 @@ const MentorCarousel = () => {
   if (loading) {
     return (
       <section className="py-20 gradient-purple text-center text-white">
-        Loading mentors...
+        <LoadingSpinner />
       </section>
     );
   }
@@ -126,13 +127,13 @@ const MentorCarousel = () => {
                       {mentor.fullName}
                     </h3>
                     <p className="text-s2p-primary font-medium text-sm">
-                      {mentor.jobTitle}
+                      {mentor.designation}
                     </p>
                     <p className="text-gray-600 text-xs">{mentor.company}</p>
                   </div>
                 </div>
                 <p className="text-gray-700 text-sm leading-relaxed mb-4 flex-1">
-                  {mentor.about || "No bio available."}
+                  {mentor.bio || "No bio available."}
                 </p>
                 <div className="flex justify-between items-center pt-4 border-t border-gray-100">
                   <div className="flex items-center text-s2p-primary">
@@ -142,7 +143,8 @@ const MentorCarousel = () => {
                     {mentor.yearsOfExperience || "-"} yrs exp
                   </div>
                 </div>
-                {/* View Profile button removed as requested */}
+                <div className="flex justify-end mt-4">
+                </div>
               </div>
             ))}
           </div>
@@ -159,34 +161,8 @@ const MentorCarousel = () => {
               />
             ))}
           </div>
-          {/* More arrow button to Mentors page - only if not logged in */}
           {!user && (
             <div className="flex justify-end mt-8">
-              <button
-                onClick={() =>
-                  window.location.pathname !== "/Mentors"
-                    ? window.location.assign("/Mentors")
-                    : null
-                }
-                className="flex items-center gap-3 text-white hover:text-s2p-pale font-semibold text-lg px-6 py-3 rounded-full transition-colors group bg-s2p-primary/80 hover:bg-s2p-primary"
-                aria-label="See more mentors"
-              >
-                More
-                <svg
-                  className="w-7 h-7 group-hover:translate-x-1 transition-transform"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
-              </button>
             </div>
           )}
         </div>

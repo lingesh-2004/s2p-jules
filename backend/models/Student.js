@@ -9,6 +9,7 @@ const studentSchema = new mongoose.Schema({
   course: { type: String, required: true },
   field: { type: String, required: true },
   graduationYear: { type: String, required: true },
+  status: { type: String, default: 'inactive' },
   goals: { type: String, required: true },
   profileImage: { type: String, default: "" }, // URL or base64 string
   about: { type: String, default: "" },

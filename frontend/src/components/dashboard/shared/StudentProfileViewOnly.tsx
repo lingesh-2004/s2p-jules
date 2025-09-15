@@ -539,12 +539,14 @@ function ViewResumeSection({ resumeData }: { resumeData: any }) {
                 <p className="text-sm text-muted-foreground">PDF Document</p>
               </div>
               <a
-                href={resumeData.content}
+                href={`/api${resumeData.content}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 underline text-xs"
               >
-                Download
+                <button className="text-xs px-3 py-1 rounded bg-purple-600 text-white hover:bg-purple-700 flex items-center gap-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12H9m12 0A9 9 0 11 3 12a9 9 0 0118 0z" /></svg>
+                  View
+                </button>
               </a>
             </div>
           )}

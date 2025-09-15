@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { useUser } from "@/context/UserContext";
 import { Button } from "@/components/ui/button";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 interface Student {
   _id: string;
@@ -107,7 +108,9 @@ const MyStudents = () => {
         {/* Students Grid */}
         <div className="grid md:grid-cols-3 gap-6">
           {isLoading ? (
-            <div>Loading...</div>
+            <div className="col-span-3 text-center">
+              <LoadingSpinner />
+            </div>
           ) : isError ? (
             <div className="text-red-500 col-span-3">Failed to load students.</div>
           ) : filteredStudents.length === 0 ? (

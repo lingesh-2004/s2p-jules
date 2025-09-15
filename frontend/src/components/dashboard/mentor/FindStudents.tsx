@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useUser } from "@/context/UserContext";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 const FindStudents = () => {
   const { showAlert } = useGlobalAlert();
@@ -17,7 +18,7 @@ const FindStudents = () => {
 
   // Pagination state
   const [page, setPage] = useState(1);
-  const [limit] = useState(10); // students per page
+  const [limit] = useState(12); // students per page
   // totalPages will come from React Query data
 
   // React Query for students
@@ -34,13 +35,14 @@ const FindStudents = () => {
         url += `&search=${encodeURIComponent(searchTerm.trim())}`;
       }
       const res = await fetch(url);
-      if (!res.ok) return { students: [], totalPages: 1 };
+      if (!res.ok) return { students: [], total: 0 };
       return res.json();
     },
   });
 
-  const studentsList = students.length > 0 ? students : (studentsData?.students || []);
-  const totalPages = studentsData?.totalPages || 1;
+  const studentsList = studentsData?.students || [];
+  const totalStudents = studentsData?.total || 0;
+  const totalPages = Math.ceil(totalStudents / limit);
 
   // Removed unused initial fetch and setLoading
 
@@ -66,26 +68,6 @@ const FindStudents = () => {
         }
       });
   }, [user?.email]);
-
-  // Defensive: always use array for students
-  const safeStudents = Array.isArray(studentsList) ? studentsList : [];
-  const filteredStudents = safeStudents.filter((student) => {
-    // Exclude students already in myStudents by ID or email
-    const studentId =
-      typeof student._id === "object" && student._id.$oid
-        ? student._id.$oid
-        : student._id?.toString();
-    if (myStudents.includes(studentId) || myStudents.includes(student.email))
-      return false;
-    // Filter out inactive students (assume active if status missing)
-    if (student.status && student.status !== "active") return false;
-    const term = searchTerm.toLowerCase();
-    return (
-      (student.fullName || "").toLowerCase().includes(term) ||
-      (student.field || "").toLowerCase().includes(term) ||
-      (student.university || "").toLowerCase().includes(term)
-    );
-  });
 
   const navigate = useNavigate();
 
@@ -163,15 +145,17 @@ const FindStudents = () => {
       {/* Students Grid */}
       <div className="grid md:grid-cols-3 gap-6 items-stretch">
         {isLoading ? (
-          <div className="col-span-3 text-center text-gray-500">Loading...</div>
+          <div className="col-span-3 text-center">
+            <LoadingSpinner />
+          </div>
         ) : isError ? (
           <div className="col-span-3 text-center text-red-500">Error loading students.</div>
-        ) : filteredStudents.length === 0 ? (
+        ) : studentsList.length === 0 && !isLoading ? (
           <div className="col-span-3 text-center text-gray-500">
             No students found.
           </div>
         ) : (
-          filteredStudents.map((student, index) => (
+          studentsList.map((student, index) => (
             <div
               key={index}
               className="bg-gradient-to-br from-s2p-pale to-white p-6 rounded-2xl shadow-lg hover-lift border border-s2p-lavender/30 flex flex-col h-full"
@@ -286,37 +270,38 @@ const FindStudents = () => {
           ))
         )}
       </div>
-  {/* ...existing code... */}
       {/* Pagination Controls (ExploreEvents style with numbered buttons) */}
-      <div className="flex justify-center items-center gap-2 mt-8">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setPage((p) => Math.max(1, p - 1))}
-          disabled={page === 1}
-        >
-          Prev
-        </Button>
-        {Array.from({ length: totalPages }, (_, i) => (
+      {totalPages > 1 && (
+        <div className="flex justify-center items-center gap-2 mt-8">
           <Button
-            key={i}
-            variant={page === i + 1 ? "default" : "outline"}
+            variant="outline"
             size="sm"
-            onClick={() => setPage(i + 1)}
-            className={page === i + 1 ? "font-bold" : ""}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page === 1}
           >
-            {i + 1}
+            Prev
           </Button>
-        ))}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-          disabled={page === totalPages}
-        >
-          Next
-        </Button>
-      </div>
+          {Array.from({ length: totalPages }, (_, i) => (
+            <Button
+              key={i}
+              variant={page === i + 1 ? "default" : "outline"}
+              size="sm"
+              onClick={() => setPage(i + 1)}
+              className={page === i + 1 ? "font-bold" : ""}
+            >
+              {i + 1}
+            </Button>
+          ))}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page === totalPages}
+          >
+            Next
+          </Button>
+        </div>
+      )}
     </div>
   );
 };

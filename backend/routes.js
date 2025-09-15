@@ -76,6 +76,9 @@ module.exports = function(app) {
   // Admin events route
   app.use("/api/admin/events", require("./routes/admin/events"));
 
+  // Events route
+  app.use("/api/events", require("./routes/events"));
+
   // Force download for resume PDFs with correct headers
   app.get('/download/resume/:filename', (req, res) => {
     const filePath = path.join(__dirname, 'uploads', 'resumes', req.params.filename);

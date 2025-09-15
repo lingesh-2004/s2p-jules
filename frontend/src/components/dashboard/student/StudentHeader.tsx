@@ -29,10 +29,10 @@ const StudentHeader = () => {
   useEffect(() => {
     if (!user?.email) return;
     fetch(`/api/notifications/to/${user.email}`)
-      .then((res) => (res.ok ? res.json() : []))
+      .then((res) => (res.ok ? res.json() : { notifications: [] }))
       .then((data) => {
-        const unread = Array.isArray(data)
-          ? data.filter((n) => !n.read).length
+        const unread = Array.isArray(data.notifications)
+          ? data.notifications.filter((n) => !n.read).length
           : 0;
         setUnreadCount(unread);
       });

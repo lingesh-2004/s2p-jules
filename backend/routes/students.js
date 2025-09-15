@@ -20,8 +20,8 @@ router.post("/resend-otp", async (req, res) => {
     if (!student) {
       return res.status(404).json({ error: "Student not found." });
     }
-    // Generate new 4-digit OTP
-    const otp = Math.floor(1000 + Math.random() * 9000).toString();
+  // Generate new 6-digit OTP
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
     const otpHash = await bcrypt.hash(otp, 8);
     const Otp = require("../models/Otp");
     await Otp.findOneAndUpdate(
@@ -76,6 +76,11 @@ router.post("/verify-otp", async (req, res) => {
       user.verification = true;
     }
     await user.save();
+
+    // Also update student status to active
+    student.status = "active";
+    await student.save();
+
     // Clean up OTP record
     await Otp.deleteOne({ email });
 
@@ -107,19 +112,10 @@ router.get("/mystudents/:mentorEmail", async (req, res) => {
       ...(mentor.pendingoffers || []),
       ...(mentor.mystudents || [])
     ];
-    const students = await Student.find({ _id: { $in: studentIds } }).select("-password");
-    // Get all student emails
-    const studentEmails = students.map(s => s.email);
-    // Find corresponding users
-    const users = await User.find({ email: { $in: studentEmails } });
-    const userStatusMap = {};
-    users.forEach(u => {
-      userStatusMap[u.email] = u.status;
-    });
-    // Only include students whose User status is not 'inactive'
-    const filteredStudents = students.filter(s => (userStatusMap[s.email]?.toLowerCase() !== "inactive"));
+    // Only include students whose Student.status is not 'inactive'
+    const students = await Student.find({ _id: { $in: studentIds }, status: { $ne: 'inactive' } }).select("-password");
     // Add requestStatus: 'pending' if in pendingoffers, 'active' if in mystudents
-    const result = filteredStudents.map(s => ({
+    const result = students.map(s => ({
       ...s.toObject(),
       requestStatus: mentor.mystudents.map(id => id.toString()).includes(s._id.toString()) ? 'active' : 'pending'
     }));
@@ -129,17 +125,20 @@ router.get("/mystudents/:mentorEmail", async (req, res) => {
   }
 });
 
-// POST /students/add-mentor - Add mentor to student's mymentors array
-router.post("/add-mentor", async (req, res) => {
+// PATCH /students/add-mentor - Add mentor to student's mymentors array
+router.patch("/add-mentor", async (req, res) => {
   try {
-    const { studentId, mentorId } = req.body;
-    if (!studentId || !mentorId) {
-      return res.status(400).json({ error: "studentId and mentorId required" });
+    const { studentEmail, mentorEmail } = req.body;
+    if (!studentEmail || !mentorEmail) {
+      return res.status(400).json({ error: "studentEmail and mentorEmail required" });
     }
-    const student = await Student.findById(studentId);
+    const student = await Student.findOne({ email: studentEmail });
     if (!student) return res.status(404).json({ error: "Student not found" });
-    if (!student.mymentors.includes(mentorId)) {
-      student.mymentors.push(mentorId);
+    const mentor = await Mentor.findOne({ email: mentorEmail });
+    if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+
+    if (!student.mymentors.includes(mentor._id)) {
+      student.mymentors.push(mentor._id);
       await student.save();
     }
     res.json({ message: "Mentor added to student's mymentors", mymentors: student.mymentors });
@@ -357,10 +356,9 @@ router.post("/", async (req, res) => {
     return res.status(400).json({ error: "All fields are required." });
   }
   try {
-    // Check if email already exists in Student or User
-    const existingStudent = await Student.findOne({ email });
+    // Check if email already exists in User (covers all roles: student, mentor, etc)
     const existingUser = await User.findOne({ email });
-    if (existingStudent || existingUser) {
+    if (existingUser) {
       return res
         .status(400)
         .json({ error: "A user with this email already exists." });
@@ -378,6 +376,7 @@ router.post("/", async (req, res) => {
       field,
       graduationYear,
       goals,
+      status: "inactive",
     });
     await student.save();
 
@@ -392,8 +391,8 @@ router.post("/", async (req, res) => {
     });
     await user.save();
 
-    // Generate 4-digit OTP
-    const otp = Math.floor(1000 + Math.random() * 9000).toString();
+  // Generate 6-digit OTP
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
     // Hash OTP
     const otpHash = await bcrypt.hash(otp, 8);
     // Store OTP in DB (expires in 10 min)

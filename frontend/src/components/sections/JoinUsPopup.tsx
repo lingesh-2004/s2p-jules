@@ -1,6 +1,7 @@
 import { useState } from "react";
 import OtpDialog from "./OtpDialog";
 import { Button } from "@/components/ui/button";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -475,10 +476,7 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
               disabled={studentLoading}
             >
               {studentLoading ? (
-                <div className="flex items-center gap-2">
-                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
-                  Joining...
-                </div>
+                <LoadingSpinner />
               ) : (
                 "Join as Student"
               )}
@@ -600,10 +598,7 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
               disabled={mentorLoading}
             >
               {mentorLoading ? (
-                <div className="flex items-center gap-2">
-                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
-                  Applying...
-                </div>
+                <LoadingSpinner />
               ) : (
                 "Apply as Mentor"
               )}
@@ -682,10 +677,7 @@ const JoinUsPopup = ({ open, onClose }: JoinUsPopupProps) => {
               disabled={partnerLoading}
             >
               {partnerLoading ? (
-                <div className="flex items-center gap-2">
-                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
-                  Partnering...
-                </div>
+                <LoadingSpinner />
               ) : (
                 "Partner with Us"
               )}

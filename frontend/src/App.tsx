@@ -1,3 +1,12 @@
+function StudentProfileViewOnlyRoute() {
+  const { email } = useParams();
+  if (!email) {
+    return (
+      <div className="py-8 text-center text-gray-500">Profile not found.</div>
+    );
+  }
+  return <StudentProfileViewOnly studentEmail={email} />;
+}
 import { useLocation } from "react-router-dom";
 
 // Scroll to top on route change
@@ -26,11 +35,6 @@ import StudentProfileViewOnly from "@/components/dashboard/shared/StudentProfile
 import MentorProfileViewOnly from "@/components/dashboard/shared/MentorProfileViewOnly";
 import AdminHeader from "@/components/dashboard/admin/AdminHeader";
 import { useParams } from "react-router-dom";
-function StudentProfileViewOnlyRoute() {
-  const { email } = useParams();
-  return <StudentProfileViewOnly studentEmail={email} />;
-}
-
 function MentorProfileViewOnlySkeleton() {
   return (
     <div className="max-w-3xl mx-auto py-8 animate-pulse">
@@ -122,16 +126,13 @@ function MentorProfileViewOnlyRoute() {
       <div className="py-8 text-center text-gray-500">Profile not found.</div>
     );
 
-  return (
-    <MentorProfileViewOnly mentorId={email || ""} />
-  );
+  return <MentorProfileViewOnly mentorId={email || ""} />;
 }
 import Header from "@/components/sections/Header";
 import Footer from "@/components/sections/Footer";
 import JoinUsPage from "@/pages/JoinUs";
 import Contact from "@/pages/Contact";
 import EventsPage from "@/pages/Events";
-import MentorsPage from "@/pages/Mentors";
 
 import JoinUsPopup from "@/components/sections/JoinUsPopup";
 
@@ -163,7 +164,6 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/Events" element={<EventsPage />} />
-              <Route path="/Mentors" element={<MentorsPage />} />
               <Route path="/JoinUs" element={<JoinUsPage />} />
               <Route path="/Contact" element={<Contact />} />
               <Route
@@ -248,8 +248,12 @@ const App = () => (
                   </>
                 }
               />
-              <Route path="/reset-password/:token" element={<ResetPassword />} />
-              <Route path="/admin/student-profile/:email"
+              <Route
+                path="/reset-password/:token"
+                element={<ResetPassword />}
+              />
+              <Route
+                path="/admin/student-profile/:email"
                 element={
                   <>
                     <AdminHeader />

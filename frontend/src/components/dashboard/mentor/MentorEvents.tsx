@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import MentorEventEditModal from "./MentorEventEditModal";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 // Simple ConfirmModal component
 const ConfirmModal = ({
@@ -340,8 +341,8 @@ const MentorEvents = () => {
           Active Events
         </h3>
         {isLoading ? (
-          <div className="text-center text-lg text-gray-500">
-            Loading events...
+          <div className="text-center">
+            <LoadingSpinner />
           </div>
         ) : isError ? (
           <div className="text-center text-lg text-red-500">
@@ -561,8 +562,8 @@ const MentorEvents = () => {
           Pending Events
         </h3>
         {isLoading ? (
-          <div className="text-center text-lg text-gray-500">
-            Loading events...
+          <div className="text-center">
+            <LoadingSpinner />
           </div>
         ) : isError ? (
           <div className="text-center text-lg text-red-500">
@@ -714,8 +715,8 @@ const MentorEvents = () => {
           Past Events
         </h3>
         {isLoading ? (
-          <div className="text-center text-lg text-gray-500">
-            Loading events...
+          <div className="text-center">
+            <LoadingSpinner />
           </div>
         ) : isError ? (
           <div className="text-center text-lg text-red-500">
@@ -787,8 +788,8 @@ const MentorEvents = () => {
           Inactive Events
         </h3>
         {isLoading ? (
-          <div className="text-center text-lg text-gray-500">
-            Loading events...
+          <div className="text-center">
+            <LoadingSpinner />
           </div>
         ) : isError ? (
           <div className="text-center text-lg text-red-500">

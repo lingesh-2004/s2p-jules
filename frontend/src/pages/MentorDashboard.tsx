@@ -1,6 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
-import MentorProfile from "@/components/dashboard/mentor/mentor profile/mentorProfile";
+import MentorProfile from "@/components/dashboard/mentor/mentor-profile/mentorProfile";
 import MyStudents from "@/components/dashboard/mentor/MyStudents";
 import FindStudents from "@/components/dashboard/mentor/FindStudents";
 import MentorEvents from "@/components/dashboard/mentor/MentorEvents";

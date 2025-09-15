@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import AddEvent from "./AddEvent";
 import EditEventModal from "./EditEventModal";
 import { UserContext } from "@/context/UserContext";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 const AllEvents = () => {
   const { showAlert } = useGlobalAlert();
@@ -15,7 +16,7 @@ const AllEvents = () => {
 
   // Pagination state (must be before React Query hook)
   const [page, setPage] = useState(1);
-  const [limit] = useState(10); // events per page
+  const [limit] = useState(12); // events per page
 
   // React Query for events
   const {
@@ -23,33 +24,23 @@ const AllEvents = () => {
     isLoading,
     isError,
     refetch,
-  } = useQuery<{ events: any[]; totalPages: number } | undefined>({
-    queryKey: ["admin-events", page, limit],
+  } = useQuery<{ events: any[]; total: number } | undefined>({
+    queryKey: ["admin-events", page, limit, searchTerm, statusFilter],
     queryFn: async () => {
-      const res = await fetch(`/api/admin/events?page=${page}&limit=${limit}`);
-      if (!res.ok) return { events: [], totalPages: 1 };
+      const res = await fetch(`/api/admin/events?page=${page}&limit=${limit}&search=${searchTerm}&status=${statusFilter}`);
+      if (!res.ok) return { events: [], total: 0 };
       return res.json();
     },
     refetchOnWindowFocus: false,
   });
 
   const events = data?.events || [];
-  const totalPagesValue = data?.totalPages || 1;
+  const totalEvents = data?.total || 0;
+  const totalPages = Math.ceil(totalEvents / limit);
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
-  // (Removed duplicate state declarations for page, limit, totalPages)
   const statusOptions = ["All", "active", "completed", "cancelled"];
-
-
-  const filteredEvents = events.filter((event) => {
-    const matchesSearch =
-      event.eventTitle?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      event.hostMentor?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus =
-      statusFilter === "All" || event.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -62,20 +53,6 @@ const AllEvents = () => {
       default:
         return "bg-gray-100 text-gray-800";
     }
-  };
-
-  const sortEvents = () => {
-    // Sorting is only for UI, so sort a copy and display
-    events.sort((a, b) => {
-      const dateA = new Date(a.startDate).getTime();
-      const dateB = new Date(b.startDate).getTime();
-      if (sortOrder === "asc") {
-        return dateA - dateB;
-      } else {
-        return dateB - dateA;
-      }
-    });
-    setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
   };
 
   const handleEditClick = (event) => {
@@ -135,20 +112,6 @@ const AllEvents = () => {
     }
   };
 
-  const handleComplete = async (event) => {
-    try {
-      const res = await fetch(`/api/admin/events/${event._id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "completed" }),
-      });
-      if (!res.ok) throw new Error("Failed to complete event");
-      await refetch();
-    } catch (err) {
-      showAlert(err.message || "Error marking event as completed");
-    }
-  };
-
   const handleActivate = async (event) => {
     try {
       const res = await fetch(`/api/admin/events/${event._id}`, {
@@ -163,36 +126,11 @@ const AllEvents = () => {
     }
   };
 
-  // Stat calculations (must be after events is declared)
-  const totalEvents = events.length;
-  const thisMonthEvents = events.filter((ev) => {
-    if (!ev.startDate) return false;
-    const date = new Date(ev.startDate);
-    const now = new Date();
-    return (
-      date.getMonth() === now.getMonth() &&
-      date.getFullYear() === now.getFullYear()
-    );
-  }).length;
-  const totalRegistrations = events.reduce(
-    (sum, ev) => sum + (Number(ev.registrations) || 0),
-    0
-  );
-  // Removed avgAttendance, replaced with completedEvents
-  const completedEvents = events.filter(ev => ev.status === "completed").length;
-
   return (
     <div className="space-y-8">
       <div className="flex justify-between items-center">
         <h2 className="text-4xl font-bold text-s2p-dark-plum">All Events</h2>
         <div className="flex gap-4">
-          <Button
-            className="bg-s2p-primary hover:bg-s2p-medium text-lg font-semibold py-3 px-6"
-            onClick={sortEvents}
-          >
-            Sort by Date{" "}
-            {sortOrder === "asc" ? "(Soonest First)" : "(Latest First)"}
-          </Button>
         </div>
       </div>
       {/* Search and Filters */}
@@ -254,12 +192,17 @@ const AllEvents = () => {
             </thead>
             <tbody className="divide-y divide-gray-200">
               {isLoading ? (
-                <tr><td colSpan={8} className="text-center py-8 text-gray-500">Loading events...</td></tr>
+                <tr>
+                  <td colSpan={8} className="text-center py-8">
+                    <LoadingSpinner />
+                  </td>
+                </tr>
               ) : isError ? (
                 <tr><td colSpan={8} className="text-center py-8 text-red-500">Failed to load events.</td></tr>
-              ) : filteredEvents.length === 0 ? (
+              ) : events.length === 0 && !isLoading ? (
                 <tr><td colSpan={8} className="text-center py-8 text-gray-500">No events found.</td></tr>
-              ) : filteredEvents.map((event) => (
+              ) : (
+                events.map((event) => (
                 <tr key={event._id} className="hover:bg-gray-50">
                   <td className="px-6 py-4">
                     <div>
@@ -351,20 +294,13 @@ const AllEvents = () => {
                           >
                             Cancel
                           </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="border-green-300 text-green-600 text-base font-semibold px-4 py-2"
-                            onClick={() => handleComplete(event)}
-                          >
-                            Complete
-                          </Button>
                         </>
                       )}
                     </div>
                   </td>
                 </tr>
-              ))}
+              ))
+            )}
             </tbody>
           </table>
         </div>
@@ -375,71 +311,38 @@ const AllEvents = () => {
         onClose={() => setEditModalOpen(false)}
         onSave={handleEditSave}
       />
-      {/* Stat Boxes */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-10">
-        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
-          <div className="text-3xl font-bold text-s2p-primary">
-            {totalEvents}
-          </div>
-          <div className="text-lg font-semibold text-gray-700 mt-2">
-            Total Events
-          </div>
-        </div>
-        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
-          <div className="text-3xl font-bold text-green-600">
-            {thisMonthEvents}
-          </div>
-          <div className="text-lg font-semibold text-gray-700 mt-2">
-            This Month
-          </div>
-        </div>
-        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
-          <div className="text-3xl font-bold text-blue-600">
-            {totalRegistrations}
-          </div>
-          <div className="text-lg font-semibold text-gray-700 mt-2">
-            Total Registrations
-          </div>
-        </div>
-        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center">
-          <div className="text-3xl font-bold text-green-600">
-            {completedEvents}
-          </div>
-          <div className="text-lg font-semibold text-gray-700 mt-2">
-            Events Completed
-          </div>
-        </div>
-      </div>
       {/* Pagination Controls (ExploreEvents style with numbered buttons) */}
-      <div className="flex justify-center items-center gap-2 mt-8">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setPage((p) => Math.max(1, p - 1))}
-          disabled={page === 1}
-        >
-          Prev
-        </Button>
-        {Array.from({ length: totalPagesValue }, (_, i) => (
+      {totalPages > 1 && (
+        <div className="flex justify-center items-center gap-2 mt-8">
           <Button
-            key={i}
-            variant={page === i + 1 ? "default" : "outline"}
+            variant="outline"
             size="sm"
-            onClick={() => setPage(i + 1)}
-            className={page === i + 1 ? "font-bold" : ""}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page === 1}
           >
-            {i + 1}
+            Prev
           </Button>
-        ))}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setPage((p) => Math.min(totalPagesValue, p + 1))}
-          disabled={page === totalPagesValue}
-        >
-          Next
-        </Button>
-      </div>
+          {Array.from({ length: totalPages }, (_, i) => (
+            <Button
+              key={i}
+              variant={page === i + 1 ? "default" : "outline"}
+              size="sm"
+              onClick={() => setPage(i + 1)}
+              className={page === i + 1 ? "font-bold" : ""}
+            >
+              {i + 1}
+            </Button>
+          ))}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page === totalPages}
+          >
+            Next
+          </Button>
+        </div>
+      )}
     </div>
   );
 };

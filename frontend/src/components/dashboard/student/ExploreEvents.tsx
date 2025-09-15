@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { UserContext } from "@/context/UserContext";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 const ExploreEvents = () => {
   // Removed unused useEffect
@@ -17,7 +18,7 @@ const ExploreEvents = () => {
 
   // Pagination state
   const [page, setPage] = useState(1);
-  const [limit] = useState(6); // events per page
+  const [limit] = useState(12); // events per page
   // totalPages will come from query data
 
   const eventTypes = [
@@ -36,35 +37,21 @@ const ExploreEvents = () => {
     isError,
     refetch,
   } = useQuery({
-    queryKey: ["events", page, limit],
+    queryKey: ["events", page, limit, searchTerm, selectedType],
     queryFn: async () => {
-      const res = await fetch(`/api/admin/events?page=${page}&limit=${limit}`);
-      if (!res.ok) return { events: [], totalPages: 1 };
+      const res = await fetch(`/api/admin/events?page=${page}&limit=${limit}&search=${searchTerm}&status=active&eventType=${selectedType}`);
+      if (!res.ok) return { events: [], total: 0 };
       return res.json();
     }
   });
 
   // Use events from query, fallback to local for instant updates
-  const typedEventsData = eventsData as { events: any[]; totalPages: number } | undefined;
-  const eventsList = events.length > 0 ? events : (typedEventsData?.events || []);
-  const totalPages = typedEventsData?.totalPages || 1;
+  const typedEventsData = eventsData as { events: any[]; total: number } | undefined;
+  const eventsList = typedEventsData?.events || [];
+  const totalEvents = typedEventsData?.total || 0;
+  const totalPages = Math.ceil(totalEvents / limit);
 
-  const filteredEvents = eventsList.filter((event) => {
-    // Only show events with status 'active'
-    if (
-      event.status !== "active" ||
-      event.status === "pending approval" ||
-      event.status === "cancelled" ||
-      event.status === "completed"
-    )
-      return false;
-    const matchesSearch = event.eventTitle
-      ?.toLowerCase()
-      .includes(searchTerm.toLowerCase());
-    const matchesType =
-      selectedType === "All" || event.eventType === selectedType;
-    return matchesSearch && matchesType;
-  });
+  const filteredEvents = eventsList;
 
   const getDifficultyColor = (difficulty) => {
     switch (difficulty) {
@@ -193,7 +180,9 @@ const ExploreEvents = () => {
       {/* Events Grid */}
       <div className="grid md:grid-cols-2 gap-6">
         {isLoading ? (
-          null
+          <div className="col-span-2 text-center">
+            <LoadingSpinner />
+          </div>
         ) : isError ? (
           <div className="col-span-2 text-center text-lg text-red-500">
             Error loading events.
@@ -311,34 +300,36 @@ const ExploreEvents = () => {
         )}
       </div>
       {/* Pagination Controls */}
-      <div className="flex justify-center items-center gap-2 mt-8">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handlePrevPage}
-          disabled={page === 1}
-        >
-          Prev
-        </Button>
-        {Array.from({ length: totalPages }, (_, i) => (
+      {totalPages > 1 && (
+        <div className="flex justify-center items-center gap-2 mt-8">
           <Button
-            key={i + 1}
-            variant={page === i + 1 ? "default" : "outline"}
+            variant="outline"
             size="sm"
-            onClick={() => setPage(i + 1)}
+            onClick={handlePrevPage}
+            disabled={page === 1}
           >
-            {i + 1}
+            Prev
           </Button>
-        ))}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleNextPage}
-          disabled={page === totalPages}
-        >
-          Next
-        </Button>
-      </div>
+          {Array.from({ length: totalPages }, (_, i) => (
+            <Button
+              key={i + 1}
+              variant={page === i + 1 ? "default" : "outline"}
+              size="sm"
+              onClick={() => setPage(i + 1)}
+            >
+              {i + 1}
+            </Button>
+          ))}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleNextPage}
+            disabled={page === totalPages}
+          >
+            Next
+          </Button>
+        </div>
+      )}
       {/* Modal for event details */}
       {modalOpen && modalEvent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">

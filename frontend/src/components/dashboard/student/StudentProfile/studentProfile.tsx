@@ -3,6 +3,7 @@ import React, { useState, useContext } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { UserContext } from '@/context/UserContext';
 import ProfileHeader from './ProfileHeader.tsx';
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import ProfileProgress from './ProfileProgress';
 import ResumeSection from './ResumeSection';
 import EducationSection from './EducationSection';
@@ -50,12 +51,28 @@ const StudentProfile: React.FC = () => {
   
   const resumeUploaded = resumeData.type !== null;
 
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <LoadingSpinner />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <p className="text-red-500">Failed to load profile data.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-6xl mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+  <div className="grid grid-cols-1 lg:grid-cols-3 relative">
           {/* Main Content */}
-          <div className="lg:col-span-2 space-y-8">
+          <div className="lg:col-span-2 space-y-4 lg:rounded-r-none">
             <ProfileHeader 
               profileData={profileData}
               onUpdateProfile={async () => {
@@ -194,16 +211,17 @@ const StudentProfile: React.FC = () => {
               }}
             />
           </div>
-
-          {/* Sidebar */}
-          <div className="lg:col-span-1">
-            <div className="sticky top-8">
-              <ProfileProgress 
-                profileData={profileData}
-                resumeUploaded={resumeUploaded}
-                certificatesCount={certificates.length}
-                educationCount={educationData.length}
-              />
+          {/* Sidebar - Progress Bar absolutely positioned for lg+ screens */}
+          <div className="hidden lg:block">
+            <div className="absolute top-0 right-0 w-72 -mr-8">
+              <div className="sticky top-8">
+                <ProfileProgress 
+                  profileData={profileData}
+                  resumeUploaded={resumeUploaded}
+                  certificatesCount={certificates.length}
+                  educationCount={educationData.length}
+                />
+              </div>
             </div>
           </div>
         </div>

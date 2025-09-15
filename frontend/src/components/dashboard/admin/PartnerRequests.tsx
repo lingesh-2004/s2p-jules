@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 interface Partner {
   _id: string;
@@ -45,7 +46,9 @@ const PartnerRequests = () => {
       {/* Partner Requests */}
       <div className="space-y-6">
         {isLoading ? (
-          <div className="text-center text-gray-500">Loading...</div>
+          <div className="text-center">
+            <LoadingSpinner />
+          </div>
         ) : isError ? (
           <div className="text-center text-red-500">{(error as Error).message}</div>
         ) : !partners || partners.length === 0 ? (

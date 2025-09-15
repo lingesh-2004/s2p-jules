@@ -35,6 +35,9 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     const stored = localStorage.getItem("s2p_user");
     return stored ? JSON.parse(stored) : null;
   });
+    // Check if user authentication state is persisted in localStorage
+    // If user state is lost on reload, ensure that localStorage is being set correctly
+    // and that the user object is being properly serialized and deserialized.
 
   useEffect(() => {
     if (user) {
@@ -48,7 +51,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     // Redirect to home page first, then clear user state
     if (typeof window !== "undefined" && window.location) {
       window.location.href = "/";
-      setTimeout(() => setUser(null), 0);
+        // Removed setTimeout to avoid artificial delay
+        setUser(null);
     } else {
       setUser(null);
     }

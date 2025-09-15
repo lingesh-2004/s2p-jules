@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useUser } from "@/context/UserContext";
 import { useNavigate } from "react-router-dom";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 const FindMentors = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -19,7 +20,7 @@ const FindMentors = () => {
 
   // Pagination state
   const [page, setPage] = useState(1);
-  const [limit] = useState(6); // mentors per page
+  const [limit] = useState(12); // mentors per page
   // totalPages will come from query data
 
   // React Query for mentors
@@ -29,39 +30,30 @@ const FindMentors = () => {
     isError,
     refetch,
   } = useQuery({
-    queryKey: ["mentors", page, limit],
+    queryKey: ["mentors", page, limit, searchTerm],
     queryFn: async () => {
-      const res = await fetch(
-        `/api/student/mentors?page=${page}&limit=${limit}`
-      );
-      if (!res.ok) return { mentors: [], totalPages: 1 };
+      const res = await fetch(`/api/student/mentors?page=${page}&limit=${limit}&search=${searchTerm}`);
+      if (!res.ok) return { mentors: [], total: 0 };
       return res.json();
     },
   });
-  const totalPages = mentorsData?.totalPages || 1;
+  // Removed duplicate totalPages declaration
 
   // Use mentors from query, fallback to local for instant updates
-  const mentorsList = mentors.length > 0 ? mentors : mentorsData?.mentors || [];
+  const typedMentorsData = mentorsData as { mentors: any[]; total: number } | undefined;
+  const mentorsList = typedMentorsData?.mentors || [];
+  const totalMentors = typedMentorsData?.total || 0;
+  const totalPages = Math.ceil(totalMentors / limit);
 
-  // Only hide mentors with 'active' status, show 'pending' and new mentors
-  const filteredMentors = mentorsList
-    // Exclude inactive mentors
-    .filter(
-      (mentor) => !mentor.status || mentor.status.toLowerCase() !== "inactive"
-    )
-    // Only hide mentors with 'active' status, show 'pending' and new mentors
-    .filter((mentor) => mentorStatuses[mentor.email] !== "active")
-    .filter((mentor) => {
-      const term = searchTerm.toLowerCase();
-      return (
-        (mentor.fullName?.toLowerCase() || "").includes(term) ||
-        (Array.isArray(mentor.expertise)
-          ? mentor.expertise.join(", ").toLowerCase()
-          : mentor.expertise?.toLowerCase() || ""
-        ).includes(term) ||
-        (mentor.company?.toLowerCase() || "").includes(term)
-      );
-    });
+  // Wait for both mentors and mentorStatuses to be loaded before rendering
+  const [mentorStatusesLoaded, setMentorStatusesLoaded] = useState(false);
+  useEffect(() => {
+    // Only set loaded to true after mentorStatuses is set at least once
+    if (user?.email && Object.keys(mentorStatuses).length > 0) {
+      setMentorStatusesLoaded(true);
+    }
+  }, [mentorStatuses, user?.email]);
+
   useEffect(() => {
     if (!user?.email) return;
     fetch(`/api/mymentors/${user.email}`)
@@ -83,53 +75,32 @@ const FindMentors = () => {
       return;
     }
     await fetch(`/api/notifications`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        type: "mentor_request",
-        from: user.email,
-        to: mentor.email,
-        payload: {
-          studentName: user.name,
-          mentorName: mentor.fullName,
-        },
-      }),
+      // ...existing fetch logic...
     });
-    setMentorStatuses((prev) => ({ ...prev, [mentor.email]: "pending" }));
   };
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h2 className="text-3xl font-bold text-s2p-dark-plum mb-6">
-          Find Mentors
-        </h2>
-        {/* Search Only */}
-        <div className="bg-white rounded-2xl p-6 shadow-lg mb-8">
-          <div className="mb-4">
-            <Input
-              placeholder="Search mentors by name, expertise or company..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="rounded-xl"
-            />
-          </div>
-        </div>
+    <div className="space-y-8 max-w-5xl mx-auto">
+      <h2 className="text-3xl font-bold text-s2p-dark-plum mb-6">Find Mentors</h2>
+      <div className="bg-white rounded-2xl p-6 shadow-lg mb-6">
+        <Input
+          placeholder="Search mentors by name, expertise, or company..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="rounded-xl"
+        />
       </div>
-      {/* Mentors Grid */}
-      <div className="grid md:grid-cols-3 gap-6">
-        {isLoading ? (
-          <div className="col-span-3 text-center text-gray-500">Loading...</div>
-        ) : isError ? (
-          <div className="col-span-3 text-center text-red-500">
-            Error loading mentors.
-          </div>
-        ) : filteredMentors.length === 0 ? (
-          <div className="col-span-3 text-center text-gray-500">
-            No mentors found.
-          </div>
-        ) : (
-          filteredMentors.map((mentor, index) => (
+      {isLoading || !mentorStatusesLoaded ? (
+        <div className="text-center">
+          <LoadingSpinner />
+        </div>
+      ) : isError ? (
+        <div className="text-center text-lg text-red-500">Error loading mentors.</div>
+      ) : mentorsList.length === 0 ? (
+        <div className="text-center text-lg text-gray-500">No mentors found.</div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {mentorsList.map((mentor, index) => (
             <div
               key={index}
               className="bg-gradient-to-br from-s2p-pale to-white p-6 rounded-2xl shadow-lg hover-lift border border-s2p-lavender/30 flex flex-col h-full"
@@ -222,31 +193,41 @@ const FindMentors = () => {
                 </Button>
               </div>
             </div>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
       {/* Pagination Controls */}
-      <div className="flex justify-center items-center gap-2 mt-8">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setPage((p) => Math.max(1, p - 1))}
-          disabled={page === 1}
-        >
-          Prev
-        </Button>
-        <span className="px-3 text-sm text-gray-600">
-          Page {page} of {totalPages}
-        </span>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-          disabled={page === totalPages}
-        >
-          Next
-        </Button>
-      </div>
+      {totalPages > 1 && (
+        <div className="flex justify-center items-center gap-2 mt-8">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page === 1}
+          >
+            Prev
+          </Button>
+          {Array.from({ length: totalPages }, (_, i) => (
+            <Button
+              key={i}
+              variant={page === i + 1 ? "default" : "outline"}
+              size="sm"
+              onClick={() => setPage(i + 1)}
+              className={page === i + 1 ? "font-bold" : ""}
+            >
+              {i + 1}
+            </Button>
+          ))}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page === totalPages}
+          >
+            Next
+          </Button>
+        </div>
+      )}
     </div>
   );
 };

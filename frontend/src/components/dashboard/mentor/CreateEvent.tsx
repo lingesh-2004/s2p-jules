@@ -20,53 +20,73 @@ const CreateEvent = () => {
   const [eventLink, setEventLink] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState("");
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState<any>({});
 
   const eventTypes = ["Webinar", "Workshop", "Bootcamp"];
 
+  const validate = () => {
+    let tempErrors: any = {};
+    if (!eventTitle) tempErrors.eventTitle = "Event title is required.";
+    if (!hostMentor) tempErrors.hostMentor = "Host mentor is required.";
+    if (!startDate) tempErrors.startDate = "Start date is required.";
+    if (!startTime) tempErrors.startTime = "Start time is required.";
+    if (!endTime) tempErrors.endTime = "End time is required.";
+    if (startTime && endTime && endTime <= startTime) {
+      tempErrors.endTime = "End time must be after start time.";
+    }
+    if (!maxParticipants) tempErrors.maxParticipants = "Max participants is required.";
+    if (!description) tempErrors.description = "Description is required.";
+    if (!targetAudience) tempErrors.targetAudience = "Target audience is required.";
+    if (!requirements) tempErrors.requirements = "Requirements are required.";
+
+    setErrors(tempErrors);
+    return Object.keys(tempErrors).length === 0;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    setSuccess("");
-    setError("");
-    try {
-      // Change endpoint as needed for mentor event creation
-      const res = await fetch(`/api/mentor/events`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          eventType,
-          eventTitle,
-          hostMentor,
-          startDate,
-          startTime,
-          endTime,
-          maxParticipants: Number(maxParticipants),
-          description,
-          targetAudience,
-          requirements,
-          certificate,
-          eventLink,
-          email: user?.email,
-        }),
-      });
-      if (!res.ok) throw new Error("Failed to create event");
-      setSuccess("Event created successfully!");
-      setEventTitle("");
-      setHostMentor(user?.name || "");
-      setStartDate("");
-      setStartTime("");
-      setEndTime("");
-      setMaxParticipants("");
-      setDescription("");
-      setTargetAudience("");
-      setRequirements("");
-      setCertificate(false);
-      setEventLink("");
-    } catch (err: any) {
-      setError(err.message || "Error creating event");
-    } finally {
-      setLoading(false);
+    if (validate()) {
+      setLoading(true);
+      setSuccess("");
+      setErrors({});
+      try {
+        const res = await fetch(`/api/mentor/events`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            eventType,
+            eventTitle,
+            hostMentor,
+            startDate,
+            startTime,
+            endTime,
+            maxParticipants: Number(maxParticipants),
+            description,
+            targetAudience,
+            requirements,
+            certificate,
+            eventLink,
+            email: user?.email,
+          }),
+        });
+        if (!res.ok) throw new Error("Failed to create event");
+        setSuccess("Event created successfully!");
+        setEventTitle("");
+        setHostMentor(user?.name || "");
+        setStartDate("");
+        setStartTime("");
+        setEndTime("");
+        setMaxParticipants("");
+        setDescription("");
+        setTargetAudience("");
+        setRequirements("");
+        setCertificate(false);
+        setEventLink("");
+      } catch (err: any) {
+        setErrors({ submit: err.message || "Error creating event" });
+      } finally {
+        setLoading(false);
+      }
     }
   };
 
@@ -79,7 +99,6 @@ const CreateEvent = () => {
 
       <div className="bg-white rounded-2xl p-8 shadow-lg">
         <form className="space-y-6" onSubmit={handleSubmit}>
-          {/* Event Type Selection */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-3">Event Type</label>
             <div className="flex flex-wrap gap-2">
@@ -101,7 +120,6 @@ const CreateEvent = () => {
             </div>
           </div>
 
-          {/* Basic Information */}
           <div className="grid md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Event Title</label>
@@ -109,9 +127,12 @@ const CreateEvent = () => {
                 placeholder="Enter event title..."
                 className="rounded-xl"
                 value={eventTitle}
-                onChange={(e) => setEventTitle(e.target.value)}
-                required
+                onChange={(e) => {
+                  setEventTitle(e.target.value);
+                  if (errors.eventTitle) validate();
+                }}
               />
+              {errors.eventTitle && <p className="text-red-500 text-xs mt-1">{errors.eventTitle}</p>}
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Host Mentor</label>
@@ -120,13 +141,15 @@ const CreateEvent = () => {
                 placeholder={user?.name || "Enter your name..."}
                 className="rounded-xl"
                 value={hostMentor}
-                onChange={(e) => setHostMentor(e.target.value)}
-                required
+                onChange={(e) => {
+                  setHostMentor(e.target.value);
+                  if (errors.hostMentor) validate();
+                }}
               />
+              {errors.hostMentor && <p className="text-red-500 text-xs mt-1">{errors.hostMentor}</p>}
             </div>
           </div>
 
-          {/* Date and Time */}
           <div className="grid md:grid-cols-3 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Start Date</label>
@@ -134,9 +157,12 @@ const CreateEvent = () => {
                 type="date"
                 className="rounded-xl"
                 value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                required
+                onChange={(e) => {
+                  setStartDate(e.target.value);
+                  if (errors.startDate) validate();
+                }}
               />
+              {errors.startDate && <p className="text-red-500 text-xs mt-1">{errors.startDate}</p>}
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Start Time</label>
@@ -144,9 +170,12 @@ const CreateEvent = () => {
                 type="time"
                 className="rounded-xl"
                 value={startTime}
-                onChange={e => setStartTime(e.target.value)}
-                required
+                onChange={e => {
+                  setStartTime(e.target.value);
+                  if (errors.startTime) validate();
+                }}
               />
+              {errors.startTime && <p className="text-red-500 text-xs mt-1">{errors.startTime}</p>}
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">End Time</label>
@@ -154,17 +183,15 @@ const CreateEvent = () => {
                 type="time"
                 className="rounded-xl"
                 value={endTime}
-                onChange={e => setEndTime(e.target.value)}
-                required
+                onChange={e => {
+                  setEndTime(e.target.value);
+                  if (errors.endTime) validate();
+                }}
               />
+              {errors.endTime && <p className="text-red-500 text-xs mt-1">{errors.endTime}</p>}
             </div>
           </div>
-          {/* Validation error for time */}
-          {(startTime && endTime && (endTime <= startTime)) && (
-            <div className="text-red-600 font-semibold mt-2">End time must be after start time.</div>
-          )}
 
-          {/* Capacity */}
           <div className="grid md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Max Participants</label>
@@ -174,25 +201,29 @@ const CreateEvent = () => {
                 min="1"
                 className="rounded-xl"
                 value={maxParticipants}
-                onChange={(e) => setMaxParticipants(e.target.value)}
-                required
+                onChange={(e) => {
+                  setMaxParticipants(e.target.value);
+                  if (errors.maxParticipants) validate();
+                }}
               />
+              {errors.maxParticipants && <p className="text-red-500 text-xs mt-1">{errors.maxParticipants}</p>}
             </div>
           </div>
 
-          {/* Description */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Event Description</label>
             <Textarea
               placeholder="Describe what participants will learn, prerequisites, and what to expect..."
               className="rounded-xl min-h-[120px]"
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              required
+              onChange={(e) => {
+                setDescription(e.target.value);
+                if (errors.description) validate();
+              }}
             />
+            {errors.description && <p className="text-red-500 text-xs mt-1">{errors.description}</p>}
           </div>
 
-          {/* Target Audience and Requirements */}
           <div className="grid md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Target Audience</label>
@@ -201,9 +232,12 @@ const CreateEvent = () => {
                 className="rounded-xl"
                 rows={4}
                 value={targetAudience}
-                onChange={(e) => setTargetAudience(e.target.value)}
-                required
+                onChange={(e) => {
+                  setTargetAudience(e.target.value);
+                  if (errors.targetAudience) validate();
+                }}
               />
+              {errors.targetAudience && <p className="text-red-500 text-xs mt-1">{errors.targetAudience}</p>}
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Requirements</label>
@@ -212,13 +246,15 @@ const CreateEvent = () => {
                 className="rounded-xl"
                 rows={4}
                 value={requirements}
-                onChange={(e) => setRequirements(e.target.value)}
-                required
+                onChange={(e) => {
+                  setRequirements(e.target.value);
+                  if (errors.requirements) validate();
+                }}
               />
+              {errors.requirements && <p className="text-red-500 text-xs mt-1">{errors.requirements}</p>}
             </div>
           </div>
 
-          {/* Event Link */}
           <div className="grid md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Event Link</label>
@@ -232,7 +268,6 @@ const CreateEvent = () => {
             </div>
           </div>
 
-          {/* Mentor Settings */}
           <div className="border-t pt-6">
             <h3 className="text-lg font-bold text-s2p-dark-plum mb-4">Mentor Settings</h3>
             <div className="space-y-4">
@@ -249,7 +284,6 @@ const CreateEvent = () => {
             </div>
           </div>
 
-          {/* Action Buttons */}
           <div className="flex space-x-4 pt-6">
             <Button
               type="submit"
@@ -262,8 +296,8 @@ const CreateEvent = () => {
           {success && (
             <div className="text-green-600 font-semibold mt-4">{success}</div>
           )}
-          {error && (
-            <div className="text-red-600 font-semibold mt-4">{error}</div>
+          {errors.submit && (
+            <div className="text-red-600 font-semibold mt-4">{errors.submit}</div>
           )}
         </form>
       </div>
